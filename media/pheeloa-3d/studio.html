@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pheeloa 3D CAD Studio — Pointing Outward 260 mm Wall Cantilever</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #e3ded4; font-family: system-ui, -apple-system, sans-serif; }
+    #wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    body.studio-clean #wrap { max-width: none; padding: 0; margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="viewer"></div>
+  </div>
+  <script type="module">
+    import { mountPheeloa3DViewer } from './pheeloa-3d-viewer.mjs?v=4';
+    const params = new URLSearchParams(window.location.search);
+    const studioClean = params.get('studio') === '1';
+    const preset = params.get('preset') || '';
+    const heightPx = Number(params.get('h')) || (studioClean ? window.innerHeight : 620);
+    if (studioClean) document.body.classList.add('studio-clean');
+    window.__pheeloa3d = mountPheeloa3DViewer(document.getElementById('viewer'), {
+      studioClean,
+      preset: preset || undefined,
+      spinning: studioClean ? false : true,
+      heightPx
+    });
+  </script>
+</body>
+</html>

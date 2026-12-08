@@ -239,8 +239,9 @@ p { margin-block: 10px; }
 .photo {
   width: 100%;
   height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
+  object-position: center 53%;
   display: block;
   border-radius: 12px;
   background: var(--surface);

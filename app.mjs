@@ -218,23 +218,23 @@ export function mountStore(document, window, store) {
         <div class="gf-benefits-grid">
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">📐</div>
-            <h3>Zero C-Frame · ~25 cm Wall Reach</h3>
-            <p>Eliminates bulky tabletop C-frames completely. Sticks perpendicularly straight out from your wall so even Men's Size 14 high-tops spin 360° with room to spare.</p>
+            <h3>Points 26 cm Straight Out From Wall</h3>
+            <p>Mounts by its narrow 11.2 cm end and points 26 cm (10.2 in) straight out perpendicular from your wall—putting the coil 19.8 cm out so even Men's Size 14 high-tops spin 360° without touching the drywall.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">💡</div>
             <h3>Full-Underside RGBIC Light Screen</h3>
-            <p>An edge-to-edge frosted optical diffuser spans the underside around the magnetic core—casting custom colors and gradients via Bluetooth App or Wireless Remote.</p>
+            <p>An edge-to-edge frosted optical diffuser spans the underside around the outer magnetic core—casting custom colors and gradients via Bluetooth App or Wireless Remote.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🧲</div>
-            <h3>Floats 60g Plushies to 620g Sneakers</h3>
-            <p>Every box includes 3 calibrated magnetic carriers: a soft bare-air plushie clip, a clear frosted floating mini-disc, and an N52 sneaker puck with 3 steel trim weights.</p>
+            <h3>6 Snap-Stack™ Magnets (40g–750g)</h3>
+            <p>Snap 1 to 4 N52 power discs into the soft-touch shoe cup (zero glue on your shoes!), or pinch the micro silicone plushie clip to float 40g collectibles up to 750g (1.65 lb) sneakers.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🛡️</div>
-            <h3>Upward Power-Off Catch &amp; 3M Mount</h3>
-            <p>Mounts in 60 seconds with 4× genuine 3M VHB pull-tabs (6–8 kg rated) or 2 included wall anchors, plus a permanent catch magnet that snaps items UP if power cuts.</p>
+            <h3>Pre-Applied Dry 3M Pull-Tabs (Zero Glue)</h3>
+            <p>Arrives with 4× pre-applied dry 3M VHB stretch-release pull-tab strips (+4 spare strips &amp; 2 wall anchors—zero messy liquid glue), plus an upward power-off safety magnet.</p>
           </article>
         </div>
       </section>
@@ -256,16 +256,16 @@ export function mountStore(document, window, store) {
 
       <section class="shell section gf-stats-strip" aria-label="Product specifications">
         <div class="gf-stat-box">
-          <strong>60g – 620g</strong>
-          <span>3 Included Magnetic Carriers Float Bare Plushies, 4×6 Photos, Slabs &amp; Size 14 Shoes</span>
+          <strong>40g – 750g</strong>
+          <span>6 Included Snap-Stack™ Magnets Float Plushies, 4×6 Photos, Slabs &amp; 1.65 lb Size 14 Shoes</span>
         </div>
         <div class="gf-stat-box">
-          <strong>250 mm</strong>
-          <span>Perpendicular Cantilevered Wall Reach With Full 360° Spin Clearance</span>
+          <strong>260 mm (10.2")</strong>
+          <span>Points Straight Out Perpendicular From Wall With 198 mm Coil Offset for Full 360° Spin Clearance</span>
         </div>
         <div class="gf-stat-box">
-          <strong>90 Days</strong>
-          <span>Wall-Safe Risk-Free Trial + Upward Power-Off Permanent Safety-Catch Protection</span>
+          <strong>Zero Liquid Glue</strong>
+          <span>4× Pre-Applied Dry 3M Pull-Tabs (+4 Spares &amp; 2 Wall Screws) + Upward Power-Off Safety Catch</span>
         </div>
       </section>
 
@@ -284,11 +284,12 @@ export function mountStore(document, window, store) {
               </tr>
             </thead>
             <tbody>
-              <tr><td>Mounts Flush on Wall (Zero Desk Footprint &amp; Zero C-Frame Spine)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>Points 26 cm Straight Out From Wall (Zero Desk Clutter &amp; Zero C-Frame Spine)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Full-Underside Frosted RGBIC Downward Color &amp; Gradient Screen</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Dual Control: iOS/Android Bluetooth App + Included Wireless Remote</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>3 Universal Magnet Carriers (60g Plushies, 4×6 Photos, Slabs &amp; Size 14 Shoes)</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>Upward Power-Off Permanent Safety-Catch Magnet + Cushioned Pad</td><td class="is-us">✓</td><td>✓</td></tr>
+              <tr><td>6 Snap-Stack™ Magnets (40g Plushies, 4×6 Photos, Slabs &amp; 750g / 1.65 lb Shoes)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>4× Pre-Applied Dry 3M VHB Pull-Tab Strips (+4 Spares — Zero Messy Liquid Glue)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>Upward Power-Off Permanent Safety-Catch Magnet + Cushioned Silicone Pad</td><td class="is-us">✓</td><td>✓</td></tr>
               <tr><td>90-Day Wall-Safe Trial &amp; Matte Black / Matte White Mix-and-Match</td><td class="is-us">✓</td><td>—</td></tr>
             </tbody>
           </table>
@@ -369,14 +370,17 @@ export function mountStore(document, window, store) {
           <h2>${html(t('faqHeading'))}</h2>
         </div>
         <div class="gf-faq-accordion">
-          <details open><summary>Will the peel-and-stick mount hold heavy sneakers safely on painted drywall?</summary>
-            <p>Yes. The detachable rear wall plate uses four genuine 3M VHB pull-tab strips rated for 6–8 kg of vertical shear (more than 8× the weight of a high-top sneaker). For textured walls or permanent closet installations, two drywall screw anchors are also included in every box.</p>
+          <details open><summary>Does it use pre-applied adhesive strips or liquid glue—and do I ever glue anything to my sneakers?</summary>
+            <p><strong>Zero liquid glue anywhere.</strong> The detachable rear wall plate arrives with <strong>4× genuine dry 3M VHB stretch-release pull-tab foam strips pre-applied</strong> (just peel the backing liner and press for 30 seconds), plus <strong>4× extra spare dry 3M strips and 2× drywall screw anchors</strong> in the pouch. And you <strong>never glue anything to your sneakers or plushies</strong>: for shoes, you simply drop the soft-touch magnetic carrier cup loosely inside the ankle collar; for plushies, pinch the soft silicone micro-clip onto a tag or loop.</p>
+          </details>
+          <details><summary>Will peel-and-stick hold heavy 750g (1.65 lb) sneakers safely on painted drywall?</summary>
+            <p>On smooth tile, wood panels, glass, cabinets, or with light-to-medium collectibles (&le;350g), the 4 pre-applied 3M VHB pull-tab strips mount with zero drilling. For heavy 450g–750g high-top sneakers on standard latex-painted drywall (where wall paint itself can peel under cantilever leverage), we include 2 mini drywall anchors &amp; screws that lock into the hidden wall plate for 25+ kg permanent strength.</p>
           </details>
           <details><summary>${html(t('faqShipQ'))}</summary>
             <p>${html(t('faqShipA', { threshold: thresholdText, singlePrice: price(edition.price), unit: unitSingular, bundlePrice: price(defaultQuote.merchandise) }))}</p>
           </details>
-          <details><summary>How does one bar float light 60g plushies, 4×6 family photos, AND Men's Size 14 sneakers?</summary>
-            <p>Upward magnetic lift scales proportionally with the carrier magnet inside your item. Every Pheeloa box includes three calibrated carriers—a soft silicone bare-air plushie pinch-clip (60–220g), a clear frosted floating mini-disc (150–380g), and a heavy N52 sneaker heel puck with three 25g steel trim rings (300–620g)—plus optional 4×6 magnetic family photo blocks.</p>
+          <details><summary>How does one bar float light 40g plushies, 4×6 family photos, AND 750g (1.65 lb) Men's Size 14 sneakers?</summary>
+            <p>Upward magnetic lift scales directly with how many Snap-Stack™ neodymium discs you click together. Every Pheeloa box includes 6 magnets: 1 soft-silicone micro pinch-clip (40–140g plushies/slabs) plus 5 stackable Ø22×3mm N52 power discs (1 disc = 140–260g, 2 discs = 260–420g, 3 discs = 420–580g Jordans, 4 discs = 580–750g Size 14 high-tops, plus 1 bonus quick-swap disc and 2 steel spin-smoothing washers).</p>
           </details>
           <details><summary>${html(t('faqMissingQ'))}</summary>
             <p>${html(t('faqMissingA'))} Unopened collector boxes are also covered by our 90-day return window.</p>
@@ -388,7 +392,38 @@ export function mountStore(document, window, store) {
       </section>`;
   }
 
+  function interactivePheeloa3dSectionHtml() {
+    if (store.id !== 'pheeloa-floating-wall') return '';
+    return `<section class="shell section chart-divider" id="interactive-3d-cad">
+      <div class="section-head">
+        <p class="kicker">Interactive 360° 3D Engineering Preview · See Exactly How It Works</p>
+        <h2>Rotate the 26 cm Outward Wall Bar, Look Inside the Copper Coil &amp; Test Power-Off Safety</h2>
+        <p class="muted" style="max-width:76ch;margin-top:6px;">Drag to rotate 360°. Switch between <strong>Live Wall Float</strong>, <strong>Inside X-Ray (4 Copper Coils + Safety Magnet)</strong>, <strong>Pre-Applied Dry 3M Wall Plate &amp; 6 Snap-Stack™ Magnets (Zero Liquid Glue)</strong>, and <strong>Side 360° Sneaker Spin Clearance</strong>.</p>
+      </div>
+      <div data-pheeloa-3d-host style="min-height:460px;"></div>
+    </section>`;
+  }
+
+  function mountInteractivePheeloa3d(edition) {
+    if (store.id !== 'pheeloa-floating-wall') return;
+    if (typeof window === 'undefined' || typeof window.WebGLRenderingContext !== 'function') return;
+    const host = app.querySelector('[data-pheeloa-3d-host]');
+    if (!host) return;
+    const isWhite = String(edition?.slug || '').includes('white');
+    const isMobile = (window.innerWidth || 1024) < 640;
+    import('/media/pheeloa-3d/pheeloa-3d-viewer.mjs?v=4').then(mod => {
+      mod.mountPheeloa3DViewer(host, {
+        finish: isWhite ? 'white' : 'black',
+        payload: isWhite ? 'photo' : 'sneaker',
+        lightMode: 'warm',
+        viewMode: 'float',
+        heightPx: isMobile ? 370 : 480
+      });
+    }).catch(() => {});
+  }
+
   function bindGolfineaEvents(edition) {
+    mountInteractivePheeloa3d(edition);
     const toggleBtn = app.querySelector('[data-toggle-review-form]');
     const revForm = app.querySelector('[data-review-form]');
     if (toggleBtn && revForm) {
@@ -907,11 +942,12 @@ export function mountStore(document, window, store) {
             <p role="status"></p>
           </form>
           <div class="gf-inline-faqs">
-            <details><summary>📦 What comes inside every Pheeloa box?</summary><p>1 Pheeloa cantilevered wall bar (Matte Black or Matte White) with full-underside RGBIC light screen, flush 4× 3M VHB + 2-screw wall plate, slim wireless RGB remote, free iOS/Android Bluetooth app, rear 2m USB-C PD power kit, and all 3 universal magnet carriers (60g–620g).</p></details>
+            <details><summary>📦 What comes inside every Pheeloa box? (Zero Liquid Glue)</summary><p>1 Pheeloa outward-pointing 26 cm wall bar (Matte Black or Matte White) with full-underside RGBIC light screen, detachable rear wall plate with 4× pre-applied dry 3M VHB pull-tabs (+4 spare dry 3M strips &amp; 2 drywall anchors—zero messy liquid glue), slim wireless remote, free iOS/Android Bluetooth app, rear wall-side 2m USB-C PD power kit, and the full 6-Magnet Snap-Stack™ kit (5× N52 discs + universal shoe cup + micro plushie pinch-clip + 2 steel spin washers for 40g–750g / 0.09–1.65 lb).</p></details>
             <details><summary>🖼️ How does the +$19 Floating Family Photo Frame work?</summary><p>Check the +$19 Photo Frame add-on above (or visit Photo Frame &amp; Kits) to include our bevel-edged 4×6 double-sided magnetic clear acrylic block—slide two favorite family, couple, or pet photos back-to-back and watch them float &amp; rotate 360°.</p></details>
           </div>
         </section>
       </article>
+      ${interactivePheeloa3dSectionHtml()}
       <section class="section details">
         <details open><summary>${html(isSet ? t('manifestSummarySet', { count: edition.doors.length, countPad }) : t('manifestSummaryCalendar', { count: edition.doors.length, countPad }))}</summary>${doorLogbook(edition)}</details>
       </section>
@@ -1646,6 +1682,7 @@ export function mountStore(document, window, store) {
         </div>
         ${cards(editions, true)}
       </section>
+      ${interactivePheeloa3dSectionHtml()}
       <section class="shell section logbook-preview">
         <div class="section-head">
           <p class="kicker">${html(isCollectorSet ? t('showcaseKickerSet', { count: featured.doors.length }) : t('showcaseKickerCalendar'))}</p>
