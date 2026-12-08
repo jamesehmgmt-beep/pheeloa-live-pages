@@ -1316,9 +1316,20 @@ footer .gf-pay-row { justify-content: flex-start; margin-block: 6px 0; }
   .gf-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gf-reviews-grid, .gf-stats-strip { grid-template-columns: 1fr; }
   .gf-story-split, .gf-rating-summary, .gf-guarantee-banner { grid-template-columns: 1fr; text-align: start; }
-  .head { flex-wrap: wrap; padding-block: 10px; gap: 10px; }
-  .head nav { order: 3; width: 100%; justify-content: flex-start; gap: 14px; overflow-x: auto; flex-wrap: nowrap; padding-block-end: 4px; }
-  .head nav a { white-space: nowrap; font-size: .86rem; }
+  .head { flex-wrap: wrap; padding-block: 10px; gap: 8px 12px; min-height: 56px; }
+  .head > .logo { order: 1; }
+  .head > .head-actions { order: 2; margin-inline-start: auto; flex-wrap: nowrap; width: auto; }
+  .head > nav:not(.head-actions) {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px 10px;
+    flex-wrap: wrap;
+    overflow: visible;
+    padding-block-start: 6px;
+    border-block-start: 1px solid var(--line);
+  }
+  .head > nav:not(.head-actions) a { white-space: nowrap; font-size: .80rem; }
 }
 @media (max-width: 600px) {
   body { padding-block-end: 88px; }
