@@ -774,8 +774,8 @@ export function validateStore(store) {
     usedSkus.add(item.sku);
   }
   for (const edition of store.editions) {
-    requireValue(Array.isArray(edition.doors) && [12, 16, 24, 30].includes(edition.doors.length) && edition.doors.every(text) &&
-      new Set(edition.doors).size === edition.doors.length, `Edition ${edition.sku} must list 12, 16, 24, or 30 distinct numbered builds.`);
+    requireValue(Array.isArray(edition.doors) && [4, 6, 12, 16, 24, 30].includes(edition.doors.length) && edition.doors.every(text) &&
+      new Set(edition.doors).size === edition.doors.length, `Edition ${edition.sku} must list 4, 6, 12, 16, 24, or 30 distinct numbered builds.`);
     requireValue(Array.isArray(edition.gallery) && edition.gallery.length === 5 &&
       edition.gallery.every(image => photo(image.src) && text(image.alt) && text(image.label)), `Edition ${edition.sku} needs five labeled images.`);
     if (edition.sharedSet) {

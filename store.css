@@ -1,22 +1,18 @@
 :root {
-  --paper: #FFF6E5;
+  --paper: #FBFAF7;
   --surface: #FFFFFF;
-  --ink: #0E2238;
-  --accent: #B8292F;
+  --ink: #141414;
+  --accent: #C2410C;
   --onAccent: #FFFFFF;
-  --brass: #C4913A;
-  --parchment-deep: #F3E4C6;
-  --line: color-mix(in srgb, var(--ink), transparent 78%);
-  --brass-line: color-mix(in srgb, var(--brass), var(--ink) 28%);
-  --font-display: 'Palatino Linotype', 'Book Antiqua', Baskerville, Constantia, Georgia, serif;
-  --font-body: 'Trebuchet MS', 'Gill Sans MT', Candara, Optima, 'Segoe UI', sans-serif;
+  --brass: #D6D2C9;
+  --parchment-deep: #F2EFE9;
+  --line: rgba(20, 20, 20, 0.10);
+  --brass-line: rgba(20, 20, 20, 0.12);
+  --font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   color: var(--ink);
   background-color: var(--paper);
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(196, 145, 58, 0.14), transparent 45%),
-    radial-gradient(circle at 86% 78%, rgba(14, 34, 56, 0.06), transparent 50%),
-    repeating-linear-gradient(0deg, transparent, transparent 47px, rgba(14, 34, 56, 0.035) 48px),
-    repeating-linear-gradient(90deg, transparent, transparent 47px, rgba(14, 34, 56, 0.035) 48px);
+  background-image: none;
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.55;
@@ -67,39 +63,43 @@ button, select, summary { cursor: pointer; }
 }
 
 header {
-  color: var(--paper);
-  background: linear-gradient(180deg, #091728 0%, var(--ink) 100%);
-  border-block-end: 2px solid var(--brass);
+  color: var(--ink);
+  background: rgba(251, 250, 247, 0.94);
+  backdrop-filter: blur(10px);
+  border-block-end: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 15;
 }
 
 .head, .footer {
-  min-height: 76px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
 }
 
-.head nav, .footer nav { display: flex; align-items: center; gap: 20px; }
-.head a, .footer a { text-decoration: none; font-weight: 600; letter-spacing: .02em; }
-.head a:hover, .footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.head nav, .footer nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.head a, .footer a { text-decoration: none; font-weight: 600; font-size: .92rem; letter-spacing: -.005em; }
+.head a:hover, .footer a:hover { color: var(--accent); text-decoration: none; }
 
 .logo {
   display: inline-flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 1.45rem;
   font-weight: 800;
-  letter-spacing: -.02em;
+  letter-spacing: -.03em;
   white-space: nowrap;
 }
-.wordmark { width: auto; max-width: 230px; height: 44px; object-fit: contain; display: block; }
+.wordmark { width: auto; max-width: 150px; height: 30px; object-fit: contain; display: block; }
 .seal {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 7px;
   color: var(--onAccent);
   background: var(--accent);
@@ -109,13 +109,14 @@ header {
 .bag-pill, .account-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   padding-block: 6px;
   padding-inline: 12px;
   border-radius: 999px;
-  border: 1px solid rgba(196, 145, 58, 0.55);
-  background: rgba(255, 246, 229, 0.08);
-  font-size: .88rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .85rem;
 }
 .head-actions { display: flex; align-items: center; gap: 10px; }
 .bag-count {
@@ -1315,8 +1316,28 @@ footer .gf-pay-row { justify-content: flex-start; margin-block: 6px 0; }
   .gf-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gf-reviews-grid, .gf-stats-strip { grid-template-columns: 1fr; }
   .gf-story-split, .gf-rating-summary, .gf-guarantee-banner { grid-template-columns: 1fr; text-align: start; }
+  .head { flex-wrap: wrap; padding-block: 10px; gap: 10px; }
+  .head nav { order: 3; width: 100%; justify-content: flex-start; gap: 14px; overflow-x: auto; flex-wrap: nowrap; padding-block-end: 4px; }
+  .head nav a { white-space: nowrap; font-size: .86rem; }
 }
 @media (max-width: 600px) {
+  body { padding-block-end: 88px; }
+  .shell { width: min(1200px, 100% - 28px); }
+  .wordmark { max-width: 122px; height: 25px; }
   .gf-benefits-grid, .gf-quick-strip { grid-template-columns: 1fr; }
   .gf-tl-line { width: 10px; }
+  .cad-door-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+/* Clean 4:5 native aspect ratio for agreeing product photography */
+.main-image .photo, .hero-visual .photo, .card-media .photo, .gf-story-media .photo {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  width: 100%;
+  height: auto;
+}
+.cad-door-img { aspect-ratio: 4 / 5; }
+.cad-door-img img { object-fit: cover; }
+.cad-door-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 960px) {
+  .cad-door-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
