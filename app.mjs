@@ -1039,6 +1039,13 @@ export function mountStore(document, window, store) {
         </label>`).join('')}</div>`;
     };
 
+    const hasLdrCad = Array.isArray(edition.doorBuilds) && edition.doorBuilds.some(d => Boolean(d.ldrUrl));
+    const manifestSectionHtml = hasLdrCad
+      ? `<section class="section details">
+        <details open><summary>${html(isSet ? t('manifestSummarySet', { count: edition.doors.length, countPad }) : t('manifestSummaryCalendar', { count: edition.doors.length, countPad }))}</summary>${doorLogbook(edition)}</details>
+      </section>`
+      : '';
+
     layout(edition.name, `<div class="shell shrine-pdp-shell">
       <article class="product shrine-product">
         <section class="gallery shrine-gallery" tabindex="0" aria-label="${html(edition.name)}">
@@ -1143,9 +1150,7 @@ export function mountStore(document, window, store) {
         </section>
       </article>
 
-      <section class="section details">
-        <details open><summary>${html(isSet ? t('manifestSummarySet', { count: edition.doors.length, countPad }) : t('manifestSummaryCalendar', { count: edition.doors.length, countPad }))}</summary>${doorLogbook(edition)}</details>
-      </section>
+      ${manifestSectionHtml}
     </div>${golfineaSectionsHtml(edition, null)}${kitSection}`, stickyBar);
 
     const galleryRoot = app.querySelector('.gallery');
@@ -1894,14 +1899,14 @@ export function mountStore(document, window, store) {
           <h2>${html(isCollectorSet ? t('sectionSelectSet') : t('sectionSelectCalendar'))}</h2>
         </div>
         ${cards(editions, true)}
-      </section>
+      </section>${(Array.isArray(featured.doorBuilds) && featured.doorBuilds.some(d => Boolean(d.ldrUrl))) ? `
       <section class="shell section logbook-preview">
         <div class="section-head">
           <p class="kicker">${html(isCollectorSet ? t('showcaseKickerSet', { count: featured.doors.length }) : t('showcaseKickerCalendar'))}</p>
           <h2>${html(t('showcaseHeading'))}</h2>
         </div>
         ${doorLogbook(featured)}
-      </section>${golfineaSectionsHtml(featured, productUrl(featured))}${kitSection}`);
+      </section>` : ''}${golfineaSectionsHtml(featured, productUrl(featured))}${kitSection}`);
     bindCadShowcaseEvents(featured);
     bindGolfineaEvents(featured);
   } else if (path === '/products') {
@@ -1928,7 +1933,7 @@ export function mountStore(document, window, store) {
 
 if (typeof window !== 'undefined') {
   try {
-    const response = await fetch('/catalog.json?v=10');
+    const response = await fetch('/catalog.json?v=11');
     if (!response.ok) throw new Error('Catalog is unavailable.');
     mountStore(document, window, await response.json());
   } catch {
