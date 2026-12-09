@@ -31,6 +31,72 @@ export function mountStore(document, window, store) {
   const rawPath = window.location.pathname.replace(/\/$/, '') || '/';
   const path = rawPath === '/shop' ? '/' : rawPath;
   const searchParams = new URLSearchParams(window.location.search || '');
+  const utmStorageKey = 'brick-empire-utm:' + store.id;
+  let activeUtm = {};
+  try {
+    const savedUtm = JSON.parse(window.localStorage.getItem(utmStorageKey) ?? '{}');
+    if (savedUtm && typeof savedUtm === 'object') activeUtm = { ...savedUtm };
+    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ttclid']) {
+      const val = searchParams.get(key);
+      if (val) activeUtm[key] = String(val).slice(0, 160);
+    }
+    if (Object.keys(activeUtm).length) {
+      window.localStorage.setItem(utmStorageKey, JSON.stringify(activeUtm));
+    }
+  } catch { /* ignore sandbox storage restrictions */ }
+
+  if (typeof window !== 'undefined' && store.tracking && document.head && typeof document.createElement === 'function') {
+    const { metaPixelId, tiktokPixelId, ga4Id } = store.tracking;
+    if (metaPixelId && !window.fbq && !document.querySelector('[data-phl-fbq]')) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.dataset = { phlFbq: '1' };
+      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      window.fbq = function () { (window.fbq.q = window.fbq.q || []).push(arguments); };
+      window._fbq = window.fbq;
+      window.fbq.loaded = true;
+      window.fbq.version = '2.0';
+      window.fbq('init', metaPixelId);
+      window.fbq('track', 'PageView');
+      document.head.append(s);
+    }
+    if (ga4Id && !window.gtag && !document.querySelector('[data-phl-ga4]')) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', ga4Id);
+      document.head.append(s);
+    }
+    if (tiktokPixelId && !window.ttq && !document.querySelector('[data-phl-ttq]')) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.textContent = `!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e){var n="https://analytics.tiktok.com/i18n/pixel/events.js";var a=d.createElement("script");a.async=!0,a.src=n+"?sdkid="+e+"&lib="+t;var o=d.getElementsByTagName("script")[0];o.parentNode.insertBefore(a,o)};ttq.load(${JSON.stringify(tiktokPixelId)});ttq.page()}(window,document,'ttq');`;
+      document.head.append(s);
+    }
+  }
+
+  function trackAdEvent(eventName, payload = {}) {
+    try {
+      const valueUsd = typeof payload.valueCents === 'number' ? Math.round(payload.valueCents) / 100 : undefined;
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', eventName, { currency: store.currency, ...(valueUsd !== undefined ? { value: valueUsd } : {}), ...payload });
+      }
+      if (window.ttq && typeof window.ttq.track === 'function') {
+        const ttMap = { AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout', ViewContent: 'ViewContent', Lead: 'SubmitForm', Purchase: 'CompletePayment' };
+        window.ttq.track(ttMap[eventName] || eventName, { currency: store.currency, ...(valueUsd !== undefined ? { value: valueUsd } : {}) });
+      }
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, { currency: store.currency, ...(valueUsd !== undefined ? { value: valueUsd } : {}), ...activeUtm });
+      }
+      const eventsKey = 'brick-empire-funnel-events:' + store.id;
+      const evList = JSON.parse(window.localStorage.getItem(eventsKey) ?? '[]');
+      evList.unshift({ event: eventName, path, utm: activeUtm, ...payload, at: new Date().toISOString() });
+      window.localStorage.setItem(eventsKey, JSON.stringify(evList.slice(0, 50)));
+    } catch { /* ignore */ }
+  }
   const price = value => money(value, store.currency, locale);
   const label = text => html(text);
   const storageKey = 'brick-empire-bag:' + store.id;
@@ -198,9 +264,9 @@ export function mountStore(document, window, store) {
     const thresholdText = price(shippingThreshold ?? 8000);
     const defaultQuote = previewQuote(store, { bag: { [edition.sku]: 2 }, country: state.country });
     const reviews = getReviewsForStore(edition);
-    const strengthImg = edition.gallery?.find(g => g.src.includes('sq-03')) || edition.gallery?.[1] || edition.gallery?.[0];
-    const whatsInImg = edition.gallery?.find(g => g.src.includes('sq-04')) || edition.gallery?.[2] || edition.gallery?.[0];
-    const xrayImg = edition.gallery?.find(g => g.src.includes('sq-05')) || edition.gallery?.[3] || edition.gallery?.[0];
+    const strengthImg = edition.gallery?.find(g => /04_How_Strength|sq-03/i.test(g.src)) || edition.gallery?.[1] || edition.gallery?.[0];
+    const whatsInImg = edition.gallery?.find(g => /06_Whats_Included|sq-04/i.test(g.src)) || edition.gallery?.[2] || edition.gallery?.[0];
+    const xrayImg = edition.gallery?.find(g => /05_Internal_XRay|sq-05/i.test(g.src)) || edition.gallery?.[3] || edition.gallery?.[0];
     const buyActionHtml = ctaHref
       ? `<a class="action shrine-cta-pill" href="${html(ctaHref)}">${html(t('heroClaimCta', { price: price(edition.price) }))}</a>`
       : `<a class="action shrine-cta-pill" href="#buy-box">I WANT IT NOW — ${html(price(edition.price))} ↑</a>`;
@@ -628,6 +694,8 @@ export function mountStore(document, window, store) {
     state.bag = bag;
     state.extras = [...new Set([...state.extras, ...extras])];
     save();
+    const addedQuote = previewQuote(store, state);
+    trackAdEvent(destination === '/checkout' ? 'InitiateCheckout' : 'AddToCart', { skus, valueCents: addedQuote.total });
     window.location.assign(destination);
   }
 
@@ -647,7 +715,7 @@ export function mountStore(document, window, store) {
           <h3>${label(d31.title)}</h3>
           <p>${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))} · ${d31.poolPercent}%</p>
           <div class="spec-pills">
-            <li>🧩 ${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))}</li>
+            <li>${isSet ? '🧲' : '🧩'} ${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))}</li>
             <li>✓ ${d31.poolPercent}%</li>
           </div>
         </div>
@@ -1154,6 +1222,7 @@ export function mountStore(document, window, store) {
     }
     const stickyBtn = app.querySelector('[data-sticky-submit]');
     if (stickyBtn) stickyBtn.addEventListener('click', () => form.requestSubmit());
+    trackAdEvent('ViewContent', { sku: edition.sku, valueCents: edition.price });
     bindCadShowcaseEvents(edition);
     bindGolfineaEvents(edition);
   }
@@ -1207,10 +1276,12 @@ export function mountStore(document, window, store) {
       state.bag = {};
       state.extras = [];
       save();
+      const isReservationMode = store.tracking?.checkoutMode === 'restock_reservation' && store.staticHosting;
       layout(t('orderConfirmedHeading'), `<section class="shell section auth-card">
         <p class="kicker">${html(t('sectionWaveKicker'))}</p>
         <h1>${html(t('orderConfirmedHeading'))}</h1>
         <p class="lead"><strong>${html(orderIdParam || 'WAVE1-CONFIRMED')}</strong></p>
+        ${isReservationMode ? `<p class="muted" style="max-width:560px;margin:8px 0 16px;">Batch #1 priority restock spot &amp; your 31% off launch bundle pricing are locked under your email. <strong>You were charged $0.00 today</strong>—we email your private Stripe payment link the moment your unit clears inspection.</p>` : ''}
         <div class="hero-actions">
           <a class="action" href="/account">${html(t('openAccountCta'))} <span class="arrow" aria-hidden="true">→</span></a>
           <a href="/products">${html(t('backToStorefront'))}</a>
@@ -1273,6 +1344,7 @@ export function mountStore(document, window, store) {
       const fd = new FormData(form);
       const payload = {
         ...state,
+        utm: activeUtm,
         customerName: String(fd.get('customerName') || '').trim(),
         customerEmail: String(fd.get('customerEmail') || '').trim().toLowerCase(),
         shippingAddress: {
@@ -1283,6 +1355,7 @@ export function mountStore(document, window, store) {
         },
         confirmPreviewOrder: true
       };
+      trackAdEvent('Lead', { valueCents: quote.total });
       try {
         const { ok, data } = await apiFetch('/api/checkout/session', {
           method: 'POST',
@@ -1855,7 +1928,7 @@ export function mountStore(document, window, store) {
 
 if (typeof window !== 'undefined') {
   try {
-    const response = await fetch('/catalog.json?v=9');
+    const response = await fetch('/catalog.json?v=10');
     if (!response.ok) throw new Error('Catalog is unavailable.');
     mountStore(document, window, await response.json());
   } catch {
