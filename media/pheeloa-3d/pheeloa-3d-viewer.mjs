@@ -785,6 +785,7 @@ function buildSinglePheeloaAssembly(options = {}) {
     diffuserMat,
     downLight,
     wallWashLight,
+    trimDial,
     internalsGroup,
     fluxGroup,
     fluxRings,
@@ -802,10 +803,25 @@ function buildSinglePheeloaAssembly(options = {}) {
 export function mountPheeloa3DViewer(container, initOptions = {}) {
   if (!container) return null;
 
+  const WEIGHT_TIERS = {
+    tier0: { id: 'tier0', payload: 'plushie', discs: 0, micro: true, grams: 90, lbs: '0.20', defaultGapMm: 23.6, label: '90g Plushie (1 Mini Magnet)', shortRule: '1× Tiny 12mm Micro-Magnet inside seam (~90g gentle pull)' },
+    tier1: { id: 'tier1', payload: 'photo', discs: 1, micro: false, grams: 240, lbs: '0.53', defaultGapMm: 22.6, label: '240g 4×6 Photo (1 Coin)', shortRule: '1× 22mm N52 Coin Magnet inside top frame slot (~210g pull)' },
+    tier2: { id: 'tier2', payload: 'sneaker', discs: 2, micro: false, grams: 360, lbs: '0.79', defaultGapMm: 21.8, label: '360g Dunk Low (2 Coins)', shortRule: '2× Stacked 22mm N52 Coins inside shoe heel (2× pull)' },
+    tier3: { id: 'tier3', payload: 'sneaker', discs: 3, micro: false, grams: 520, lbs: '1.15', defaultGapMm: 20.8, label: '520g Jordan High (3 Coins)', shortRule: '3× Stacked 22mm N52 Coins inside shoe heel (3× pull)' },
+    tier4: { id: 'tier4', payload: 'sneaker', discs: 4, micro: false, grams: 700, lbs: '1.54', defaultGapMm: 19.6, label: '700g Size 14 High (4 Coins)', shortRule: '4× Stacked 22mm N52 Coins inside shoe heel (4× max pull)' }
+  };
+
+  const initialPayload = initOptions.payload || 'sneaker';
+  const initialTier = initialPayload === 'plushie' ? 'tier0' : (initialPayload === 'photo' ? 'tier1' : 'tier3');
+
   const state = {
     finish: initOptions.finish || 'black',
     viewMode: initOptions.viewMode || 'float',
-    payload: initOptions.payload || 'sneaker',
+    payload: initialPayload,
+    weightTier: initOptions.weightTier || initialTier,
+    activeDiscs: WEIGHT_TIERS[initOptions.weightTier || initialTier]?.discs ?? 3,
+    airGapMm: WEIGHT_TIERS[initOptions.weightTier || initialTier]?.defaultGapMm ?? 20.8,
+    peekUntilMs: 0,
     lightMode: initOptions.lightMode || 'warm',
     powerOffCatch: Boolean(initOptions.powerOffCatch),
     spinning: initOptions.spinning !== undefined ? Boolean(initOptions.spinning) : true,
@@ -981,19 +997,29 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
     unit.plushiePayload.visible = !isExploded && payloadType === 'plushie';
     unit.photoPayload.visible = !isExploded && payloadType === 'photo';
 
-    // Turn the shoe collar / plushie head semi-translucent ONLY in X-Ray / Workshop mode so you see the magnet tucked INSIDE!
+    // Show hidden magnet inside the item during X-Ray, Workshop, OR for 3s right after switching magnet strength tiers!
+    const isPeeking = performance.now() < state.peekUntilMs;
+    const revealHiddenMagnet = isXray || isWorkshop || isPeeking;
+    unit.fluxGroup.visible = (isXray || isWorkshop || viewMode === 'clearance' || isPeeking) && !powerOffCatch;
+
     for (const grp of [unit.sneakerPayload, unit.plushiePayload]) {
       const mats = grp.userData?.xrayMats || [];
       for (const m of mats) {
-        m.transparent = isXray || isWorkshop;
-        m.opacity = (isXray || isWorkshop) ? 0.30 : 1.0;
-        m.depthWrite = !(isXray || isWorkshop);
+        m.transparent = revealHiddenMagnet;
+        m.opacity = revealHiddenMagnet ? 0.30 : 1.0;
+        m.depthWrite = !revealHiddenMagnet;
         m.needsUpdate = true;
       }
     }
 
-    const activeDiscs = payloadType === 'sneaker' ? 3 : 0;
-    unit.carrierStackGroup.visible = isExploded || (payloadType === 'sneaker' && (isXray || isWorkshop));
+    // Scale sneaker slightly for Dunk Low (tier2) vs Jordan High (tier3) vs Size 14 High-Top (tier4)
+    if (payloadType === 'sneaker') {
+      const sScale = state.activeDiscs <= 2 ? 0.91 : (state.activeDiscs >= 4 ? 1.06 : 1.0);
+      unit.sneakerPayload.scale.setScalar(sScale);
+    }
+
+    const activeDiscs = payloadType === 'sneaker' ? Math.max(1, Math.min(4, state.activeDiscs || 3)) : (payloadType === 'photo' ? 1 : 0);
+    unit.carrierStackGroup.visible = isExploded || (payloadType === 'sneaker' && revealHiddenMagnet);
     const cupX = (!isExploded && payloadType === 'sneaker') ? -22 : 0;
     unit.cupBase.position.x = cupX;
     unit.cupBase.position.y = isExploded ? -36 : -24;
@@ -1003,10 +1029,20 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
       d.position.y = isExploded ? (10 - idx * 11) : (-20.0 + idx * 3.2);
     });
 
+    if (unit.trimDial) {
+      unit.trimDial.rotation.x = ((24.0 - state.airGapMm) / 4.5) * Math.PI * 1.4;
+    }
+
+    // Scale magnetic flux ring glow with magnet stack count + tighter air gap
+    const pullFactor = (0.65 + activeDiscs * 0.22) * Math.pow(22.0 / Math.max(19.5, state.airGapMm), 2);
+    unit.fluxRings.forEach((r, idx) => {
+      r.material.opacity = Math.min(0.92, (0.38 - idx * 0.08) * pullFactor);
+    });
+
     unit.floatAnchor.position.z = 198 + (isExploded ? 115 : 0);
   }
 
-  function syncState() {
+  function syncState(skipControlsRebuild = false) {
     const isDuo = state.finish === 'duo';
     primaryUnit.root.position.x = isDuo ? -155 : 0;
     secondaryUnit.root.visible = isDuo;
@@ -1043,26 +1079,27 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
         clearance: 'Side Wall-Clearance: 260 mm Outward Bar (198 mm Coil Center) Gives +46 mm Spin Gap'
       }[state.viewMode];
 
-      const stackText = state.payload === 'sneaker'
-        ? '520g (1.15 lb) Sneaker → 3× N52 Discs Hidden Deep Inside Shoe Ankle Collar (Zero Visible Magnet)'
-        : (state.payload === 'photo'
-          ? '240g (0.53 lb) 4×6 Photo Frame → 1× N52 Disc Sealed Inside Top Acrylic Pocket (+$19 Upsell)'
-          : '110g (0.24 lb) Plushie → 1× Micro N42 Magnet Hidden Inside Plush Seam/Loop');
+      const tierObj = WEIGHT_TIERS[state.weightTier] || WEIGHT_TIERS.tier3;
+      const gapRatio = Math.pow(22.0 / state.airGapMm, 4);
+      const baseGramCap = tierObj.micro ? 95 : (tierObj.discs * 162);
+      const tunedGrams = Math.round(Math.min(760, Math.max(45, baseGramCap * Math.pow(gapRatio, 0.38))));
+      const tunedLbs = (tunedGrams / 453.592).toFixed(2);
+      const stackText = `${tierObj.shortRule} · Rear Trim Dial: ${state.airGapMm.toFixed(1)} mm air gap → Balanced for ~${tunedGrams}g (${tunedLbs} lb) at ~0W coil heat`;
 
       hudBadge.innerHTML = `
-        <div style="background:rgba(20,20,24,0.85);color:#fff;padding:7px 12px;border-radius:10px;font-size:${isMobileScreen ? '11px' : '12px'};line-height:1.4;backdrop-filter:blur(8px);max-width:610px;">
+        <div style="background:rgba(20,20,24,0.86);color:#fff;padding:7px 12px;border-radius:10px;font-size:${isMobileScreen ? '11px' : '12px'};line-height:1.42;backdrop-filter:blur(8px);max-width:670px;">
           <div style="font-weight:700;color:#fbbf24;">3D Interactive CAD &middot; ${modeText}</div>
           <div style="color:#e5e7eb;font-size:${isMobileScreen ? '10.5px' : '11.5px'};">${state.powerOffCatch ? '⚡ POWER-OFF TEST: Internal N52 magnet pulls item gently UP against the smooth flush bottom lens (never falls)!' : stackText}</div>
         </div>
       `;
     }
 
-    if (controlsBar) {
+    if (controlsBar && !skipControlsRebuild) {
       const pill = (group, val, label, active, accent = false) =>
         `<button type="button" data-3d-grp="${group}" data-3d-val="${val}" style="padding:7px 11px;min-height:36px;border-radius:8px;border:1px solid ${active ? (accent ? '#dc2626' : '#141414') : '#d6d3cd'};background:${active ? (accent ? '#dc2626' : '#141414') : '#ffffff'};color:${active ? '#ffffff' : '#1f2937'};font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">${label}</button>`;
 
       controlsBar.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;">
           <span style="font-size:11.5px;font-weight:700;color:#57534e;margin-right:2px;">HOW IT WORKS:</span>
           ${pill('viewMode', 'float', '1. Live Wall Float', state.viewMode === 'float')}
           ${pill('viewMode', 'xray', '2. Inside X-Ray', state.viewMode === 'xray')}
@@ -1071,14 +1108,22 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
           ${pill('viewMode', 'clearance', '5. Spin Clearance', state.viewMode === 'clearance')}
           ${pill('powerOffCatch', 'toggle', state.powerOffCatch ? '⚡ Restore Power (Float)' : '⚡ Test Power-Off Catch', state.powerOffCatch, true)}
         </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;background:rgba(255,255,255,0.72);border:1px solid #d6d3cd;border-radius:10px;padding:7px 10px;">
+          <span style="font-size:11.5px;font-weight:800;color:#b45309;margin-right:2px;">CHANGE MAGNET STRENGTH (SNAP 1–4 COINS + REAR DIAL):</span>
+          ${pill('weightTier', 'tier0', 'Plush 90g (Mini)', state.weightTier === 'tier0')}
+          ${pill('weightTier', 'tier1', '4×6 Photo 240g (1 Coin)', state.weightTier === 'tier1')}
+          ${pill('weightTier', 'tier2', 'Dunk Low 360g (2 Coins)', state.weightTier === 'tier2')}
+          ${pill('weightTier', 'tier3', 'Jordan 520g (3 Coins)', state.weightTier === 'tier3')}
+          ${pill('weightTier', 'tier4', 'Size 14 700g (4 Coins)', state.weightTier === 'tier4')}
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#1f2937;margin-left:auto;">
+            <span>Rear Dial Gap (<span id="phl3dGapLbl">${state.airGapMm.toFixed(1)}</span> mm):</span>
+            <input id="phl3dGapDial" type="range" min="19.5" max="24.0" step="0.1" value="${state.airGapMm}" style="width:110px;accent-color:#b45309;cursor:pointer;" title="Turn rear thumbwheel: 19.5mm = closer/stronger pull, 24.0mm = lower/gentler pull">
+          </label>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           ${pill('finish', 'black', 'Matte Black', state.finish === 'black')}
           ${pill('finish', 'white', 'Matte White', state.finish === 'white')}
           ${pill('finish', 'duo', 'Black + White Pair', state.finish === 'duo')}
-          <span style="color:#d6d3cd;">|</span>
-          ${pill('payload', 'sneaker', 'Sneaker (Hidden Inside)', state.payload === 'sneaker')}
-          ${pill('payload', 'plushie', 'Plushie (Hidden Inside)', state.payload === 'plushie')}
-          ${pill('payload', 'photo', '4×6 Photo (+$19)', state.payload === 'photo')}
           <span style="color:#d6d3cd;">|</span>
           ${pill('lightMode', 'warm', 'Warm 3000K', state.lightMode === 'warm')}
           ${pill('lightMode', 'rgbic', 'RGBIC Glow', state.lightMode === 'rgbic')}
@@ -1091,14 +1136,41 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
           const val = btn.getAttribute('data-3d-val');
           if (grp === 'powerOffCatch') {
             state.powerOffCatch = !state.powerOffCatch;
+          } else if (grp === 'weightTier') {
+            const tier = WEIGHT_TIERS[val] || WEIGHT_TIERS.tier3;
+            state.weightTier = tier.id;
+            state.payload = tier.payload;
+            state.activeDiscs = tier.discs;
+            state.airGapMm = tier.defaultGapMm;
+            state.powerOffCatch = false;
+            // Briefly X-ray peek inside the item for 3.2 seconds so the user sees the hidden coin stack change live!
+            state.peekUntilMs = performance.now() + 3200;
+            setTimeout(() => syncState(), 3250);
           } else {
             state[grp] = val;
+            if (grp === 'payload') {
+              const autoTier = val === 'plushie' ? WEIGHT_TIERS.tier0 : (val === 'photo' ? WEIGHT_TIERS.tier1 : WEIGHT_TIERS.tier3);
+              state.weightTier = autoTier.id;
+              state.activeDiscs = autoTier.discs;
+              state.airGapMm = autoTier.defaultGapMm;
+            }
             if (grp === 'viewMode') setCameraForMode(val, state.finish === 'duo');
             else if (grp === 'finish') setCameraForMode(state.viewMode, val === 'duo');
           }
           syncState();
         });
       });
+
+      const gapInp = controlsBar.querySelector('#phl3dGapDial');
+      if (gapInp) {
+        gapInp.addEventListener('input', (e) => {
+          state.airGapMm = Number(e.target.value) || 21.0;
+          state.powerOffCatch = false;
+          const lbl = controlsBar.querySelector('#phl3dGapLbl');
+          if (lbl) lbl.textContent = state.airGapMm.toFixed(1);
+          syncState(true);
+        });
+      }
     }
   }
 
@@ -1217,7 +1289,8 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
     const dt = Math.min(0.05, (now - t0) / 1000);
     t0 = now;
 
-    const baseFloatY = state.viewMode === 'workshop' ? -88 : -56;
+    const gapOffsetMm = (state.airGapMm - 21.0) * 2.2;
+    const baseFloatY = state.viewMode === 'workshop' ? -88 : (-55 - gapOffsetMm);
     const targetY = state.powerOffCatch
       ? -25.0
       : (baseFloatY + (state.spinning ? Math.sin(now * 0.0022) * 2.5 : 0));
