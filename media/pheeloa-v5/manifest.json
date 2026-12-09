@@ -1,0 +1,467 @@
+{
+ "what": "Web GLBs cut from a Blender model by build_web_glb.py and finish.py.",
+ "compression": {
+  "method": "meshopt (EXT_meshopt_compression with KHR_mesh_quantization)",
+  "three": "import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'; gltfLoader.setMeshoptDecoder(MeshoptDecoder)",
+  "textures": "WebP inside the GLB (EXT_texture_webp). Base colour is sRGB. The second texture is roughness in green and metallic in blue."
+ },
+ "space": "glTF, Y up, metres. Blender (x, y, z) becomes glTF (x, z, -y).",
+ "vertex_colours": "COLOR_0 is baked ambient occlusion only (grey, lifted so nothing is black). three's GLTFLoader multiplies it into the base colour; apply it once, not twice.",
+ "partcolor": "Custom attribute _PARTCOLOR (vec3, linear RGB): one colour per part of the source model. In three it is geometry.attributes._partcolor.",
+ "order": "sections_in_order (and each section node's extras.order) is the page order. The exporter writes the root's children alphabetically: never rely on child order.",
+ "nodes": "Move, hide and recolour the SECTION nodes by name. The mesh under each one may carry a small transform of its own after compression: leave it alone.",
+ "root": "PHEELOA_WEB",
+ "sections_in_order": [
+  "wall_mount",
+  "spine_and_shell",
+  "pcb_io_and_blower",
+  "coaxial_maglev_core",
+  "rgbic_and_flush_lens",
+  "carriers_magnets_and_kits"
+ ],
+ "files": {
+  "pheeloa_v5.glb": {
+   "bytes": 3859712,
+   "triangles": 102894,
+   "draw_calls": 8,
+   "materials": [
+    {
+     "name": "carriers_magnets_and_kits",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "coaxial_maglev_core",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "pcb_io_and_blower",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "rgbic_and_flush_lens",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "frosted_lens_glow",
+     "emissive": [
+      1,
+      0.8799999952316284,
+      0.6600000262260437
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "rgbic_rail_glow__rgbic_and_flush_lens",
+     "emissive": [
+      0.2199999988079071,
+      0.7400000095367432,
+      0.9700000286102295
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "spine_and_shell",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "wall_mount",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    }
+   ],
+   "textures": [
+    {
+     "name": "carriers_magnets_and_kits_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 125556
+    },
+    {
+     "name": "carriers_magnets_and_kits_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 106670
+    },
+    {
+     "name": "coaxial_maglev_core_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 113056
+    },
+    {
+     "name": "coaxial_maglev_core_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 148038
+    },
+    {
+     "name": "pcb_io_and_blower_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 132306
+    },
+    {
+     "name": "pcb_io_and_blower_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 124150
+    },
+    {
+     "name": "rgbic_and_flush_lens_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 77120
+    },
+    {
+     "name": "rgbic_and_flush_lens_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 34578
+    },
+    {
+     "name": "spine_and_shell_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 73920
+    },
+    {
+     "name": "spine_and_shell_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 50314
+    },
+    {
+     "name": "wall_mount_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 119202
+    },
+    {
+     "name": "wall_mount_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 95372
+    }
+   ],
+   "texture_bytes": 1200282,
+   "attributes": [
+    "_PARTCOLOR",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0",
+    "COLOR_0"
+   ],
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_mesh_quantization"
+   ],
+   "animations": [],
+   "skins": 0,
+   "bbox_min": [
+    -0.142,
+    -0.186,
+    -0.036
+   ],
+   "bbox_max": [
+    0.142,
+    0.0275,
+    0.328
+   ],
+   "root_children": [
+    "carriers_magnets_and_kits",
+    "coaxial_maglev_core",
+    "pcb_io_and_blower",
+    "rgbic_and_flush_lens",
+    "spine_and_shell",
+    "wall_mount"
+   ],
+   "sections": {
+    "wall_mount": {
+     "triangles": 8730,
+     "draw_calls": 1,
+     "materials": [
+      "wall_mount"
+     ],
+     "extras": {
+      "order": 0,
+      "parts": 10
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 10,
+     "bbox_min": [
+      -0.052,
+      -0.0268,
+      -0.036
+     ],
+     "bbox_max": [
+      0.052,
+      0.023,
+      0.0119
+     ],
+     "centre": [
+      0,
+      -0.0019,
+      -0.012
+     ],
+     "source_triangles": 19556,
+     "source_objects": 10,
+     "hidden_faces_culled": 10392,
+     "decimated": false
+    },
+    "spine_and_shell": {
+     "triangles": 24000,
+     "draw_calls": 1,
+     "materials": [
+      "spine_and_shell"
+     ],
+     "extras": {
+      "order": 1,
+      "parts": 5
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 5,
+     "bbox_min": [
+      -0.056,
+      -0.0275,
+      0.0011
+     ],
+     "bbox_max": [
+      0.056,
+      0.0275,
+      0.26
+     ],
+     "centre": [
+      0,
+      0,
+      0.1305
+     ],
+     "source_triangles": 38688,
+     "source_objects": 5,
+     "hidden_faces_culled": 13960,
+     "decimated": true
+    },
+    "pcb_io_and_blower": {
+     "triangles": 18016,
+     "draw_calls": 1,
+     "materials": [
+      "pcb_io_and_blower"
+     ],
+     "extras": {
+      "order": 2,
+      "parts": 6
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 6,
+     "bbox_min": [
+      -0.034,
+      -0.0272,
+      0.0125
+     ],
+     "bbox_max": [
+      0.036,
+      0.0175,
+      0.2518
+     ],
+     "centre": [
+      0.001,
+      -0.0049,
+      0.1321
+     ],
+     "source_triangles": 37780,
+     "source_objects": 6,
+     "hidden_faces_culled": 8743,
+     "decimated": true
+    },
+    "coaxial_maglev_core": {
+     "triangles": 22239,
+     "draw_calls": 1,
+     "materials": [
+      "coaxial_maglev_core"
+     ],
+     "extras": {
+      "order": 3,
+      "parts": 6
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 6,
+     "bbox_min": [
+      -0.031,
+      -0.0235,
+      0.167
+     ],
+     "bbox_max": [
+      0.031,
+      0.0233,
+      0.229
+     ],
+     "centre": [
+      0,
+      -0.0001,
+      0.198
+     ],
+     "source_triangles": 66100,
+     "source_objects": 6,
+     "hidden_faces_culled": 33029,
+     "decimated": true
+    },
+    "rgbic_and_flush_lens": {
+     "triangles": 9012,
+     "draw_calls": 3,
+     "materials": [
+      "rgbic_and_flush_lens",
+      "frosted_lens_glow",
+      "rgbic_rail_glow__rgbic_and_flush_lens"
+     ],
+     "extras": {
+      "order": 4,
+      "parts": 5
+     },
+     "partcolor_primitives": 3,
+     "partcolor_distinct": 5,
+     "bbox_min": [
+      -0.0525,
+      -0.0275,
+      0.021
+     ],
+     "bbox_max": [
+      0.0525,
+      -0.01,
+      0.2565
+     ],
+     "centre": [
+      0,
+      -0.0187,
+      0.1388
+     ],
+     "source_triangles": 13724,
+     "source_objects": 5,
+     "hidden_faces_culled": 4232,
+     "decimated": false
+    },
+    "carriers_magnets_and_kits": {
+     "triangles": 20897,
+     "draw_calls": 1,
+     "materials": [
+      "carriers_magnets_and_kits"
+     ],
+     "extras": {
+      "order": 5,
+      "parts": 15
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 13,
+     "bbox_min": [
+      -0.142,
+      -0.186,
+      0.062
+     ],
+     "bbox_max": [
+      0.142,
+      -0.049,
+      0.328
+     ],
+     "centre": [
+      0,
+      -0.1175,
+      0.195
+     ],
+     "source_triangles": 32627,
+     "source_objects": 15,
+     "hidden_faces_culled": 9702,
+     "decimated": false
+    }
+   },
+   "warnings": [],
+   "bytes_uncompressed": 14233504,
+   "source_triangles": 208475,
+   "fresh_import": {
+    "triangles": 102894,
+    "draw_calls": 8,
+    "hierarchy": {
+     "PHEELOA_WEB": [
+      "carriers_magnets_and_kits",
+      "coaxial_maglev_core",
+      "pcb_io_and_blower",
+      "rgbic_and_flush_lens",
+      "spine_and_shell",
+      "wall_mount"
+     ]
+    }
+   }
+  }
+ }
+}
