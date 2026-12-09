@@ -179,7 +179,7 @@ export function mountStore(document, window, store) {
       {
         rating: 5,
         title: `Tested pulling the power plug—the upward safety magnet really catches it`,
-        body: `My biggest worry was a power blink dropping a shoe or PSA slab. Unplugged it to test and the internal permanent magnet snapped the shoe straight up onto the soft silicone pad.`,
+        body: `My biggest worry was a power blink dropping a shoe or PSA slab. Unplugged it to test and the internal permanent magnet pulled the shoe straight up safely against the smooth frosted bottom lens.`,
         author: 'Daniel S. · Chicago, IL',
         tag: store.preview ? 'Example Preview' : 'Collector Note'
       }
@@ -223,8 +223,8 @@ export function mountStore(document, window, store) {
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">💡</div>
-            <h3>Full-Underside RGBIC Light Screen</h3>
-            <p>An edge-to-edge frosted optical diffuser spans the underside around the outer magnetic core—casting custom colors and gradients via Bluetooth App or Wireless Remote.</p>
+            <h3>Smooth Flush RGBIC Bottom Lens</h3>
+            <p>A solid, uninterrupted frosted optical diffuser spans the entire underside (zero external magnet puck)—all copper coils, the N52 safety magnet, and silent 360° spin blower sit sealed inside.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🧲</div>
@@ -396,11 +396,11 @@ export function mountStore(document, window, store) {
     if (store.id !== 'pheeloa-floating-wall') return '';
     return `<section class="shell section chart-divider" id="interactive-3d-cad">
       <div class="section-head">
-        <p class="kicker">Interactive 360° 3D Engineering Preview · See Exactly How It Works</p>
-        <h2>Rotate the 26 cm Outward Wall Bar, Look Inside the Copper Coil &amp; Test Power-Off Safety</h2>
-        <p class="muted" style="max-width:76ch;margin-top:6px;">Drag to rotate 360°. Switch between <strong>Live Wall Float</strong>, <strong>Inside X-Ray (4 Copper Coils + Safety Magnet)</strong>, <strong>Pre-Applied Dry 3M Wall Plate &amp; 6 Snap-Stack™ Magnets (Zero Liquid Glue)</strong>, and <strong>Side 360° Sneaker Spin Clearance</strong>.</p>
+        <p class="kicker">Interactive 360° 3D Engineering Preview &amp; Build Workshop (Zero Bottom Magnet)</p>
+        <h2>Rotate the 26 cm Outward Bar, Open the Build Workshop Layers &amp; Test Power-Off Safety</h2>
+        <p class="muted" style="max-width:76ch;margin-top:6px;">Drag to rotate 360°. Switch between <strong>1. Live Wall Float (Smooth Flush Bottom Light)</strong>, <strong>2. Inside X-Ray</strong>, <strong>3. Build Workshop (Internal Layers)</strong>, <strong>4. Mount &amp; 6 Hidden Magnets</strong>, and <strong>5. Spin Clearance</strong>.</p>
       </div>
-      <div data-pheeloa-3d-host style="min-height:460px;"></div>
+      <div data-pheeloa-3d-host style="min-height:360px;"></div>
     </section>`;
   }
 
@@ -411,7 +411,7 @@ export function mountStore(document, window, store) {
     if (!host) return;
     const isWhite = String(edition?.slug || '').includes('white');
     const isMobile = (window.innerWidth || 1024) < 640;
-    import('/media/pheeloa-3d/pheeloa-3d-viewer.mjs?v=4').then(mod => {
+    import('/media/pheeloa-3d/pheeloa-3d-viewer.mjs?v=6').then(mod => {
       mod.mountPheeloa3DViewer(host, {
         finish: isWhite ? 'white' : 'black',
         payload: isWhite ? 'photo' : 'sneaker',
