@@ -21,9 +21,9 @@
  ],
  "files": {
   "pheeloa_v5.glb": {
-   "bytes": 3859712,
-   "triangles": 102894,
-   "draw_calls": 8,
+   "bytes": 5499472,
+   "triangles": 127330,
+   "draw_calls": 10,
    "materials": [
     {
      "name": "carriers_magnets_and_kits",
@@ -31,6 +31,16 @@
       0,
       0,
       0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "rgbic_rail_glow__carriers_magnets_and_kits",
+     "emissive": [
+      0.2199999988079071,
+      0.7400000095367432,
+      0.9700000286102295
      ],
      "metallic": 1,
      "roughness": 1
@@ -51,6 +61,16 @@
       0,
       0,
       0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "rgbic_rail_glow",
+     "emissive": [
+      0.2199999988079071,
+      0.7400000095367432,
+      0.9700000286102295
      ],
      "metallic": 1,
      "roughness": 1
@@ -111,37 +131,37 @@
      "name": "carriers_magnets_and_kits_basecolor",
      "mime": "image/webp",
      "size": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "bytes": 125556
+     "bytes": 344526
     },
     {
      "name": "carriers_magnets_and_kits_orm",
      "mime": "image/webp",
      "size": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "bytes": 106670
+     "bytes": 227134
     },
     {
      "name": "coaxial_maglev_core_basecolor",
      "mime": "image/webp",
      "size": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "bytes": 113056
+     "bytes": 643046
     },
     {
      "name": "coaxial_maglev_core_orm",
      "mime": "image/webp",
      "size": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "bytes": 148038
+     "bytes": 549310
     },
     {
      "name": "pcb_io_and_blower_basecolor",
@@ -150,7 +170,7 @@
       1024,
       1024
      ],
-     "bytes": 132306
+     "bytes": 195266
     },
     {
      "name": "pcb_io_and_blower_orm",
@@ -159,7 +179,7 @@
       1024,
       1024
      ],
-     "bytes": 124150
+     "bytes": 167166
     },
     {
      "name": "rgbic_and_flush_lens_basecolor",
@@ -168,7 +188,7 @@
       1024,
       1024
      ],
-     "bytes": 77120
+     "bytes": 97172
     },
     {
      "name": "rgbic_and_flush_lens_orm",
@@ -177,7 +197,7 @@
       1024,
       1024
      ],
-     "bytes": 34578
+     "bytes": 49854
     },
     {
      "name": "spine_and_shell_basecolor",
@@ -186,7 +206,7 @@
       1024,
       1024
      ],
-     "bytes": 73920
+     "bytes": 101870
     },
     {
      "name": "spine_and_shell_orm",
@@ -195,7 +215,7 @@
       1024,
       1024
      ],
-     "bytes": 50314
+     "bytes": 74488
     },
     {
      "name": "wall_mount_basecolor",
@@ -204,7 +224,7 @@
       1024,
       1024
      ],
-     "bytes": 119202
+     "bytes": 132480
     },
     {
      "name": "wall_mount_orm",
@@ -213,10 +233,10 @@
       1024,
       1024
      ],
-     "bytes": 95372
+     "bytes": 84890
     }
    ],
-   "texture_bytes": 1200282,
+   "texture_bytes": 2667202,
    "attributes": [
     "_PARTCOLOR",
     "NORMAL",
@@ -251,7 +271,7 @@
    ],
    "sections": {
     "wall_mount": {
-     "triangles": 8730,
+     "triangles": 17998,
      "draw_calls": 1,
      "materials": [
       "wall_mount"
@@ -279,11 +299,11 @@
      ],
      "source_triangles": 19556,
      "source_objects": 10,
-     "hidden_faces_culled": 10392,
-     "decimated": false
+     "hidden_faces_culled": 0,
+     "decimated": true
     },
     "spine_and_shell": {
-     "triangles": 24000,
+     "triangles": 23997,
      "draw_calls": 1,
      "materials": [
       "spine_and_shell"
@@ -309,25 +329,26 @@
       0,
       0.1305
      ],
-     "source_triangles": 38688,
+     "source_triangles": 38058,
      "source_objects": 5,
-     "hidden_faces_culled": 13960,
+     "hidden_faces_culled": 0,
      "decimated": true
     },
     "pcb_io_and_blower": {
-     "triangles": 18016,
-     "draw_calls": 1,
+     "triangles": 17994,
+     "draw_calls": 2,
      "materials": [
-      "pcb_io_and_blower"
+      "pcb_io_and_blower",
+      "rgbic_rail_glow"
      ],
      "extras": {
       "order": 2,
       "parts": 6
      },
-     "partcolor_primitives": 1,
+     "partcolor_primitives": 2,
      "partcolor_distinct": 6,
      "bbox_min": [
-      -0.034,
+      -0.0419,
       -0.0272,
       0.0125
      ],
@@ -337,17 +358,17 @@
       0.2518
      ],
      "centre": [
-      0.001,
+      -0.003,
       -0.0049,
       0.1321
      ],
-     "source_triangles": 37780,
+     "source_triangles": 39320,
      "source_objects": 6,
-     "hidden_faces_culled": 8743,
+     "hidden_faces_culled": 0,
      "decimated": true
     },
     "coaxial_maglev_core": {
-     "triangles": 22239,
+     "triangles": 23996,
      "draw_calls": 1,
      "materials": [
       "coaxial_maglev_core"
@@ -375,11 +396,11 @@
      ],
      "source_triangles": 66100,
      "source_objects": 6,
-     "hidden_faces_culled": 33029,
+     "hidden_faces_culled": 0,
      "decimated": true
     },
     "rgbic_and_flush_lens": {
-     "triangles": 9012,
+     "triangles": 13244,
      "draw_calls": 3,
      "materials": [
       "rgbic_and_flush_lens",
@@ -409,21 +430,22 @@
      ],
      "source_triangles": 13724,
      "source_objects": 5,
-     "hidden_faces_culled": 4232,
+     "hidden_faces_culled": 0,
      "decimated": false
     },
     "carriers_magnets_and_kits": {
-     "triangles": 20897,
-     "draw_calls": 1,
+     "triangles": 30101,
+     "draw_calls": 2,
      "materials": [
-      "carriers_magnets_and_kits"
+      "carriers_magnets_and_kits",
+      "rgbic_rail_glow__carriers_magnets_and_kits"
      ],
      "extras": {
       "order": 5,
       "parts": 15
      },
-     "partcolor_primitives": 1,
-     "partcolor_distinct": 13,
+     "partcolor_primitives": 2,
+     "partcolor_distinct": 15,
      "bbox_min": [
       -0.142,
       -0.186,
@@ -439,18 +461,18 @@
       -0.1175,
       0.195
      ],
-     "source_triangles": 32627,
+     "source_triangles": 35909,
      "source_objects": 15,
-     "hidden_faces_culled": 9702,
-     "decimated": false
+     "hidden_faces_culled": 0,
+     "decimated": true
     }
    },
    "warnings": [],
-   "bytes_uncompressed": 14233504,
-   "source_triangles": 208475,
+   "bytes_uncompressed": 17917620,
+   "source_triangles": 212667,
    "fresh_import": {
-    "triangles": 102894,
-    "draw_calls": 8,
+    "triangles": 127330,
+    "draw_calls": 10,
     "hierarchy": {
      "PHEELOA_WEB": [
       "carriers_magnets_and_kits",

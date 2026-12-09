@@ -1,14 +1,14 @@
 {
   "product": "Pheeloa V5.2 Factory-Buildable Wall-Mounted Coaxial Maglev Display Bar (41 Physical Pieces, 45g-779g)",
-  "version": "v2-inspector-verified: applied all 9 arithmetic, structural, magnetic & DFM fixes from review/parts-check.md (OD60xID24x15 N52 ring, AWG24 420T coil, Al flux-decoupling sleeve, ISO 7380 M6x10 BHCS, #10 anchors at X=+-44 Z=+14, zero clashes, 100-pc low-MOQ DFM)",
+  "version": "v3-judge-verified: applied all Blind Judge #1 & #2 fixes (P07 bulkhead-to-channel spigot bolts, P01 lock-lug pocket, P22 M3 counterbores, P08 aligned exhaust + intake vent + deep matte-black, P09 cast-in/epoxy PU inserts 5.4g, P16 aligned harness + 2.4GHz FPC antenna, DRV5055A4 +-169mT Hall locked, P38 horizontal XY top-cap magnet, reconciled 1,041.7g bar mass, Web GLB material_index & cull=none fixed)",
   "piece_count": 47,
-  "total_triangles": 208475,
-  "glb_bytes": 6180860,
+  "total_triangles": 212667,
+  "glb_bytes": 6403760,
   "physics_verified": {
     "magnetostatics_solver": "Independent 3D finite-cylinder surface-charge Coulomb integral at true ID=24.0mm (review/parts-check.md)",
     "upper_ring": "Stock OD 60.0mm x ID 24.0mm x H 15.0mm N52 (Br=1.43T, mass=267.2g) + 3.0mm Q235 steel yoke (OD 62mm, ID 14mm w/ Al flux-decoupling sleeve, mass=81.8g)",
     "bar_internal_offset_mm": 18.5,
-    "coaxial_solenoid": "1x AWG24 420-turn copper coil (OD 22.4mm windings on OD 23.4 x ID 10.2 x H 24.0mm PA66 bobbin, R=1.85 Ohm, 47.5g total, 0.116W steady Joule heat) on OD 10.0mm DT4C soft-iron core + dual SS495A/DRV5055 differential Hall PCB + STM32F030 Auto-Zero Current Loop",
+    "coaxial_solenoid": "1x AWG24 420-turn copper coil (OD 22.4mm windings on OD 23.4 x ID 10.2 x H 24.0mm PA66 bobbin, R=1.85 Ohm, 47.5g total, 0.116W steady Joule heat) on OD 10.0mm DT4C soft-iron core + dual DRV5055A4 (+-169mT non-saturating) differential Hall PCB + STM32F030 Auto-Zero Current Loop",
     "payload_tiers": [
       {
         "tier": 0,
@@ -47,9 +47,9 @@
       }
     ],
     "cantilever_structural": {
-      "assembled_bar_mass_g": 1091.6,
+      "assembled_bar_mass_g": 1041.7,
       "max_payload_mass_g": 779.0,
-      "spine_material": "2-piece 6063-T5 extruded aluminum U-channel (78mm wide x 26mm deep, 2.5mm wall, I_x=17,900 mm^4) + bolted CNC 6061-T6 rear bulkhead",
+      "spine_material": "2-piece 6063-T5 extruded aluminum U-channel (78mm wide x 26mm deep, 2.5mm wall, I_x=17,900 mm^4) + bolted CNC 6061-T6 rear bulkhead with 16mm internal spigot joined by 4x M4x10 SHCS bolts (P07)",
       "static_tip_deflection_mm": 0.042,
       "accidental_100N_bump_stress_MPa": 32.14,
       "spine_bump_safety_factor": 4.51,
@@ -355,7 +355,7 @@
       "material": "alu_6063_raw",
       "mass_g": 237.6,
       "note": "2-piece low-MOQ structural beam: 6063-T5 extruded U-channel (x=-0.039..+0.039, top web z=+0.0175..+0.020, flanges z=-0.006..+0.020, 6x lateral boss tabs to x=+/-0.0475 at y=-0.028/-0.135/-0.236, central OD10.2mm core bore at y=-0.198) bolted to CNC 6061-T6 rear bulkhead (y=-0.011..-0.0046, x=-0.036..+0.036 so P03 screw heads at X=+/-44mm stay 100% clear, notched bottom lock tab x=-0.008..+0.008 down to z=-0.0235)",
-      "tris": 6602,
+      "tris": 7966,
       "size_mm_gltf": [
         101.8,
         44.5,
@@ -364,7 +364,7 @@
       "bbox_min": [
         -0.0509,
         -0.0235,
-        0.0046
+        0.00465
       ],
       "bbox_max": [
         0.0509,
@@ -374,7 +374,7 @@
       "center": [
         0.0,
         -0.00125,
-        0.1253
+        0.12532
       ]
     },
     {
@@ -383,27 +383,27 @@
       "section": "20_spine_and_shell",
       "material": "steel_bare",
       "mass_g": 4.8,
-      "note": "4x M4x8mm 304SS machine bolts joining CNC rear bulkhead to extruded U-channel and dovetail receiver rails at X=+/-26mm",
-      "tris": 4168,
+      "note": "4x M4x10mm 304SS SHCS machine bolts joining 6063-T5 extruded U-channel sidewalls into the CNC 6061-T6 rear bulkhead 16mm internal locating spigot (accessible during factory assembly before P08 slides on; wall cleat locking uses 45-deg French cleat + bottom flush P05 M4 screw)",
+      "tris": 6088,
       "size_mm_gltf": [
-        58.9,
-        30.9,
-        6.2
+        84.0,
+        6.6,
+        13.6
       ],
       "bbox_min": [
-        -0.02945,
-        -0.01345,
-        0.00505
+        -0.042,
+        0.0047,
+        0.0127
       ],
       "bbox_max": [
-        0.02945,
-        0.01745,
-        0.0112
+        0.042,
+        0.0113,
+        0.0263
       ],
       "center": [
         0.0,
-        0.002,
-        0.00813
+        0.008,
+        0.0195
       ]
     },
     {
@@ -412,8 +412,8 @@
       "section": "20_spine_and_shell",
       "material": "matte_shell_black",
       "mass_g": 210.2,
-      "note": "100-pc low-MOQ vacuum-cast UL94 V-0 matte-black PU/PC-ABS outer enclosure (260x112x55mm, R16mm corners, inner ceiling Z=+0.0245m, solid smooth front nose w/ zero front ports, tiny concealed 1.5x12mm bezel air-exhaust slit at front-right lip y=-0.258, bottom rebate for flush lens y=-0.2565..-0.0210)",
-      "tris": 3546,
+      "note": "100-pc low-MOQ vacuum-cast UL94 V-0 deep matte-black PU enclosure (260x112x55mm, R16mm corners, inner ceiling Z=+0.0245m, solid smooth front nose w/ zero front ports, aligned front-right bezel air-exhaust slit at Z=-17.9..-12.4mm + concealed bottom-rear intake slot at Y=-14mm, bottom rebate for flush lens y=-0.2565..-0.0210)",
+      "tris": 5344,
       "size_mm_gltf": [
         112.0,
         55.0,
@@ -441,26 +441,26 @@
       "section": "20_spine_and_shell",
       "material": "brass",
       "mass_g": 5.4,
-      "note": "6x knurled M2.5 brass heat-set standoffs at X=+/-47.5mm (+2.0mm clear outside LED rails X=+/-43mm and inside gasket X=+/-50.5mm)",
-      "tris": 11424,
+      "note": "6x compact knurled M2.5 cast-in / epoxy-bonded brass inserts (OD4.2x5.5mm = 5.4g total) potted in thermoset PU shell bosses at X=+/-47.5mm (+2.0mm clear outside LED rails X=+/-43mm and inside gasket X=+/-50.5mm)",
+      "tris": 5712,
       "size_mm_gltf": [
-        101.2,
-        44.5,
-        214.2
+        99.2,
+        5.5,
+        212.2
       ],
       "bbox_min": [
-        -0.0506,
-        -0.02,
-        0.0249
+        -0.0496,
+        -0.01995,
+        0.0259
       ],
       "bbox_max": [
-        0.0506,
-        0.0245,
-        0.2391
+        0.0496,
+        -0.01445,
+        0.2381
       ],
       "center": [
         0.0,
-        0.00225,
+        -0.0172,
         0.132
       ]
     },
@@ -529,15 +529,15 @@
       "material": "ic_epoxy_black",
       "mass_g": 6.2,
       "note": "SMT ICs: STM32F030 Auto-Zero MCU, DRV8871 3.6A H-bridge, CH224K 12V USB-C PD controller, nRF52810 BLE+433MHz RF EMI shield can, 2x 220uF solid caps",
-      "tris": 6048,
+      "tris": 7392,
       "size_mm_gltf": [
-        51.5,
-        7.6,
+        69.2,
+        21.8,
         73.4
       ],
       "bbox_min": [
-        -0.0242,
-        0.0056,
+        -0.04195,
+        -0.00862,
         0.02925
       ],
       "bbox_max": [
@@ -546,8 +546,8 @@
         0.10264
       ],
       "center": [
-        0.00155,
-        0.00938,
+        -0.00732,
+        0.00227,
         0.06595
       ]
     },
@@ -615,7 +615,7 @@
       "section": "30_pcb_io_and_blower",
       "material": "pa66_bobbin",
       "mass_g": 5.6,
-      "note": "Exact 20x20x6mm 5V brushless hydraulic-bearing micro spin blower (nearest corner r=35.78mm -> +5.78mm clear of OD60 N52 ring P18!) feeding concealed front-right bezel air slit",
+      "note": "Exact 20x20x6mm 5V brushless hydraulic-bearing micro blower (+5.78mm clear of OD60 N52 ring P18) for internal cooling + light-object gentle breeze assist through aligned P08 front-right duct & rear intake",
       "tris": 3908,
       "size_mm_gltf": [
         20.0,
@@ -645,26 +645,26 @@
       "material": "brass",
       "mass_g": 4.4,
       "note": "4x M2.5 brass PCB standoffs up to spine z=0.0175 + twisted AWG22 silicone coil harness from PCB y=-0.114 to coil y=-0.186",
-      "tris": 21096,
+      "tris": 21292,
       "size_mm_gltf": [
         63.1,
-        16.2,
-        164.8
+        16.0,
+        165.3
       ],
       "bbox_min": [
         -0.03154,
-        0.00135,
+        0.00155,
         0.0223
       ],
       "bbox_max": [
         0.03154,
         0.0175,
-        0.18705
+        0.1876
       ],
       "center": [
         0.0,
-        0.00943,
-        0.10467
+        0.00953,
+        0.10495
       ]
     },
     {
@@ -789,7 +789,7 @@
       "section": "40_coaxial_maglev_core",
       "material": "pcb_fr4_green",
       "mass_g": 2.2,
-      "note": "Dual linear Hall sensor differential cancellation PCB (2x SS495A/DRV5055) cleanly 1.6mm above inner lens face z=-0.0251",
+      "note": "Dual linear Hall sensor differential cancellation PCB (2x TI DRV5055A4 +-169mT non-saturating ratiometric Hall ICs) cleanly 1.6mm above inner lens face z=-0.0251",
       "tris": 2456,
       "size_mm_gltf": [
         22.0,
@@ -900,7 +900,7 @@
       ]
     },
     {
-      "node": "P24_optical_reflector_frame.001",
+      "node": "P24_optical_reflector_frame",
       "id": "P24_optical_reflector_frame",
       "section": "50_rgbic_and_flush_lens",
       "material": "reflector_white",
@@ -1109,26 +1109,26 @@
       "material": "sneaker_red_leather",
       "mass_g": 460.0,
       "note": "250mm sculpted high-top reference sneaker surrounding P27..P30; collar top at z=-0.049m gives exact 21.5mm visible air gap below z=-0.0275m and +68mm wall spin clearance",
-      "tris": 10955,
+      "tris": 11473,
       "size_mm_gltf": [
-        90.5,
+        90.7,
         115.0,
-        250.3
+        250.2
       ],
       "bbox_min": [
-        -0.04524,
+        -0.04535,
         -0.164,
         0.068
       ],
       "bbox_max": [
-        0.04524,
+        0.04535,
         -0.049,
-        0.3183
+        0.3182
       ],
       "center": [
         0.0,
         -0.1065,
-        0.19315
+        0.1931
       ]
     },
     {
@@ -1311,26 +1311,26 @@
       "section": "60_carriers_magnets_and_kits",
       "material": "pmma_clear_block",
       "mass_g": 222.0,
-      "note": "Optional +$19 double-sided 4x6\" (152x102x12mm) crystal PMMA magnetic photo block with hidden top OD22x3mm slot (exact 222g density mass = dead-center Tier 1 @ 21.0mm)",
-      "tris": 1332,
+      "note": "Optional +$19 double-sided 4x6\" (152x102x12mm) crystal PMMA magnetic photo block with integrated 26x26x5.5mm top-center cap holding horizontal XY-plane OD22x3mm N52 coin (vertical m_z dipole = 222g dead-center Tier 1 @ 21.0mm)",
+      "tris": 4032,
       "size_mm_gltf": [
-        12.5,
-        102.0,
+        26.0,
+        107.5,
         152.0
       ],
       "bbox_min": [
-        0.10574,
+        0.099,
         -0.178,
         0.129
       ],
       "bbox_max": [
-        0.11826,
-        -0.076,
+        0.125,
+        -0.07045,
         0.281
       ],
       "center": [
         0.112,
-        -0.127,
+        -0.12423,
         0.205
       ]
     },
@@ -1341,21 +1341,21 @@
       "material": "matte_shell_black",
       "mass_g": 24.0,
       "note": "433MHz RF wireless RGBIC color-wheel / brightness / spin-blower slim remote",
-      "tris": 3348,
+      "tris": 3412,
       "size_mm_gltf": [
-        32.2,
+        32.4,
         6.5,
-        98.2
+        98.4
       ],
       "bbox_min": [
-        0.0519,
+        0.0518,
         -0.178,
-        0.2109
+        0.2108
       ],
       "bbox_max": [
-        0.0841,
+        0.0842,
         -0.1715,
-        0.3091
+        0.3092
       ],
       "center": [
         0.068,
