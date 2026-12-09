@@ -808,7 +808,7 @@ export function validateStore(store) {
 }
 
 export function publicStore(store) {
-  const { id, brand, currency, editions, kits, offer, support, tracking } = store;
+  const { id, brand, currency, editions, kits, offer, support, tracking, stripeCheckout, showcaseCards } = store;
   const { lang, dir } = resolveStoreLocale(store);
   const uiStrings = resolveUiStrings(store);
   return {
@@ -822,6 +822,8 @@ export function publicStore(store) {
     offer,
     support,
     ...(tracking && typeof tracking === 'object' ? { tracking } : {}),
+    ...(stripeCheckout && typeof stripeCheckout === 'object' ? { stripeCheckout } : {}),
+    ...(Array.isArray(showcaseCards) ? { showcaseCards } : {}),
     uiStrings,
     preview: true
   };

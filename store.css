@@ -2303,3 +2303,134 @@ html, body {
     padding-left: 12px;
   }
 }
+
+
+/* ==========================================================================
+   V6.0 Zero-Doubt 4-Step How-It-Works & 6-Card 1:1 Photo Showcase Grid
+   ========================================================================== */
+.shrine-how-sec {
+  padding-top: 18px !important;
+}
+
+.shrine-how-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.shrine-how-step-card {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 18, 18, 0.11);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(14, 34, 56, 0.06);
+}
+
+.shrine-how-step-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #F6F6F7;
+  overflow: hidden;
+}
+
+.shrine-how-step-media img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+.shrine-step-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(217, 45, 32, 0.28);
+}
+
+.shrine-how-step-copy {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.shrine-how-step-copy h3 {
+  font-size: 1.02rem;
+  line-height: 1.28;
+}
+
+.shrine-how-step-copy p {
+  font-size: .86rem;
+  line-height: 1.48;
+  color: #3F3F46;
+  margin: 0;
+}
+
+.gf-review-card.has-photo {
+  padding: 0;
+  overflow: hidden;
+}
+
+.gf-review-media {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #F6F6F7;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(18, 18, 18, 0.08);
+}
+
+.gf-review-media img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+.gf-review-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.shrine-engineering-note {
+  margin: 10px 0 4px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #FAFAFA;
+  border-left: 3px solid var(--accent);
+  font-size: .83rem;
+  line-height: 1.45;
+  color: #27272A;
+}
+
+@media (max-width: 959px) {
+  .shrine-how-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gf-reviews-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .shrine-how-steps-grid,
+  .gf-reviews-grid {
+    grid-template-columns: 1fr;
+  }
+}
