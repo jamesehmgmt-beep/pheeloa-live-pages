@@ -87,7 +87,7 @@ export async function mountPheeloaV5Teardown(container, opts = {}) {
       <aside style="display:flex;flex-direction:column;gap:8px;background:#111827;border:1px solid #1f2937;border-radius:12px;padding:10px;max-height:${heightPx + 112}px;overflow:hidden;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <strong style="font-size:13.5px;color:#fff;">Every Physical Piece (BOM)</strong>
-          <span id="phlv5MassTotal" style="font-size:11px;font-weight:700;color:#34d399;background:rgba(16,185,129,0.14);padding:2px 8px;border-radius:999px;">952g Bar</span>
+          <span id="phlv5MassTotal" style="font-size:11px;font-weight:700;color:#34d399;background:rgba(16,185,129,0.14);padding:2px 8px;border-radius:999px;">1,092g Bar</span>
         </div>
         <div id="phlv5SelectedCard" style="background:#0b1220;border:1px solid #263449;border-radius:9px;padding:9px;font-size:11.8px;line-height:1.5;min-height:94px;">
           <div style="color:#38bdf8;font-weight:700;">Click any piece below or directly in 3D</div>
@@ -400,7 +400,12 @@ export async function mountPheeloaV5Teardown(container, opts = {}) {
   };
   expSlider.addEventListener('input', (e) => setExplode(Number(e.target.value)));
   container.querySelector('#phlv5BtnAssemble').addEventListener('click', () => setExplode(0));
-  container.querySelector('#phlv5BtnExplode').addEventListener('click', () => setExplode(100));
+  container.querySelector('#phlv5BtnExplode').addEventListener('click', () => {
+    setExplode(100);
+    camera.position.set(0.56, 0.16, 0.66);
+    controls.target.set(0.0, -0.04, 0.16);
+    controls.update();
+  });
   container.querySelector('#phlv5BtnHideShell').addEventListener('click', (e) => {
     state.hideShell = !state.hideShell;
     e.currentTarget.classList.toggle('active', state.hideShell);
