@@ -316,7 +316,7 @@ export function mountStore(document, window, store) {
       ? `<a class="action shrine-cta-pill" href="${html(ctaHref)}">${html(t('heroClaimCta', { price: price(edition.price) }))}</a>`
       : `<a class="action shrine-cta-pill" href="#buy-box">I WANT IT NOW — ${html(price(edition.price))} ↑</a>`;
 
-    const marqueeItems = '<span>STICKS 26 CM STRAIGHT OUT</span><span>✦</span><span>CLEAR TWIST-LOCK COLLAR-CLIP POD</span><span>✦</span><span>90° VERTICAL SNEAKERS · WATCHES · PLUSHIES</span><span>✦</span><span>FLOATS 45G TO 779G</span><span>✦</span><span>24-KEY RGB REMOTE + APP</span><span>✦</span><span>90-DAY WALL-SAFE GUARANTEE</span><span>✦</span>';
+    const marqueeItems = '<span>STICKS 26 CM STRAIGHT OUT</span><span>✦</span><span>HIDDEN RECESSED INNER MAGNET CUP</span><span>✦</span><span>ZERO CLIPS OR PLASTIC OUTSIDE</span><span>✦</span><span>90° VERTICAL SNEAKERS · WATCHES · PLUSHIES</span><span>✦</span><span>24-KEY RGB REMOTE + APP</span><span>✦</span><span>90-DAY WALL-SAFE GUARANTEE</span><span>✦</span>';
 
     return `
       <section class="shrine-marquee" aria-label="Product highlights">
@@ -332,24 +332,24 @@ export function mountStore(document, window, store) {
           </div>
         </div>
         <div class="shrine-metric-card">
-          <div class="shrine-metric-ring"><span>1–5</span><small>LOCKED</small></div>
+          <div class="shrine-metric-ring"><span>100%</span><small>INSIDE</small></div>
           <div>
-            <h3>Clear Screw-Cap Pod (Zero Slip)</h3>
-            <p>1 to 5 visible silver N52 disc magnets seal inside a rigid clear polycarbonate screw-cap cylinder—blocking 100% of sideways magnet-to-magnet slipping across 45g to 779g.</p>
+            <h3>Hidden Inside (Zero Outside Clips)</h3>
+            <p>The magnet tucks completely INSIDE a sneaker's heel or a plushie's hat (and sits neatly inside a wristwatch's closed bracelet loop)—leaving 22 mm of pure empty air outside with zero visible hardware.</p>
           </div>
         </div>
         <div class="shrine-metric-card">
-          <div class="shrine-metric-ring"><span>90°</span><small>CLIPPED</small></div>
+          <div class="shrine-metric-ring"><span>1–4</span><small>RECESSED</small></div>
           <div>
-            <h3>Collar Clip (Zero Fall-Out Straight Down)</h3>
-            <p>Sneakers hang 90° straight vertically nose-down without weights ever falling out: the pod's padded silicone U-clip grips the heel collar, a wristwatch strap, or a plushie seam (zero glue).</p>
+            <h3>Recessed Inner Cup (Zero Magnet Slip)</h3>
+            <p>1 to 4 silver N52 disc magnets nest inside the cup's raised anti-slip rim so they can never shear sideways—while upward magnetic pull pins the cup tightly against the inner heel roof so it never falls out.</p>
           </div>
         </div>
       </section>
 
       <section class="shell section shrine-how-sec" aria-label="How Pheeloa works in 60 seconds">
         <div class="section-head gf-center-head">
-          <p class="kicker">Zero Doubt · Physical Logic Foundations</p>
+          <p class="kicker">Zero Doubt · Hidden Inner-Magnet Physics</p>
           <h2>How Pheeloa™ Floats Sneakers, Watches &amp; Plushies in 60 Seconds</h2>
         </div>
         <div class="shrine-how-steps-grid">
@@ -366,31 +366,31 @@ export function mountStore(document, window, store) {
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 02</span>
-              <img src="/media/pheeloa-reviews/rev_04_snaptube_closeup.jpg" alt="Hands twisting the black screw cap onto the clear polycarbonate Collar-Clip Magnet Pod locking 4 shiny silver N52 disc magnets centered" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa-reviews/rev_04_snaptube_closeup.jpg" alt="Hands placing the sleek silver Recessed Inner Magnet Cup holding stacked silver N52 disc magnets inside a sneaker heel cavity" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Screw Cap Over 1–5 Coins (Zero Slip)</h3>
-              <p>Drop 1 to 5 silver N52 coins into the rigid clear polycarbonate tube and twist the screw cap shut—locking the stack coaxially so magnets can never slide or shear sideways off each other.</p>
+              <h3>Nest 1–4 Discs in Recessed Cup (Zero Slip)</h3>
+              <p>Drop 1 to 4 shiny silver N52 disc magnets into the Recessed Inner Magnet Cup—its raised circular rim locks stacked magnets coaxially so they can never slide or shear sideways off each other.</p>
             </div>
           </article>
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 03</span>
-              <img src="/media/pheeloa/04_How_Strength_Adjusts_1x1.jpg" alt="Diagram showing outward diving-board bar, 90-degree vertical-down sneaker, and Clear Twist-Lock Collar-Clip Pod for watches and plushies" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa/04_How_Strength_Adjusts_1x1.jpg" alt="Diagram showing outward diving-board bar, 90-degree vertical-down sneaker, and Hidden Recessed Inner Magnet Cup tucked inside the heel" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Clip to Heel, Watch, or Plushie (Zero Fall-Out)</h3>
-              <p>Slide the pod's padded U-clip onto a sneaker's stiff back heel collar (so even pointing 90° straight vertically down, weights never fall out!), a wristwatch 12-o'clock bracelet link, or a plushie's top seam.</p>
+              <h3>Tuck Inside Heel, Watch Loop, or Plushie</h3>
+              <p>Slip the Recessed Inner Cup inside the sneaker's back heel cavity (upward magnetic pull pins it tight against the inner heel roof!), inside a closed watch bracelet loop, or hidden inside a plushie.</p>
             </div>
           </article>
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 04</span>
-              <img src="/media/pheeloa/05_Internal_XRay_CAD_1x1.jpg" alt="X-ray engineering cutaway of outward diving-board aluminum spine, N52 safety ring, copper coil, and clipped 90-degree vertical sneaker" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa/05_Internal_XRay_CAD_1x1.jpg" alt="X-ray engineering cutaway of outward diving-board aluminum spine, N52 safety ring, copper coil, and hidden inner heel magnet cup" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>1-Sec Mid-Air Lock + Upward Safety Catch</h3>
-              <p>Hold the visible silver magnet pod ~22 mm below the glowing lens for 1 second to lock mid-air balance. If house power ever cuts out, the internal N52 ring pulls your item safely upward.</p>
+              <h3>Pure-Air Float + Upward Power-Off Catch</h3>
+              <p>Hold the heel ~22 mm below the glowing lens for 1 second and let go—zero clips or plastic show outside! If house power ever cuts out, the internal N52 ring pulls your item safely upward.</p>
             </div>
           </article>
         </div>
@@ -401,12 +401,12 @@ export function mountStore(document, window, store) {
         <div class="shrine-split-copy">
           <p class="kicker">${html(t('gfStoryKicker'))}</p>
           <h2>${html(t('gfStoryHeading'))}</h2>
-          <p>You never open or touch the wall bar to adjust lift. Drop the exact magnet count for your item's weight into the rigid crystal-clear <strong>Clear Twist-Lock Collar-Clip Magnet Pod</strong>, twist the screw cap shut so stacked magnets never slip sideways, and clip it on (zero glue):</p>
+          <p>Nothing ever clips onto the outside of your sneaker or plushie. You simply nest 1 to 4 silver N52 disc magnets inside the <strong>Recessed Inner Magnet Cup</strong> (so stacked discs can never slip sideways) and tuck it <strong>inside</strong> the item:</p>
           <div class="shrine-tier-mini-table">
-            <div><strong>1 Coin / Mini Magnet</strong><span>Collectible Plushie (45–140g) · Clips to hat/seam, calm mid-air float</span></div>
-            <div><strong>2 Locked Silver Coins</strong><span>Stainless Wristwatch / 4×6 Acrylic Frame (140–240g) · Clips to top link</span></div>
-            <div><strong>3 Locked Silver Coins</strong><span>Low-Top / Runner Sneaker (240–520g) · 90° straight vertical heel clip</span></div>
-            <div><strong>4–5 Locked Silver Coins</strong><span>Size 14 High-Top Grail (520–779g) · Zero slip, zero fall-out straight down</span></div>
+            <div><strong>1 Disc / Mini Magnet</strong><span>Collectible Plushie (45–140g) · 100% hidden inside hat/seam, pure empty air outside</span></div>
+            <div><strong>2 Nested Silver Discs</strong><span>Stainless Wristwatch / 4×6 Frame (140–240g) · Nestled inside closed bracelet loop</span></div>
+            <div><strong>3 Nested Silver Discs</strong><span>Low-Top / Runner Sneaker (240–520g) · Tucked inside back heel cavity, 90° vertical hang</span></div>
+            <div><strong>4 Nested Silver Discs</strong><span>Size 14 High-Top Grail (520–779g) · Upward magnetic pull pins cup inside heel roof</span></div>
           </div>
           <div class="hero-actions">${buyActionHtml}</div>
         </div>
@@ -432,11 +432,11 @@ export function mountStore(document, window, store) {
         <div class="shrine-split-copy">
           <p class="kicker">Complete Ready-to-Float Box · Nothing Extra Required</p>
           <h2>Everything Included in Every Pheeloa™ Box</h2>
-          <p>Unbox, mount the hidden cleat in 60 seconds, screw 1–5 silver N52 coins inside the Clear Twist-Lock Collar-Clip Pod, and float immediately across 25 mm of pure empty air:</p>
+          <p>Unbox, mount the hidden cleat in 60 seconds, nest 1–4 silver N52 discs in the Recessed Inner Magnet Cup, tuck it inside your item, and float immediately across 22 mm of pure empty air:</p>
           <ul class="gf-check-list">
             <li>✓ <strong>1× Pheeloa Outward 26 cm Diving-Board Wall Bar</strong> (Matte Black or Matte White, flush 11.2×5.5 cm wall end, frosted RGBIC lens)</li>
             <li>✓ <strong>1× Hidden Aluminum Wall Cleat</strong> + 4× Dry 3M VHB Strips + 2× Screws &amp; Drywall Anchors</li>
-            <li>✓ <strong>Clear Twist-Lock Collar-Clip Pod + 6 Visible Silver Magnets:</strong> Rigid Polycarbonate Screw-Cap Tube with Padded U-Clip + 5× Stackable Ø22×3mm N52 Coins + 1× 12mm Mini Plush Magnet</li>
+            <li>✓ <strong>Recessed Inner Magnet Cup + 6 Silver N52 Magnets:</strong> Stepped Brushed-Silver &amp; Silicone Anti-Slip Inner Cup + 5× Stackable Ø22×3mm N52 Discs + 1× 12mm Mini Plush Magnet (100% hidden inside shoes &amp; plushies; visible inside closed watch band)</li>
             <li>✓ <strong>1× White 24-Key RGB Color-Dot Remote</strong> + Free Bluetooth Color App + 2m Rear USB-C Power Adapter</li>
           </ul>
           <div class="hero-actions">${buyActionHtml}</div>
@@ -456,13 +456,13 @@ export function mountStore(document, window, store) {
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">💡</div>
-            <h3>Hole-Free RGBIC Light Lens</h3>
-            <p>Solid uninterrupted frosted bottom diffuser glows warm 3000K or 16M colors with 25 mm of pure empty air above the visible magnet pod.</p>
+            <h3>Zero Outside Clips or Plastic</h3>
+            <p>Solid uninterrupted frosted bottom diffuser glows warm 3000K or 16M colors with 22 mm of 100% pure empty air right above your floating sneaker, watch, or plushie.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🧲</div>
-            <h3>Zero-Slip Screw-Cap Clip Pod</h3>
-            <p>Rigid clear polycarbonate screw-cap cylinder locks 1–5 silver N52 coins centered (zero sideways slip) while the padded U-clip prevents gravity fall-out at 90° straight down.</p>
+            <h3>Hidden Recessed Inner Cup</h3>
+            <p>Raised circular cup rim locks 1–4 silver N52 discs centered inside your item (zero sideways slip) while upward magnetic pull pins the cup snugly inside the heel roof.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🛡️</div>
@@ -489,7 +489,7 @@ export function mountStore(document, window, store) {
             <tbody>
               <tr><td>Mounts Flush on Wall (Zero Desk Clutter &amp; Zero Bulky C-Frame Arm)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>100% Hole-Free Frosted RGBIC Bottom Light Screen (App + 24-Key RGB Remote)</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>Clear Twist-Lock Collar-Clip Magnet Pod (1–5 Locked Coins, Zero Slip &amp; Zero Fall-Out at 90°)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>Hidden Recessed Inner Magnet Cup (100% Inside Shoe/Plushie, Zero Outside Plastic Clips, Zero Slip)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Internal Extruded 6063-T5 Aluminum Structural Cantilever Spine</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Dry 3M VHB Strips + Drywall Anchors Included (Zero Liquid Glue)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Upward Power-Off Permanent N52 Safety Catch</td><td class="is-us">✓</td><td>✓</td></tr>
@@ -550,17 +550,17 @@ export function mountStore(document, window, store) {
           <h2>${html(t('faqHeading'))}</h2>
         </div>
         <div class="gf-faq-accordion">
-          <details open><summary>Can stacked magnets ever slip off each other—or fall out when sneakers hang 90° straight vertically down?</summary>
-            <p><strong>Never—both sideways magnet slip and gravity fall-out are physically locked out by our Clear Twist-Lock Collar-Clip Magnet Pod.</strong> First, instead of loose bare magnets that could shear sideways off each other, you drop <strong>1 to 5 shiny Ø22×3 mm silver N52 coin magnets</strong> inside the rigid 22.2 mm crystal-clear polycarbonate cylinder and screw the threaded cap shut—making sideways magnet-to-magnet slip physically impossible. Second, the pod's <strong>soft silicone-padded U-clip</strong> clips snugly over the sneaker's stiff back Achilles heel collar (or a wristwatch's 12-o'clock bracelet link, a collectible plushie's hat/seam, or a 4×6 acrylic frame)—so even while sneakers hang <strong>90° straight vertically nose-down</strong> and bounce or spin 360° across 25 mm of pure empty air, the pod can never slip or drop out.</p>
+          <details open><summary>Where does the magnet sit—and why doesn't it slip apart or fall out when a sneaker hangs 90° straight down?</summary>
+            <p><strong>The magnet sits 100% on the INSIDE—never on the outside—so nothing stands between your floating collectible and the glowing light bar except 22 mm of pure empty air.</strong> First, you drop <strong>1 to 4 shiny Ø22×3 mm silver N52 disc magnets</strong> into the <strong>Recessed Inner Magnet Cup</strong>; its raised circular cup wall locks stacked magnets coaxially so they can never shear or slide sideways off each other. Second, you slip that cup <strong>inside the sneaker's back heel cavity</strong> (or tuck it 100% hidden inside a plushie's hat/seam, or nestle it visibly inside the closed bracelet loop of a wristwatch). Because the wall bar's magnetic field pulls <strong>straight UPWARD (↑)</strong>, the Recessed Inner Cup pins itself tightly upward against the inside roof of the sneaker's heel—lifting the entire 90° vertical-down shoe from the inside so nothing ever falls out and zero plastic shows outside.</p>
           </details>
           <details><summary>How does the bar mount on the wall—does my item face outward into the room or press against drywall?</summary>
             <p><strong>Only the narrow 11.2 × 5.5 cm back end touches your wall, while the 26 cm bar projects straight outward perpendicular (90°) into the room like a diving board.</strong> Your floating sneaker, wristwatch, plushie, or 4×6 acrylic photo hangs ~15 cm out in open room air facing outward into the room—so even Men's Size 14 high-tops spin 360° freely without ever rubbing or touching your painted drywall.</p>
           </details>
           <details><summary>What exactly is included inside every Pheeloa™ box?</summary>
-            <p>Every box includes: (1) 1× Pheeloa 26 cm outward diving-board wall bar with flush hole-free RGBIC light lens, (2) 1× hidden anodized aluminum slide-lock wall cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors (zero liquid glue), (3) 1× crystal-clear polycarbonate Twist-Lock Collar-Clip Magnet Pod (screw cap + padded U-clip) + 5× stackable Ø22×3 mm silver N52 coin magnets + 1× 12 mm mini plush magnet, and (4) 1× white 24-key RGB color-dot wireless remote + free iOS/Android RGBIC app + 2m USB-C power adapter.</p>
+            <p>Every box includes: (1) 1× Pheeloa 26 cm outward diving-board wall bar with flush hole-free RGBIC light lens, (2) 1× hidden anodized aluminum slide-lock wall cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors (zero liquid glue), (3) 1× sleek brushed-silver &amp; silicone Recessed Inner Magnet Cup + 5× stackable Ø22×3 mm silver N52 disc magnets + 1× 12 mm mini plush magnet, and (4) 1× white 24-key RGB color-dot wireless remote + free iOS/Android RGBIC app + 2m USB-C power adapter.</p>
           </details>
-          <details><summary>Do I ever glue anything to my sneakers, wristwatches, plushies, or collectibles?</summary>
-            <p><strong>Zero glue on your collectibles and zero liquid glue in the box.</strong> The soft silicone-padded U-clip on the Clear Twist-Lock Magnet Pod clips gently onto a sneaker's heel collar, a wristwatch strap link, or a plushie's top seam/hat in 2 seconds and unclips cleanly whenever you want to wear or swap items.</p>
+          <details><summary>Do I ever glue or clip anything onto the outside of my sneakers, watches, or plushies?</summary>
+            <p><strong>Zero glue and zero external clips on your collectibles.</strong> The soft-rimmed Recessed Inner Magnet Cup slips inside a sneaker's heel pocket, nestles inside a closed wristwatch bracelet loop, or tucks inside a plushie's hat/seam in 2 seconds and lifts right out whenever you want to wear or swap items.</p>
           </details>
           <details><summary>Will peel-and-stick hold heavy sneakers safely on painted drywall?</summary>
             <p>On smooth tile, glass, or finished cabinetry with light collectibles (&le;350g), the 4 dry 3M VHB strips hold cleanly with zero holes. For painted drywall or sneakers (350g–779g), use the 2 included screws and drywall anchors through the aluminum cleat for a rock-solid 5.4× safety factor.</p>
@@ -783,7 +783,7 @@ export function mountStore(document, window, store) {
           <p>${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))}${hasCad3d ? ` · ${d31.poolPercent}%` : ' · 25mm Pure Empty Air Gap'}</p>
           <div class="spec-pills">
             <li>${isSet ? '🧲' : '🧩'} ${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))}</li>
-            <li>✓ ${hasCad3d ? `${d31.poolPercent}%` : 'Zero-Slip Screw-Cap Clip Pod'}</li>
+            <li>✓ ${hasCad3d ? `${d31.poolPercent}%` : 'Hidden Recessed Inner Magnet Cup'}</li>
           </div>
         </div>
       </div>` : '';
@@ -957,7 +957,7 @@ export function mountStore(document, window, store) {
         title: edition.day31Build.title,
         specs: hasCad3d
           ? `${t('cardPieces', { pieces: edition.day31Build.pieces.toLocaleString(locale) })} (${edition.day31Build.poolPercent}% pool reuse${edition.day31Build.steps ? ` · ${edition.day31Build.steps} steps` : ''})`
-          : `${t('cardPieces', { pieces: edition.day31Build.pieces.toLocaleString(locale) })} · Clear Twist-Lock Collar-Clip Pod (1–5 Silver N52 Coins)`,
+          : `${t('cardPieces', { pieces: edition.day31Build.pieces.toLocaleString(locale) })} · Hidden Recessed Inner Magnet Cup (1–4 Silver N52 Discs)`,
         image: edition.day31Build.image,
         ldrUrl: edition.day31Build.ldrUrl || '',
         bomUrl: edition.day31Build.bomUrl || ''
@@ -1208,14 +1208,14 @@ export function mountStore(document, window, store) {
             ${deliveryTimelineHtml()}
 
             <div class="shrine-engineering-note">
-              <strong>Clear Twist-Lock Collar-Clip Pod Included:</strong> Rigid clear screw-cap tube locks 1–5 visible silver N52 coins centered (zero sideways slip) while the padded U-clip holds 90° vertical-down sneakers, wristwatches &amp; plushies securely across 25 mm of pure empty air (zero glue).
+              <strong>Hidden Recessed Inner Magnet Cup Included:</strong> Raised anti-slip cup rim locks 1–4 silver N52 discs coaxially and tucks 100% INSIDE your sneaker heel or plushie (or inside a closed watch band)—leaving 22 mm of pure empty air outside with zero visible plastic clips or glue.
             </div>
             <p role="status"></p>
           </form>
 
           <div class="gf-inline-faqs shrine-accordions">
-            <details><summary>🧲 Clear Twist-Lock Collar-Clip Pod (Zero Slip &amp; Zero Fall-Out)</summary><p>Drop <strong>1 to 5 shiny Ø22×3 mm silver N52 coin magnets</strong> inside the rigid crystal-clear screw-cap cylinder so stacked magnets can never shear or slip sideways—then clip the padded U-clip onto a sneaker's stiff back heel collar (hangs <strong>90° straight vertically nose-down</strong> without falling out!), a wristwatch's 12-o'clock bracelet link, a plushie's hat/seam, or a 4×6 acrylic frame.</p></details>
-            <details><summary>📦 What's Included in Every Box (Zero Liquid Glue)</summary><p>1× Pheeloa 26 cm outward diving-board wall bar (flush 11.2×5.5 cm wall end, frosted RGBIC light lens), 1× hidden aluminum slide-lock cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors, 1× Clear Twist-Lock Collar-Clip Pod + 5× silver N52 coin magnets + 1× 12 mm mini plush magnet, white 24-key RGB color-dot wireless remote, Bluetooth color app, and 2m USB-C power adapter.</p></details>
+            <details><summary>🧲 Hidden Recessed Inner Magnet Cup (100% Inside · Zero Slip)</summary><p>Drop <strong>1 to 4 shiny Ø22×3 mm silver N52 disc magnets</strong> into the Recessed Inner Cup's raised circular rim so stacked magnets never slip sideways—then tuck it <strong>inside</strong> your sneaker's heel cavity (upward magnetic pull pins it against the inner heel roof!), inside a closed watch bracelet loop, or hidden inside a plushie.</p></details>
+            <details><summary>📦 What's Included in Every Box (Zero Liquid Glue)</summary><p>1× Pheeloa 26 cm outward diving-board wall bar (flush 11.2×5.5 cm wall end, frosted RGBIC light lens), 1× hidden aluminum slide-lock cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors, 1× Recessed Inner Magnet Cup + 5× silver N52 disc magnets + 1× 12 mm mini plush magnet, white 24-key RGB color-dot wireless remote, Bluetooth color app, and 2m USB-C power adapter.</p></details>
             <details><summary>🚚 Shipping &amp; 90-Day Wall-Safe Returns</summary><p>Orders with 2+ bars ship FREE with tracking (5–8 business days). Try Pheeloa on your wall risk-free for 90 days—hassle-free returns and free magnet carrier replacements.</p></details>
           </div>
         </section>
@@ -2045,7 +2045,7 @@ export function mountStore(document, window, store) {
 
 if (typeof window !== 'undefined') {
   try {
-    const response = await fetch('/catalog.json?v=13');
+    const response = await fetch('/catalog.json?v=15');
     if (!response.ok) throw new Error('Catalog is unavailable.');
     mountStore(document, window, await response.json());
   } catch {
