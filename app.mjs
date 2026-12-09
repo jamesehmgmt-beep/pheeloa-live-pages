@@ -98,11 +98,18 @@ export function mountStore(document, window, store) {
     </div>`;
   }
 
+  function buildBrandWordmark() {
+    const upper = String(brand.name || 'PHEELOA').trim().toUpperCase();
+    const splitAt = upper === 'PHEELOA' ? 4 : Math.ceil(upper.length / 2);
+    return `<span class="shrine-wm-light">${html(upper.slice(0, splitAt))}</span><span class="shrine-wm-bold">${html(upper.slice(splitAt))}</span>`;
+  }
+
   function accountNavPill() {
-    const shortName = authSession.authenticated && authSession.user?.fullName
-      ? authSession.user.fullName.split(/\s+/)[0]
-      : null;
-    return `<a class="account-pill" href="/account">${shortName ? '👤 ' + html(shortName) : html(t('navAccountSignIn'))}</a>`;
+    const isAuth = Boolean(authSession.authenticated && authSession.user?.email);
+    return `<a class="shrine-icon-btn account-pill" href="/account" aria-label="${html(t('navAccountSignIn'))}" title="${html(t('navAccountSignIn'))}">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+      ${isAuth ? '<span class="shrine-auth-dot" aria-hidden="true"></span>' : ''}
+    </a>`;
   }
 
   const paymentBadgesHtml = () => `<div class="gf-pay-row" aria-label="Accepted payment methods">
@@ -191,22 +198,88 @@ export function mountStore(document, window, store) {
     const thresholdText = price(shippingThreshold ?? 8000);
     const defaultQuote = previewQuote(store, { bag: { [edition.sku]: 2 }, country: state.country });
     const reviews = getReviewsForStore(edition);
-    const storyImg = edition.gallery?.[2] || edition.gallery?.[1] || edition.gallery?.[0];
+    const strengthImg = edition.gallery?.find(g => g.src.includes('sq-03')) || edition.gallery?.[1] || edition.gallery?.[0];
+    const whatsInImg = edition.gallery?.find(g => g.src.includes('sq-04')) || edition.gallery?.[2] || edition.gallery?.[0];
+    const xrayImg = edition.gallery?.find(g => g.src.includes('sq-05')) || edition.gallery?.[3] || edition.gallery?.[0];
     const buyActionHtml = ctaHref
-      ? `<a class="action" href="${html(ctaHref)}">${html(t('heroClaimCta', { price: price(edition.price) }))} <span class="arrow" aria-hidden="true">→</span></a>`
-      : `<a class="action" href="#buy-box">${html(t('addToBagCta'))} <span class="arrow" aria-hidden="true">↑</span></a>`;
+      ? `<a class="action shrine-cta-pill" href="${html(ctaHref)}">${html(t('heroClaimCta', { price: price(edition.price) }))}</a>`
+      : `<a class="action shrine-cta-pill" href="#buy-box">I WANT IT NOW — ${html(price(edition.price))} ↑</a>`;
+
+    const marqueeItems = '<span>ZERO FISHING LINE</span><span>✦</span><span>FLUSH RGBIC LIGHT LENS</span><span>✦</span><span>FLOATS 45G TO 779G</span><span>✦</span><span>1-SEC AUTO-BALANCE</span><span>✦</span><span>60-SEC WALL MOUNT</span><span>✦</span><span>90-DAY WALL-SAFE GUARANTEE</span><span>✦</span>';
 
     return `
-      <section class="gf-press-bar" aria-label="${html(t('gfPressLabel'))}">
-        <div class="shell gf-press-inner">
-          <span class="gf-press-kicker">${html(t('gfPressLabel'))}:</span>
-          <div class="gf-press-logos">
-            <span>SNEAKER WALL STUDIO</span>
-            <span>MODERN ROOM ARCHITECT</span>
-            <span>PLUSHIE &amp; VINYL VAULT</span>
-            <span>GRADED SLAB COLLECTOR</span>
-            <span>LIVING ROOM GALLERY</span>
+      <section class="shrine-marquee" aria-label="Product highlights">
+        <div class="shrine-marquee-track">${marqueeItems}${marqueeItems}${marqueeItems}</div>
+      </section>
+
+      <section class="shell section shrine-proof-metrics" aria-label="Engineering proof metrics">
+        <div class="shrine-metric-card">
+          <div class="shrine-metric-ring"><span>1–4</span><small>COINS</small></div>
+          <div>
+            <h3>Adjustable Float Strength (45g–779g)</h3>
+            <p>Drop 1 tiny button magnet inside a 90g plushie for a gentle pull, or click 1 to 4 nickel-sized N52 coin magnets together inside a sneaker heel to multiply lift up to 4×.</p>
           </div>
+        </div>
+        <div class="shrine-metric-card">
+          <div class="shrine-metric-ring"><span>1s</span><small>AUTO</small></div>
+          <div>
+            <h3>Automatic Height Lock (Zero Knobs)</h3>
+            <p>Hold your item under the bar for 1 second—the internal smart Hall height sensor auto-balances any in-between weight at ~0W steady coil heat (&lt;38°C).</p>
+          </div>
+        </div>
+        <div class="shrine-metric-card">
+          <div class="shrine-metric-ring"><span>60s</span><small>FLUSH</small></div>
+          <div>
+            <h3>Zero C-Frame · Zero Liquid Glue</h3>
+            <p>Slides flush onto its hidden aluminum wall cleat using 4× pre-applied dry 3M VHB strips (tile/glass ≤350g) or 2× heavy-duty drywall anchors for sneakers.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="shell section shrine-split-row">
+        <div class="shrine-split-media">${strengthImg ? photo(strengthImg, true) : ''}</div>
+        <div class="shrine-split-copy">
+          <p class="kicker">${html(t('gfStoryKicker'))}</p>
+          <h2>${html(t('gfStoryHeading'))}</h2>
+          <p>You never open or touch the wall bar to change magnet strength. Magnetic pull takes <strong>two sides pulling together</strong> (the permanent ring sealed inside the bar × the hidden magnet tucked inside your item):</p>
+          <div class="shrine-tier-mini-table">
+            <div><strong>1 Tiny Button Magnet</strong><span>Plushie / Graded Card (45–140g) · Gentle pull</span></div>
+            <div><strong>1 Coin Magnet</strong><span>4×6 Family Photo Block (140–280g) · 1× pull</span></div>
+            <div><strong>2–3 Stacked Coins</strong><span>Low-Top / Jordan High (280–620g) · 2–3× pull</span></div>
+            <div><strong>4 Stacked Coins</strong><span>Size 14 High-Top / Heavy Grail (620–779g) · 4× pull</span></div>
+          </div>
+          <div class="hero-actions">${buyActionHtml}</div>
+        </div>
+      </section>
+
+      <section class="shell section shrine-split-row is-reversed">
+        <div class="shrine-split-media">${xrayImg ? photo(xrayImg, true) : ''}</div>
+        <div class="shrine-split-copy">
+          <p class="kicker">Real 41-Piece Internal Hardware · Zero Tricks</p>
+          <h2>Extruded Aluminum Spine &amp; Coaxial Core Sealed Behind Smooth Light</h2>
+          <p>No bulky C-shaped plastic desk leg blocking your collectible, and no black magnet puck sticking out of the bottom. Everything sits 100% sealed above a continuous 2.4 mm frosted optical diffuser:</p>
+          <ul class="gf-check-list">
+            <li>✓ <strong>6063-T5 Aluminum Structural Spine:</strong> Zero sag, 4.5× bump safety factor</li>
+            <li>✓ <strong>60mm N52 Ring + Coaxial Copper Coil:</strong> Silent 20,000×/sec mid-air lock + upward power-off safety catch</li>
+            <li>✓ <strong>16M Color RGBIC Light Screen:</strong> Controlled via iOS/Android App + included slim remote</li>
+          </ul>
+          <div class="hero-actions">${buyActionHtml}</div>
+        </div>
+      </section>
+
+      <section class="shell section shrine-split-row">
+        <div class="shrine-split-media">${whatsInImg ? photo(whatsInImg, true) : ''}</div>
+        <div class="shrine-split-copy">
+          <p class="kicker">Complete Ready-to-Float Box · Nothing Extra Required</p>
+          <h2>Everything Included in Every Pheeloa™ Box</h2>
+          <p>Unbox, mount the hidden cleat in 60 seconds, drop the soft magnet cup inside your shoe or plushie, and float immediately:</p>
+          <ul class="gf-check-list">
+            <li>✓ <strong>1× Pheeloa Outward 26 cm Wall Bar</strong> (Matte Black or Matte White, flush frosted RGBIC lens)</li>
+            <li>✓ <strong>1× Hidden Aluminum Wall Cleat</strong> + 4× Pre-Applied 3M VHB Strips + 4× Spares + 2× Screws &amp; Metal Drywall Anchors</li>
+            <li>✓ <strong>Full 6-Magnet Weight Kit:</strong> Soft Drop-In Shoe Heel Cup + 5× Stackable N52 Coin Magnets + 1× Micro Plush Clip + 2× Stainless Balance Rings</li>
+            <li>✓ <strong>1× Slim Wireless Remote</strong> + Free Bluetooth Color App + 2m Rear USB-C Power Adapter</li>
+          </ul>
+          <div class="hero-actions">${buyActionHtml}</div>
         </div>
       </section>
 
@@ -218,60 +291,30 @@ export function mountStore(document, window, store) {
         <div class="gf-benefits-grid">
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">📐</div>
-            <h3>Points 26 cm Straight Out From Wall</h3>
-            <p>Mounts by its narrow 11.2 cm end and points 26 cm (10.2 in) straight out perpendicular from your wall—putting the coil 19.8 cm out so even Men's Size 14 high-tops spin 360° without touching the drywall.</p>
+            <h3>Points 26 cm Straight Out</h3>
+            <p>Mounts flush by its narrow 11.2 cm rear end so even Men's Size 14 high-tops spin 360° without touching the wall.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">💡</div>
-            <h3>Smooth Flush RGBIC Bottom Lens</h3>
-            <p>A solid, uninterrupted frosted optical diffuser spans the entire underside (zero external magnet puck)—all copper coils, the N52 safety magnet, and silent 360° spin blower sit sealed inside.</p>
+            <h3>Hole-Free RGBIC Light Lens</h3>
+            <p>Solid uninterrupted frosted bottom diffuser glows warm 3000K or 16M colors with zero exterior bottom magnet puck.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🧲</div>
-            <h3>6 Snap-Stack™ Magnets (40g–750g)</h3>
-            <p>Snap 1 to 4 N52 power discs into the soft-touch shoe cup (zero glue on your shoes!), or pinch the micro silicone plushie clip to float 40g collectibles up to 750g (1.65 lb) sneakers.</p>
+            <h3>1–4 Coin Weight Scaling</h3>
+            <p>Float a 90g plushie, 222g 4×6 family photo, or 700g Jordan High by snapping 1–4 hidden coins inside the item.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🛡️</div>
-            <h3>Pre-Applied Dry 3M Pull-Tabs (Zero Glue)</h3>
-            <p>Arrives with 4× pre-applied dry 3M VHB stretch-release pull-tab strips (+4 spare strips &amp; 2 wall anchors—zero messy liquid glue), plus an upward power-off safety magnet.</p>
+            <h3>Upward Power-Off Catch</h3>
+            <p>If house power ever cuts out, the internal permanent N52 magnet pulls your item gently UP against the smooth lens.</p>
           </article>
-        </div>
-      </section>
-
-      <section class="shell section gf-story-split">
-        <div class="gf-story-media">${storyImg ? photo(storyImg, true) : ''}</div>
-        <div class="gf-story-copy">
-          <p class="kicker">${html(t('gfStoryKicker'))}</p>
-          <h2>${html(t('gfStoryHeading'))}</h2>
-          <p>Traditional display shelves sit static and bulky levitating C-stands eat up dresser space. <strong>${label(brand.name)}</strong> mounts flush against your wall so sneakers, plushies, double-sided 4×6 family photos, graded slabs, and controllers spin in pure empty air under custom color-matched overhead lighting.</p>
-          <ul class="gf-check-list">
-            <li>✓ Mix &amp; match Matte Black and Matte White bars in any 2, 3, or 4-bar gallery bundle</li>
-            <li>✓ Control live colors &amp; gradients from the iOS/Android Bluetooth App OR included remote</li>
-            <li>✓ Unlock 16%–30% bundle savings + FREE insured shipping above ${html(thresholdText)}</li>
-          </ul>
-          <div class="hero-actions">${buyActionHtml}</div>
-        </div>
-      </section>
-
-      <section class="shell section gf-stats-strip" aria-label="Product specifications">
-        <div class="gf-stat-box">
-          <strong>40g – 750g</strong>
-          <span>6 Included Snap-Stack™ Magnets Float Plushies, 4×6 Photos, Slabs &amp; 1.65 lb Size 14 Shoes</span>
-        </div>
-        <div class="gf-stat-box">
-          <strong>260 mm (10.2")</strong>
-          <span>Points Straight Out Perpendicular From Wall With 198 mm Coil Offset for Full 360° Spin Clearance</span>
-        </div>
-        <div class="gf-stat-box">
-          <strong>Zero Liquid Glue</strong>
-          <span>4× Pre-Applied Dry 3M Pull-Tabs (+4 Spares &amp; 2 Wall Screws) + Upward Power-Off Safety Catch</span>
         </div>
       </section>
 
       <section class="shell section gf-compare-sec">
         <div class="section-head gf-center-head">
-          <p class="kicker">Side-by-Side Value</p>
+          <p class="kicker">Unmatched Benefits</p>
           <h2>${html(t('gfCompareHeading'))}</h2>
         </div>
         <div class="gf-compare-wrap">
@@ -279,17 +322,17 @@ export function mountStore(document, window, store) {
             <thead>
               <tr>
                 <th>Feature</th>
-                <th class="is-us">${label(brand.name)} Wall Bar</th>
+                <th class="is-us">PHEELOA™ Wall Bar</th>
                 <th>${html(t('gfCompareColOther'))}</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Points 26 cm Straight Out From Wall (Zero Desk Clutter &amp; Zero C-Frame Spine)</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>Full-Underside Frosted RGBIC Downward Color &amp; Gradient Screen</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>Dual Control: iOS/Android Bluetooth App + Included Wireless Remote</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>6 Snap-Stack™ Magnets (40g Plushies, 4×6 Photos, Slabs &amp; 750g / 1.65 lb Shoes)</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>4× Pre-Applied Dry 3M VHB Pull-Tab Strips (+4 Spares — Zero Messy Liquid Glue)</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>Upward Power-Off Permanent Safety-Catch Magnet + Cushioned Silicone Pad</td><td class="is-us">✓</td><td>✓</td></tr>
+              <tr><td>Mounts Flush on Wall (Zero Desk Clutter &amp; Zero Bulky C-Frame Arm)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>100% Hole-Free Frosted RGBIC Bottom Light Screen (App + Remote)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>Adjustable 45g–779g Lift (1–4 Hidden Coins + 1-Sec Auto-Height Sensor)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>Internal Extruded 6063-T5 Aluminum Structural Cantilever Spine</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>Pre-Applied Dry 3M VHB Strips + Metal Drywall Anchors (Zero Liquid Glue)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>Upward Power-Off Permanent N52 Safety Catch</td><td class="is-us">✓</td><td>✓</td></tr>
               <tr><td>90-Day Wall-Safe Trial &amp; Matte Black / Matte White Mix-and-Match</td><td class="is-us">✓</td><td>—</td></tr>
             </tbody>
           </table>
@@ -313,8 +356,8 @@ export function mountStore(document, window, store) {
             <small>${reviews.length} displayed notes</small>
           </div>
           <div class="gf-rating-bars" aria-hidden="true">
-            <div><span>5 ★</span><div class="gf-bar"><i style="width:91%"></i></div><span>91%</span></div>
-            <div><span>4 ★</span><div class="gf-bar"><i style="width:9%"></i></div><span>9%</span></div>
+            <div><span>5 ★</span><div class="gf-bar"><i style="width:92%"></i></div><span>92%</span></div>
+            <div><span>4 ★</span><div class="gf-bar"><i style="width:8%"></i></div><span>8%</span></div>
             <div><span>3 ★</span><div class="gf-bar"><i style="width:0%"></i></div><span>0%</span></div>
             <div><span>2 ★</span><div class="gf-bar"><i style="width:0%"></i></div><span>0%</span></div>
             <div><span>1 ★</span><div class="gf-bar"><i style="width:0%"></i></div><span>0%</span></div>
@@ -335,8 +378,8 @@ export function mountStore(document, window, store) {
               </select>
             </label>
           </div>
-          <label class="field">Review Headline<input type="text" name="title" required minlength="4" placeholder="Favorite daily door build so far!"></label>
-          <label class="field">Your Review<input type="text" name="body" required minlength="8" placeholder="Tell fellow collectors about build scale, brick clutch, or gifting..."></label>
+          <label class="field">Review Headline<input type="text" name="title" required minlength="4" placeholder="Cleanest wall upgrade in my room!"></label>
+          <label class="field">Your Review<input type="text" name="body" required minlength="8" placeholder="Share what you're floating and how setup went..."></label>
           <div><button type="submit" class="action">${html(t('gfSubmitReviewBtn'))}</button></div>
         </form>
 
@@ -370,60 +413,29 @@ export function mountStore(document, window, store) {
           <h2>${html(t('faqHeading'))}</h2>
         </div>
         <div class="gf-faq-accordion">
-          <details open><summary>Does it use pre-applied adhesive strips or liquid glue—and do I ever glue anything to my sneakers?</summary>
-            <p><strong>Zero liquid glue anywhere.</strong> The detachable rear wall plate arrives with <strong>4× genuine dry 3M VHB stretch-release pull-tab foam strips pre-applied</strong> (just peel the backing liner and press for 30 seconds), plus <strong>4× extra spare dry 3M strips and 2× drywall screw anchors</strong> in the pouch. And you <strong>never glue anything to your sneakers or plushies</strong>: for shoes, you simply drop the soft-touch magnetic carrier cup loosely inside the ankle collar; for plushies, pinch the soft silicone micro-clip onto a tag or loop.</p>
+          <details open><summary>How do you change the magnet strength so one bar floats both light plushies and heavy sneakers?</summary>
+            <p><strong>You never adjust or open the wall bar—you change how many small magnets you tuck inside your item.</strong> Magnetic pull takes two sides pulling together: tuck the <strong>1 tiny 12 mm micro-magnet</strong> inside a 90g plushie for a gentle lift (so it never slams up), use <strong>1 coin magnet</strong> inside the 4×6 photo frame (222g), click <strong>2–3 coin magnets</strong> together inside the soft shoe heel cup for low-tops and Jordans (280–620g), or click <strong>4 coin magnets</strong> for Size 14 high-tops (up to 779g). Hold your item under the bar for 1 second and the internal smart height sensor auto-balances in-between weights automatically with zero knobs.</p>
           </details>
-          <details><summary>Will peel-and-stick hold heavy 750g (1.65 lb) sneakers safely on painted drywall?</summary>
-            <p>On smooth tile, wood panels, glass, cabinets, or with light-to-medium collectibles (&le;350g), the 4 pre-applied 3M VHB pull-tab strips mount with zero drilling. For heavy 450g–750g high-top sneakers on standard latex-painted drywall (where wall paint itself can peel under cantilever leverage), we include 2 mini drywall anchors &amp; screws that lock into the hidden wall plate for 25+ kg permanent strength.</p>
+          <details><summary>What exactly is included inside every Pheeloa™ box?</summary>
+            <p>Every box includes: (1) 1× Pheeloa 26 cm outward wall bar with flush hole-free RGBIC light screen, (2) 1× hidden anodized aluminum wall cleat with 4× pre-applied dry 3M VHB strips + 4× spare strips + 2× stainless screws &amp; metal drywall anchors (zero liquid glue), (3) 1× soft drop-in sneaker heel cup + 5× stackable N52 coin magnets + 1× silicone plush micro-clip + 2× stainless balance rings, and (4) 1× slim wireless remote + free iOS/Android RGBIC app + 2m USB-C power adapter.</p>
+          </details>
+          <details><summary>Do I ever glue anything to my sneakers, plushies, or collectibles?</summary>
+            <p><strong>Zero glue on your collectibles and zero liquid glue in the box.</strong> For sneakers, you simply drop the soft-touch magnetic cup loosely inside the heel/ankle opening (and lift it right out whenever you wear them). For plushies, tuck the tiny silicone clip onto a seam or tag.</p>
+          </details>
+          <details><summary>Will peel-and-stick hold heavy sneakers safely on painted drywall?</summary>
+            <p>On smooth tile, glass, or finished cabinetry with light collectibles (&le;350g), the 4 pre-applied 3M VHB strips hold cleanly with zero holes. For painted drywall or heavy sneakers (350g–779g), use the 2 included #10 stainless screws and self-drilling zinc drywall anchors for a rock-solid 5.4× safety factor.</p>
+          </details>
+          <details><summary>${html(t('faqMissingQ'))}</summary>
+            <p>${html(t('faqMissingA'))}</p>
           </details>
           <details><summary>${html(t('faqShipQ'))}</summary>
             <p>${html(t('faqShipA', { threshold: thresholdText, singlePrice: price(edition.price), unit: unitSingular, bundlePrice: price(defaultQuote.merchandise) }))}</p>
-          </details>
-          <details><summary>How does one bar float light 40g plushies, 4×6 family photos, AND 750g (1.65 lb) Men's Size 14 sneakers?</summary>
-            <p>Upward magnetic lift scales directly with how many Snap-Stack™ neodymium discs you click together. Every Pheeloa box includes 6 magnets: 1 soft-silicone micro pinch-clip (40–140g plushies/slabs) plus 5 stackable Ø22×3mm N52 power discs (1 disc = 140–260g, 2 discs = 260–420g, 3 discs = 420–580g Jordans, 4 discs = 580–750g Size 14 high-tops, plus 1 bonus quick-swap disc and 2 steel spin-smoothing washers).</p>
-          </details>
-          <details><summary>${html(t('faqMissingQ'))}</summary>
-            <p>${html(t('faqMissingA'))} Unopened collector boxes are also covered by our 90-day return window.</p>
-          </details>
-          <details><summary>${html(t('faqAccountQ'))}</summary>
-            <p>${html(t('faqAccountA'))}</p>
           </details>
         </div>
       </section>`;
   }
 
-  function interactivePheeloa3dSectionHtml() {
-    if (store.id !== 'pheeloa-floating-wall') return '';
-    return `<section class="shell section chart-divider" id="interactive-3d-cad">
-      <div class="section-head">
-        <p class="kicker">Interactive 360° 3D Engineering Preview &amp; Build Workshop (Zero Bottom Magnet)</p>
-        <h2>Rotate the 26 cm Outward Bar, Open the Build Workshop Layers &amp; Test Power-Off Safety</h2>
-        <p class="muted" style="max-width:76ch;margin-top:6px;">Drag to rotate 360°. Switch between <strong>1. Live Wall Float (Smooth Flush Bottom Light)</strong>, <strong>2. Inside X-Ray</strong>, <strong>3. Build Workshop (Internal Layers)</strong>, <strong>4. Mount &amp; 6 Hidden Magnets</strong>, and <strong>5. Spin Clearance</strong>.</p>
-      </div>
-      <div data-pheeloa-3d-host style="min-height:360px;"></div>
-    </section>`;
-  }
-
-  function mountInteractivePheeloa3d(edition) {
-    if (store.id !== 'pheeloa-floating-wall') return;
-    if (typeof window === 'undefined' || typeof window.WebGLRenderingContext !== 'function') return;
-    const host = app.querySelector('[data-pheeloa-3d-host]');
-    if (!host) return;
-    const isWhite = String(edition?.slug || '').includes('white');
-    const isMobile = (window.innerWidth || 1024) < 640;
-    import('/media/pheeloa-3d/pheeloa-3d-viewer.mjs?v=6').then(mod => {
-      mod.mountPheeloa3DViewer(host, {
-        finish: isWhite ? 'white' : 'black',
-        payload: isWhite ? 'photo' : 'sneaker',
-        lightMode: 'warm',
-        viewMode: 'float',
-        heightPx: isMobile ? 370 : 480
-      });
-    }).catch(() => {});
-  }
-
   function bindGolfineaEvents(edition) {
-    mountInteractivePheeloa3d(edition);
     const toggleBtn = app.querySelector('[data-toggle-review-form]');
     const revForm = app.querySelector('[data-review-form]');
     if (toggleBtn && revForm) {
@@ -468,26 +480,89 @@ export function mountStore(document, window, store) {
 
   function layout(title, content, stickyCta = '') {
     document.title = title + ' | ' + brand.name;
+    const mainShopHref = editions[0] ? productUrl(editions[0]) : '/products';
     app.innerHTML = `
-      <div class="announcement"><span class="pulse-dot" aria-hidden="true"></span> ${html(shippingLine)}</div>
-      <header><div class="shell head">
-        <a class="logo" href="/">${mark}</a>
-        <nav aria-label="Shop"><a href="/products">${html(navProductsLabel)}</a>${kits.length ? `<a href="/kits">${html(t('navKits'))}</a>` : ''}<a href="/shipping">${html(t('navShipping'))}</a><a href="/returns">${html(t('navGuarantee'))}</a><a href="/#reviews">Reviews</a></nav>
-        <nav aria-label="Customer & Bag" class="head-actions">${accountNavPill()}<a class="bag-pill" href="/bag">${html(t('navBag'))} <span class="bag-count">${count()}</span></a></nav>
-      </div></header>
+      <div class="announcement">${html(shippingLine)}</div>
+      <header class="shrine-header">
+        <div class="shell shrine-head-grid">
+          <nav class="shrine-nav-left" aria-label="Shop">
+            <a href="/">Home</a>
+            <a class="shrine-shop-pill" href="${html(mainShopHref)}">Shop now</a>
+            <a href="/support">Support</a>
+          </nav>
+          <a class="shrine-wordmark logo" href="/" aria-label="${html(brand.name)}">${buildBrandWordmark()}</a>
+          <nav aria-label="Customer & Bag" class="head-actions shrine-icons-right">
+            <button type="button" class="shrine-icon-btn" data-open-search aria-label="Search" title="Search">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M20 20l-3.8-3.8"/></svg>
+            </button>
+            ${accountNavPill()}
+            <a class="shrine-icon-btn shrine-cart-btn" href="/bag" aria-label="Cart" title="Cart">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 4h2.8l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6.2"/></svg>
+              <span class="bag-count" ${count() === 0 ? 'data-empty="1"' : ''}>${count()}</span>
+            </a>
+          </nav>
+        </div>
+        <div class="shrine-search-drawer" data-search-drawer hidden>
+          <div class="shell shrine-search-inner">
+            <input type="search" data-search-input placeholder="Search Matte Black, Matte White, 4×6 Photo Frame, magnet weights (45g–779g)..." aria-label="Search catalog">
+            <button type="button" class="secondary-btn" data-close-search aria-label="Close search">✕</button>
+          </div>
+          <div class="shell shrine-search-results" data-search-results></div>
+        </div>
+      </header>
       <main id="content">${content}</main>
       ${stickyCta}
-      <footer><div class="shell footer">
+      <footer class="shrine-footer"><div class="shell shrine-footer-grid">
         <div class="footer-brand">
-          <a class="logo" href="/">${mark}</a>
+          <a class="shrine-wordmark logo is-light" href="/">${buildBrandWordmark()}</a>
           <p class="footer-note">${html(footerNotice)}</p>
           ${paymentBadgesHtml()}
         </div>
-        <nav aria-label="Help">
-          <a href="/account">${html(t('footerAccount'))}</a><a href="/support">${html(t('footerSupport'))}</a><a href="/shipping">${html(t('footerShipping', { estimate: offer.shipping.estimate ?? '7–14 days' }))}</a><a href="/returns">${html(t('footerGuarantee'))}</a>
+        <nav aria-label="Need Help" class="shrine-footer-col">
+          <strong>Need Help?</strong>
+          <a href="${html(mainShopHref)}">Shop now</a>
+          <a href="/account">Track your order (2FA)</a>
+          <a href="/support">${html(t('footerSupport'))}</a>
+        </nav>
+        <nav aria-label="Policies" class="shrine-footer-col">
+          <strong>Policies</strong>
+          <a href="/shipping">${html(t('footerShipping', { estimate: offer.shipping.estimate ?? '5–8 days' }))}</a>
+          <a href="/returns">${html(t('footerGuarantee'))}</a>
+          <a href="/kits">${html(t('navKits'))}</a>
         </nav>
       </div></footer>`;
     app.setAttribute('aria-busy', 'false');
+
+    const openSearchBtn = app.querySelector('[data-open-search]');
+    const closeSearchBtn = app.querySelector('[data-close-search]');
+    const searchDrawer = app.querySelector('[data-search-drawer]');
+    const searchInput = app.querySelector('[data-search-input]');
+    const searchResults = app.querySelector('[data-search-results]');
+    if (openSearchBtn && searchDrawer && searchInput && searchResults) {
+      const searchable = [
+        ...editions.map(e => ({ title: e.name, price: price(e.price), url: productUrl(e), img: e.gallery?.[0]?.src || '', sub: 'Outward 26 cm Wall Bar · Floats 45g–779g' })),
+        ...kits.map(k => ({ title: k.name, price: price(k.price), url: kitUrl(k), img: k.image || '', sub: 'Add-On Accessory' }))
+      ];
+      const renderHits = q => {
+        const needle = String(q || '').trim().toLowerCase();
+        const hits = searchable.filter(item => !needle || `${item.title} ${item.sub}`.toLowerCase().includes(needle));
+        searchResults.innerHTML = hits.map(h => `
+          <a class="shrine-search-hit" href="${html(h.url)}">
+            ${h.img ? `<img src="${html(h.img)}" alt="" width="44" height="44">` : ''}
+            <span><strong>${label(h.title)}</strong><small>${label(h.sub)}</small></span>
+            <b>${html(h.price)}</b>
+          </a>`).join('') || '<p class="muted" style="padding:8px 0;">No matching products found.</p>';
+      };
+      openSearchBtn.addEventListener('click', () => {
+        searchDrawer.hidden = !searchDrawer.hidden;
+        if (!searchDrawer.hidden) {
+          renderHits(searchInput.value);
+          if (typeof searchInput.focus === 'function') searchInput.focus();
+        }
+      });
+      if (closeSearchBtn) closeSearchBtn.addEventListener('click', () => { searchDrawer.hidden = true; });
+      searchInput.addEventListener('input', () => renderHits(searchInput.value));
+    }
   }
 
   async function apiFetch(endpoint, options = {}) {
@@ -542,7 +617,7 @@ export function mountStore(document, window, store) {
       <span><strong>${label(extra.name)}</strong> <span class="muted">+${price(extra.price)}</span><small>${label(extra.terms)}</small></span>
     </label>`).join('');
 
-  function setItems(skus, extras = []) {
+  function setItems(skus, extras = [], destination = '/bag') {
     const bag = { ...state.bag };
     for (const sku of skus) bag[sku] = (bag[sku] ?? 0) + 1;
     if (Object.values(bag).some(quantity => quantity > 10)) {
@@ -553,7 +628,7 @@ export function mountStore(document, window, store) {
     state.bag = bag;
     state.extras = [...new Set([...state.extras, ...extras])];
     save();
-    window.location.assign('/bag');
+    window.location.assign(destination);
   }
 
   function doorLogbook(edition) {
@@ -870,84 +945,136 @@ export function mountStore(document, window, store) {
     const defaultQty = 2;
     const defaultQuote = previewQuote(store, { bag: { [edition.sku]: defaultQty }, country: state.country });
     const thresholdText = price(shippingThreshold ?? 8000);
+    const baseCompare = edition.compareAtPrice && edition.compareAtPrice > edition.price
+      ? edition.compareAtPrice
+      : Math.round(edition.price * 1.45);
+    const singleSavePct = Math.max(10, Math.round((1 - edition.price / baseCompare) * 100));
+    const d5 = formatShortDate(5);
+    const d8 = formatShortDate(8);
+
     const stickyBar = `<div class="mobile-sticky-buy">
       <div><strong>${label(edition.name)}</strong><small data-sticky-price>${price(defaultQuote.merchandise)} · ${html(t('stickyFreeShipNote', { threshold: thresholdText }))}</small></div>
       <button type="button" class="action" data-sticky-submit>${html(t('stickyClaimCta'))}</button>
     </div>`;
 
     const isSet = edition.format === 'collector-set';
-    const totalBoxPcs = edition.day31Build?.poolPieces || (Array.isArray(edition.doorBuilds) ? edition.doorBuilds.reduce((s, b) => s + (b.pieces || 0), 0) : 820);
     const countPad = String(edition.doors.length).padStart(2, '0');
-    layout(edition.name, `<div class="shell">
-      <div class="breadcrumb"><a href="/products">${html(navProductsLabel)}</a><span aria-hidden="true"> / </span>${label(edition.name)}</div>
-      <article class="product">
-        <section class="gallery" tabindex="0" aria-label="${html(edition.name)}">
-          <figure><div class="main-image">${photo(gallery[0])}</div><figcaption aria-live="polite">${label(gallery[0].label)}</figcaption></figure>
-          <div class="thumbs" role="group" aria-label="${html(edition.name)}">${gallery.map((image, i) =>
+    const photoAddonThumb = kits[0]?.image || gallery[0]?.src || '';
+
+    const buildInlineMixSelects = choices => {
+      if (!(offer.bundles.mixEditions && editions.length > 1 && choices > 1)) return '';
+      return `<div class="shrine-mix-grid">${Array.from({ length: choices }, (_, i) => `
+        <label class="shrine-mix-item"><span>#${i + 1}</span>
+          <select name="edition-${i}" aria-label="${html(unitSingular)} ${i + 1} finish">
+            ${editions.map(item => `<option value="${item.sku}" ${item === edition ? 'selected' : ''}>${label(item.swatchLabel || item.name)}</option>`).join('')}
+          </select>
+        </label>`).join('')}</div>`;
+    };
+
+    layout(edition.name, `<div class="shell shrine-pdp-shell">
+      <article class="product shrine-product">
+        <section class="gallery shrine-gallery" tabindex="0" aria-label="${html(edition.name)}">
+          <figure class="shrine-main-figure">
+            <div class="main-image">${photo(gallery[0])}</div>
+            <button type="button" class="shrine-gal-arrow is-prev" data-gal-nav="-1" aria-label="Previous image">‹</button>
+            <button type="button" class="shrine-gal-arrow is-next" data-gal-nav="1" aria-label="Next image">›</button>
+          </figure>
+          <div class="thumbs shrine-thumbs" role="group" aria-label="${html(edition.name)}">${gallery.map((image, i) =>
             `<button type="button" data-image="${i}" aria-pressed="${i === 0}" aria-label="${html(image.label)}">${photo({ ...image, alt: '' })}</button>`).join('')}</div>
         </section>
-        <section class="purchase" id="buy-box">
-          <div class="gf-top-badges">
-            <span class="gf-pick-pill">${html(t('gfPickBadge'))}</span>
-            <a href="#reviews" class="gf-rate-pill"><span class="stars" aria-label="4.9 / 5">★★★★★</span> <strong>${html(t('gfRatedPill'))}</strong></a>
+
+        <section class="purchase shrine-purchase" id="buy-box">
+          <div class="shrine-top-meta">
+            <span class="shrine-hot-pill">${html(t('gfPickBadge'))}</span>
+            <a href="#reviews" class="shrine-rating-inline"><span class="stars" aria-label="4.9 / 5">★★★★★</span> <strong>4.9</strong> <span class="muted">· Collector Rated</span></a>
           </div>
-          <p class="kicker">${html(isSet ? t('pdpKickerSet', { count: edition.doors.length }) : t('pdpKickerCalendar', { count: edition.doors.length }))}</p>
-          <h1>${label(edition.name)}</h1>
-          <div class="urgency-banner">
-            <span class="urgency-dot" aria-hidden="true"></span>
-            <div><strong>${html(t('urgencyTitle'))}</strong> ${html(t('urgencyBody', { threshold: thresholdText }))}</div>
+
+          <h1 class="shrine-pdp-title">PHEELOA™ FLOATING WALL BAR</h1>
+
+          <div class="shrine-price-row">
+            <span class="shrine-sale-price">${price(edition.price)}</span>
+            <s class="shrine-compare-price">${price(baseCompare)}</s>
+            <span class="shrine-save-badge">🏷 SAVE ${singleSavePct}%</span>
           </div>
-          <p class="price">${price(edition.price)} <small>${html(t('perBoxUnit', { currency: store.currency }))}</small></p>
-          <p>${label(edition.description)}</p>
-          <div class="gf-quick-strip">
-            <div><span>🧩</span><small>${html(t('gfFeatPocket'))}</small></div>
-            <div><span>🏛️</span><small>${html(t('gfFeatDay31'))}</small></div>
-            <div><span>📖</span><small>${html(t('gfFeatGuides'))}</small></div>
-            <div><span>🛡️</span><small>${html(t('gfFeatGuarantee'))}</small></div>
-          </div>
-          ${editions.length > 1 ? `<nav class="edition-nav">${editions.map(item => `<a href="${productUrl(item)}"${item === edition ? ' aria-current="page"' : ''}>${label(item.name)}</a>`).join('')}</nav>` : ''}
-          <form data-add>
-            <fieldset><legend class="gf-bundle-legend"><span>${html(t('gfBundleHeading'))}</span></legend>
-              <div class="bundles gf-bundles-stack">${[1, 2, 3, 4].map(amount => {
+
+          <ul class="shrine-bullets">
+            <li>👟 ${html(t('gfFeatPocket'))}</li>
+            <li>🧲 ${html(t('gfFeatDay31'))}</li>
+            <li>💡 ${html(t('gfFeatGuides'))}</li>
+          </ul>
+
+          ${editions.length > 1 ? `<div class="shrine-color-row">
+            <span class="shrine-color-label">Color: <strong>${label(edition.swatchLabel || edition.name)}</strong></span>
+            <nav class="shrine-swatches" aria-label="Choose finish">
+              ${editions.map(item => `<a class="shrine-swatch" href="${productUrl(item)}"${item === edition ? ' aria-current="page"' : ''} title="${html(item.name)}" aria-label="${html(item.name)}">
+                <span style="background:${html(item.swatchHex || (item.slug.includes('white') ? '#F4F4F5' : '#141414'))}"></span>
+              </a>`).join('')}
+            </nav>
+          </div>` : ''}
+
+          <form data-add class="shrine-buy-form">
+            <fieldset class="shrine-bundle-fieldset">
+              <legend class="gf-bundle-legend"><span>${html(t('gfBundleHeading'))}</span></legend>
+              <div class="bundles gf-bundles-stack shrine-bundles-stack">${[1, 2, 3, 4].map(amount => {
                 const discount = bundlePercent(offer.bundles.tiers, amount);
-                const fullCompare = edition.price * amount;
-                const total = Math.round(fullCompare * (100 - discount) / 100);
+                const fullCompare = baseCompare * amount;
+                const total = Math.round((edition.price * amount) * (100 - discount) / 100);
                 const perUnit = Math.round(total / amount);
                 const freeShip = shippingThreshold !== null && total > shippingThreshold;
-                const badge = amount === 2
-                  ? `<span class="tier-badge">${html(t('tierMostPopular'))}</span>`
+                const ribbon = amount === 2
+                  ? `<span class="shrine-corner-ribbon">${html(t('tierMostPopular'))}</span>`
                   : (amount === 3
-                      ? `<span class="tier-badge tier-badge-green">${html(t('gfBestValue'))}</span>`
-                      : (amount === 4 ? `<span class="tier-badge tier-badge-alt">${html(t('tierMaxSavings'))}</span>` : ''));
-                const sub = discount
-                  ? (freeShip ? t('tierSaveFreeShip', { discount, threshold: thresholdText }) : t('tierSaveOnly', { discount }))
-                  : t('tierUnderThreshold', { threshold: thresholdText, shipping: price(offer.shipping.standard) });
-                return `<label class="tier ${amount === 2 ? 'tier-popular' : ''}">${badge}<input type="radio" name="quantity" value="${amount}" ${amount === defaultQty ? 'checked' : ''}>
-                  <span><strong>Buy ${amount} ${html(amount === 1 ? unitSingular : unitPlural)}${discount ? ` <em class="gf-save-tag">SAVE ${discount}%</em>` : ''}</strong><small>${html(sub)} · ${price(perUnit)}/${html(unitSingular.toLowerCase())}</small></span>
-                  <b class="gf-tier-price">${discount ? `<s class="gf-strike">${price(fullCompare)}</s> ` : ''}${price(total)}</b></label>`;
+                      ? `<span class="shrine-corner-ribbon is-green">${html(t('gfBestValue'))}</span>`
+                      : (amount === 4 ? `<span class="shrine-corner-ribbon is-dark">${html(t('tierMaxSavings'))}</span>` : ''));
+                return `<div class="shrine-tier-card ${amount === defaultQty ? 'is-selected' : ''}" data-tier-wrap="${amount}">
+                  ${ribbon}
+                  <label class="tier shrine-tier-label">
+                    <input type="radio" name="quantity" value="${amount}" ${amount === defaultQty ? 'checked' : ''}>
+                    <span class="shrine-tier-copy">
+                      <strong>Buy ${amount} ${freeShip ? '<em class="shrine-ship-chip">Free Shipping</em>' : ''}${discount ? `<em class="gf-save-tag">SAVE ${discount}%</em>` : ''}</strong>
+                      <small>${price(perUnit)} / per ${html(unitSingular.toLowerCase())}</small>
+                    </span>
+                    <b class="gf-tier-price">${price(total)}<s class="gf-strike">${price(fullCompare)}</s></b>
+                  </label>
+                  <div class="shrine-tier-mix" data-tier-mix="${amount}">${amount === defaultQty ? buildInlineMixSelects(amount) : ''}</div>
+                </div>`;
               }).join('')}</div>
             </fieldset>
+
+            <div class="shrine-cta-stack">
+              <button class="shrine-atc-btn" type="submit">${html(t('addToBagCta'))}</button>
+              <button class="shrine-buynow-btn" type="button" data-buy-now>BUY IT NOW</button>
+            </div>
+
+            <p class="shrine-delivery-line">🚚 Get it between <strong>${html(d5)}</strong> and <strong>${html(d8)}</strong> · <span data-selection>${price(defaultQuote.merchandise)}</span> selected</p>
+
+            <div class="shrine-addons-box">
+              <div class="shrine-addons-head">UPGRADE &amp; SAVE (OPTIONAL ADD-ONS)</div>
+              <div class="optional shrine-optional">
+                ${photoAddonThumb ? `<div class="shrine-photo-addon-preview"><img src="${html(photoAddonThumb)}" alt="4x6 Floating Family Photo Block" width="48" height="48"><span><strong>Most Gifted Add-On:</strong> Crystal 4×6 Floating Family Photo Block (+$19)</span></div>` : ''}
+                ${extrasForm(['mystery', 'protection', 'warranty'])}
+              </div>
+            </div>
+
             <div data-ship-meter>${freeShippingMeter(defaultQuote)}</div>
-            <div data-edition-select></div>
-            <div class="buy"><div><small>${html(t('bundleTotalLabel'))}</small><strong data-selection>${price(defaultQuote.merchandise)}</strong></div>
-              <button class="action" type="submit">${html(t('addToBagCta'))} <span class="arrow" aria-hidden="true">→</span></button></div>
-            <p class="gf-guarantee-micro">${html(t('gfGuaranteeLine'))}</p>
             ${paymentBadgesHtml()}
             ${deliveryTimelineHtml()}
-            <blockquote class="gf-pull-quote">
-              <p>“Mounts flush in 60 seconds with zero C-frame clutter—floats Size 13 Jordans, plushies, and our 4×6 family photo block in empty air under custom app-controlled lighting.”</p>
-              <footer><span class="stars">★★★★★</span> Collector Layout Note ${store.preview ? '· <em>Example Preview</em>' : ''}</footer>
+
+            <blockquote class="gf-pull-quote shrine-review-snippet">
+              <p>“My Size 13 Jordan 1s spin cleanly without touching the drywall—and we added the 4×6 floating family photo block under a Matte White bar in the living room.”</p>
+              <footer><strong>Marcus R.</strong> <span class="stars">★★★★★</span> ${store.preview ? '· <em>Example Preview</em>' : ''}</footer>
             </blockquote>
-            <div class="optional">${extrasForm(['mystery', 'protection', 'warranty'])}</div>
             <p role="status"></p>
           </form>
-          <div class="gf-inline-faqs">
-            <details><summary>📦 What comes inside every Pheeloa box? (Zero Liquid Glue)</summary><p>1 Pheeloa outward-pointing 26 cm wall bar (Matte Black or Matte White) with full-underside RGBIC light screen, detachable rear wall plate with 4× pre-applied dry 3M VHB pull-tabs (+4 spare dry 3M strips &amp; 2 drywall anchors—zero messy liquid glue), slim wireless remote, free iOS/Android Bluetooth app, rear wall-side 2m USB-C PD power kit, and the full 6-Magnet Snap-Stack™ kit (5× N52 discs + universal shoe cup + micro plushie pinch-clip + 2 steel spin washers for 40g–750g / 0.09–1.65 lb).</p></details>
-            <details><summary>🖼️ How does the +$19 Floating Family Photo Frame work?</summary><p>Check the +$19 Photo Frame add-on above (or visit Photo Frame &amp; Kits) to include our bevel-edged 4×6 double-sided magnetic clear acrylic block—slide two favorite family, couple, or pet photos back-to-back and watch them float &amp; rotate 360°.</p></details>
+
+          <div class="gf-inline-faqs shrine-accordions">
+            <details><summary>🧲 How Magnet Strength Changes (45g to 779g)</summary><p>You never open or adjust the wall bar. Pull strength scales with how many included magnets you tuck inside your item: use the <strong>1 tiny 12 mm button magnet</strong> for a 90g plushie (gentle lift), <strong>1 coin magnet</strong> for the 4×6 photo block (222g), <strong>2–3 stacked coin magnets</strong> inside the soft shoe heel cup for low-tops &amp; Jordans (280–620g), or <strong>4 stacked coins</strong> for Size 14 high-tops (up to 779g). Hold your item under the bar for 1 second and the internal sensor auto-balances height automatically.</p></details>
+            <details><summary>📦 What's Included in Every Box (Zero Liquid Glue)</summary><p>1× Pheeloa 26 cm outward wall bar with flush frosted RGBIC light lens, 1× hidden aluminum wall cleat with 4× pre-applied dry 3M VHB strips (+4 spares &amp; 2× stainless screws + metal drywall anchors), 1× soft drop-in sneaker heel cup + 5× N52 coin magnets + 1× micro plushie clip + 2× stainless balance rings, slim wireless remote, Bluetooth color app, and 2m USB-C power adapter.</p></details>
+            <details><summary>🚚 Shipping &amp; 90-Day Wall-Safe Returns</summary><p>Orders with 2+ bars ship FREE with tracking (3–8 business days). Try Pheeloa on your wall risk-free for 90 days—hassle-free returns and free magnet carrier replacements.</p></details>
           </div>
         </section>
       </article>
-      ${interactivePheeloa3dSectionHtml()}
+
       <section class="section details">
         <details open><summary>${html(isSet ? t('manifestSummarySet', { count: edition.doors.length, countPad }) : t('manifestSummaryCalendar', { count: edition.doors.length, countPad }))}</summary>${doorLogbook(edition)}</details>
       </section>
@@ -956,13 +1083,17 @@ export function mountStore(document, window, store) {
     const galleryRoot = app.querySelector('.gallery');
     let current = 0;
     function show(index) {
-      current = Math.max(0, Math.min(gallery.length - 1, index));
+      current = (index + gallery.length) % gallery.length;
       galleryRoot.querySelector('.main-image').innerHTML = photo(gallery[current]);
-      galleryRoot.querySelector('figcaption').textContent = gallery[current].label;
       galleryRoot.querySelectorAll('[data-image]').forEach(button =>
         button.setAttribute('aria-pressed', String(Number(button.dataset.image) === current)));
     }
     galleryRoot.addEventListener('click', event => {
+      const navBtn = event.target.closest('[data-gal-nav]');
+      if (navBtn) {
+        show(current + Number(navBtn.dataset.galNav));
+        return;
+      }
       const button = event.target.closest('[data-image]');
       if (button) show(Number(button.dataset.image));
     });
@@ -991,7 +1122,8 @@ export function mountStore(document, window, store) {
       const bag = {};
       for (const id of selected()) bag[id] = (bag[id] ?? 0) + 1;
       const q = previewQuote(store, { bag, country: state.country, extras: chosenExtras() });
-      app.querySelector('[data-selection]').textContent = price(q.merchandise);
+      const selEl = app.querySelector('[data-selection]');
+      if (selEl) selEl.textContent = price(q.merchandise);
       const meterHost = app.querySelector('[data-ship-meter]');
       if (meterHost) meterHost.innerHTML = freeShippingMeter(q);
       const stickyPrice = app.querySelector('[data-sticky-price]');
@@ -1000,18 +1132,26 @@ export function mountStore(document, window, store) {
     form.addEventListener('change', event => {
       if (event.target.name === 'quantity') {
         const choices = Number(form.elements.quantity.value);
-        const selectors = offer.bundles.mixEditions && editions.length > 1 && choices > 1
-          ? Array.from({ length: choices }, (_, i) => `<label>${html(unitSingular)} ${i + 1}<select name="edition-${i}">${editions.map(item =>
-            `<option value="${item.sku}" ${item === edition ? 'selected' : ''}>${label(item.name)}</option>`).join('')}</select></label>`).join('')
-          : '';
-        app.querySelector('[data-edition-select]').innerHTML = selectors;
+        for (const wrap of form.querySelectorAll('[data-tier-wrap]')) {
+          const amt = Number(wrap.dataset.tierWrap);
+          const isSel = amt === choices;
+          wrap.classList.toggle('is-selected', isSel);
+          const mixHost = wrap.querySelector('[data-tier-mix]');
+          if (mixHost) mixHost.innerHTML = isSel ? buildInlineMixSelects(choices) : '';
+        }
       }
       updateSelection();
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      setItems(selected(), chosenExtras());
+      setItems(selected(), chosenExtras(), '/bag');
     });
+    const buyNowBtn = app.querySelector('[data-buy-now]');
+    if (buyNowBtn) {
+      buyNowBtn.addEventListener('click', () => {
+        setItems(selected(), chosenExtras(), '/checkout');
+      });
+    }
     const stickyBtn = app.querySelector('[data-sticky-submit]');
     if (stickyBtn) stickyBtn.addEventListener('click', () => form.requestSubmit());
     bindCadShowcaseEvents(edition);
@@ -1682,7 +1822,6 @@ export function mountStore(document, window, store) {
         </div>
         ${cards(editions, true)}
       </section>
-      ${interactivePheeloa3dSectionHtml()}
       <section class="shell section logbook-preview">
         <div class="section-head">
           <p class="kicker">${html(isCollectorSet ? t('showcaseKickerSet', { count: featured.doors.length }) : t('showcaseKickerCalendar'))}</p>
