@@ -20,6 +20,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; text-align: start; }
 a { color: inherit; }
 button, select, input { font: inherit; }

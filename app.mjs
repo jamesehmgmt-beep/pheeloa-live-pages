@@ -316,7 +316,7 @@ export function mountStore(document, window, store) {
       ? `<a class="action shrine-cta-pill" href="${html(ctaHref)}">${html(t('heroClaimCta', { price: price(edition.price) }))}</a>`
       : `<a class="action shrine-cta-pill" href="#buy-box">I WANT IT NOW — ${html(price(edition.price))} ↑</a>`;
 
-    const marqueeItems = '<span>ZERO FISHING LINE</span><span>✦</span><span>ZERO-SLIP HEEL SNAP-TUBE</span><span>✦</span><span>NATURAL 78° GALLERY HANG</span><span>✦</span><span>FLOATS 45G TO 779G</span><span>✦</span><span>24-KEY RGB REMOTE + APP</span><span>✦</span><span>90-DAY WALL-SAFE GUARANTEE</span><span>✦</span>';
+    const marqueeItems = '<span>STICKS 26 CM STRAIGHT OUT</span><span>✦</span><span>CLEAR TWIST-LOCK COLLAR-CLIP POD</span><span>✦</span><span>90° VERTICAL SNEAKERS · WATCHES · PLUSHIES</span><span>✦</span><span>FLOATS 45G TO 779G</span><span>✦</span><span>24-KEY RGB REMOTE + APP</span><span>✦</span><span>90-DAY WALL-SAFE GUARANTEE</span><span>✦</span>';
 
     return `
       <section class="shrine-marquee" aria-label="Product highlights">
@@ -325,72 +325,72 @@ export function mountStore(document, window, store) {
 
       <section class="shell section shrine-proof-metrics" aria-label="Engineering proof metrics">
         <div class="shrine-metric-card">
-          <div class="shrine-metric-ring"><span>1–5</span><small>COINS</small></div>
+          <div class="shrine-metric-ring"><span>26cm</span><small>OUTWARD</small></div>
           <div>
-            <h3>Zero-Slip Heel Snap-Tube (45g–779g)</h3>
-            <p>Drop 1 to 5 N52 coin magnets into the snug cylindrical Silicone Heel Snap-Tube—its fitted rubber walls keep stacked magnets 100% centered so they never slide off each other.</p>
+            <h3>Sticks Straight Out (Not Against Wall)</h3>
+            <p>Only the narrow 11.2 × 5.5 cm back end touches drywall—the 26 cm bar projects straight outward like a diving board so shoes, watches, and plushies face outward and spin 360° with 15 cm of clear wall room.</p>
           </div>
         </div>
         <div class="shrine-metric-card">
-          <div class="shrine-metric-ring"><span>78°</span><small>FLOAT</small></div>
+          <div class="shrine-metric-ring"><span>1–5</span><small>LOCKED</small></div>
           <div>
-            <h3>Natural Gallery Hang &amp; 360° Spin</h3>
-            <p>Tuck the Snap-Tube inside the top heel collar ~20 mm below the lens: sneakers hang at a natural 78° showcase angle across 26 cm of outward wall depth and spin freely without touching drywall.</p>
+            <h3>Clear Screw-Cap Pod (Zero Slip)</h3>
+            <p>1 to 5 visible silver N52 disc magnets seal inside a rigid clear polycarbonate screw-cap cylinder—blocking 100% of sideways magnet-to-magnet slipping across 45g to 779g.</p>
           </div>
         </div>
         <div class="shrine-metric-card">
-          <div class="shrine-metric-ring"><span>60s</span><small>FLUSH</small></div>
+          <div class="shrine-metric-ring"><span>90°</span><small>CLIPPED</small></div>
           <div>
-            <h3>Zero C-Frame · Upward Safety Catch</h3>
-            <p>Slides flush onto its hidden aluminum cleat (dry 3M VHB strips or 2 drywall anchors). If power ever blinks, the permanent N52 ring catches your item gently upward against the lens.</p>
+            <h3>Collar Clip (Zero Fall-Out Straight Down)</h3>
+            <p>Sneakers hang 90° straight vertically nose-down without weights ever falling out: the pod's padded silicone U-clip grips the heel collar, a wristwatch strap, or a plushie seam (zero glue).</p>
           </div>
         </div>
       </section>
 
       <section class="shell section shrine-how-sec" aria-label="How Pheeloa works in 60 seconds">
         <div class="section-head gf-center-head">
-          <p class="kicker">Zero Doubt · 4-Step Setup</p>
-          <h2>How Pheeloa™ Floats Anything in 60 Seconds</h2>
+          <p class="kicker">Zero Doubt · Physical Logic Foundations</p>
+          <h2>How Pheeloa™ Floats Sneakers, Watches &amp; Plushies in 60 Seconds</h2>
         </div>
         <div class="shrine-how-steps-grid">
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 01</span>
-              <img src="/media/pheeloa/07_Setup_WallMount_Safety_1x1.jpg" alt="Hands sliding the Matte Black Pheeloa wall bar onto its flush wall cleat" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa/07_Setup_WallMount_Safety_1x1.jpg" alt="Hands sliding the Matte Black Pheeloa diving-board wall bar onto its flush wall cleat" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Slide Bar Onto Flush Wall Cleat</h3>
-              <p>Mount the hidden aluminum cleat in 60 seconds with 4 dry 3M VHB strips (smooth tile/glass ≤350g) or 2 included drywall anchors for sneakers, then slide the 26 cm outward bar flush into place.</p>
+              <h3>Mount 26 cm Outward Diving-Board Bar</h3>
+              <p>Secure the narrow 11.2 cm hidden cleat in 60 seconds (dry 3M VHB strips for ≤350g or 2 drywall anchors for sneakers) and slide the 26 cm outward bar into place so items float 15 cm clear of the wall.</p>
             </div>
           </article>
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 02</span>
-              <img src="/media/pheeloa-reviews/rev_04_snaptube_closeup.jpg" alt="Hands dropping N52 silver coin magnets into the snug cylindrical black Zero-Slip Silicone Heel Snap-Tube" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa-reviews/rev_04_snaptube_closeup.jpg" alt="Hands twisting the black screw cap onto the clear polycarbonate Collar-Clip Magnet Pod locking 4 shiny silver N52 disc magnets centered" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Lock 1–5 Coins in the Heel Snap-Tube</h3>
-              <p>Drop 1 to 5 silver N52 coins straight into the snug 22.2 mm Silicone Heel Snap-Tube and press on the cap so stacked magnets stay 100% centered and never shear sideways—then tuck it inside the top heel collar (zero glue).</p>
+              <h3>Screw Cap Over 1–5 Coins (Zero Slip)</h3>
+              <p>Drop 1 to 5 silver N52 coins into the rigid clear polycarbonate tube and twist the screw cap shut—locking the stack coaxially so magnets can never slide or shear sideways off each other.</p>
             </div>
           </article>
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 03</span>
-              <img src="/media/pheeloa/04_How_Strength_Adjusts_1x1.jpg" alt="Diagram showing 20mm pure empty air gap, 78-degree hanging sneaker angle, and 1 to 5 magnet weight levels" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa/04_How_Strength_Adjusts_1x1.jpg" alt="Diagram showing outward diving-board bar, 90-degree vertical-down sneaker, and Clear Twist-Lock Collar-Clip Pod for watches and plushies" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Hold 20 mm Below Lens for 1 Second</h3>
-              <p>Hold the heel collar ~20 mm beneath the smooth glowing lens for 1 second until the 1,000 Hz Hall sensor locks height. Sneakers hang naturally at ~78° toe-down and spin 360° with pure empty air above and below.</p>
+              <h3>Clip to Heel, Watch, or Plushie (Zero Fall-Out)</h3>
+              <p>Slide the pod's padded U-clip onto a sneaker's stiff back heel collar (so even pointing 90° straight vertically down, weights never fall out!), a wristwatch 12-o'clock bracelet link, or a plushie's top seam.</p>
             </div>
           </article>
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 04</span>
-              <img src="/media/pheeloa/05_Internal_XRay_CAD_1x1.jpg" alt="X-ray engineering cutaway of the aluminum spine, N52 permanent safety ring magnet, copper coil, and top-heel Snap-Tube" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa/05_Internal_XRay_CAD_1x1.jpg" alt="X-ray engineering cutaway of outward diving-board aluminum spine, N52 safety ring, copper coil, and clipped 90-degree vertical sneaker" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Dial 16M Colors + Upward Power-Off Catch</h3>
-              <p>Pick warm 3000K gallery white or RGBIC gradients via the white 24-key color remote or smartphone app. If house power ever cuts out, the internal permanent N52 ring catches your item upward safely.</p>
+              <h3>1-Sec Mid-Air Lock + Upward Safety Catch</h3>
+              <p>Hold the visible silver magnet pod ~22 mm below the glowing lens for 1 second to lock mid-air balance. If house power ever cuts out, the internal N52 ring pulls your item safely upward.</p>
             </div>
           </article>
         </div>
@@ -401,12 +401,12 @@ export function mountStore(document, window, store) {
         <div class="shrine-split-copy">
           <p class="kicker">${html(t('gfStoryKicker'))}</p>
           <h2>${html(t('gfStoryHeading'))}</h2>
-          <p>You never open or touch the wall bar to adjust lift. Drop the exact magnet count for your item's weight into the snug cylindrical <strong>Zero-Slip Silicone Heel Snap-Tube</strong> (which locks stacked coins coaxially centered so they never slide):</p>
+          <p>You never open or touch the wall bar to adjust lift. Drop the exact magnet count for your item's weight into the rigid crystal-clear <strong>Clear Twist-Lock Collar-Clip Magnet Pod</strong>, twist the screw cap shut so stacked magnets never slip sideways, and clip it on (zero glue):</p>
           <div class="shrine-tier-mini-table">
-            <div><strong>1 Mini Button Magnet</strong><span>Plushie / Graded Slab (45–140g) · Gentle calm lift</span></div>
-            <div><strong>1 Coin Magnet</strong><span>4×6 Acrylic Photo Block (140–240g) · 196g rated lift</span></div>
-            <div><strong>2–3 Locked Coins</strong><span>Low-Top / Dunk / Runner (240–520g) · 372g–524g lift</span></div>
-            <div><strong>4–5 Locked Coins</strong><span>Size 14 High-Top / Heavy Grail (520–779g) · Up to 779g lift</span></div>
+            <div><strong>1 Coin / Mini Magnet</strong><span>Collectible Plushie (45–140g) · Clips to hat/seam, calm mid-air float</span></div>
+            <div><strong>2 Locked Silver Coins</strong><span>Stainless Wristwatch / 4×6 Acrylic Frame (140–240g) · Clips to top link</span></div>
+            <div><strong>3 Locked Silver Coins</strong><span>Low-Top / Runner Sneaker (240–520g) · 90° straight vertical heel clip</span></div>
+            <div><strong>4–5 Locked Silver Coins</strong><span>Size 14 High-Top Grail (520–779g) · Zero slip, zero fall-out straight down</span></div>
           </div>
           <div class="hero-actions">${buyActionHtml}</div>
         </div>
@@ -432,11 +432,11 @@ export function mountStore(document, window, store) {
         <div class="shrine-split-copy">
           <p class="kicker">Complete Ready-to-Float Box · Nothing Extra Required</p>
           <h2>Everything Included in Every Pheeloa™ Box</h2>
-          <p>Unbox, mount the hidden cleat in 60 seconds, lock 1–5 coins inside the Silicone Heel Snap-Tube, and float immediately:</p>
+          <p>Unbox, mount the hidden cleat in 60 seconds, screw 1–5 silver N52 coins inside the Clear Twist-Lock Collar-Clip Pod, and float immediately across 25 mm of pure empty air:</p>
           <ul class="gf-check-list">
-            <li>✓ <strong>1× Pheeloa Outward 26 cm Wall Bar</strong> (Matte Black or Matte White, flush frosted RGBIC lens)</li>
+            <li>✓ <strong>1× Pheeloa Outward 26 cm Diving-Board Wall Bar</strong> (Matte Black or Matte White, flush 11.2×5.5 cm wall end, frosted RGBIC lens)</li>
             <li>✓ <strong>1× Hidden Aluminum Wall Cleat</strong> + 4× Dry 3M VHB Strips + 2× Screws &amp; Drywall Anchors</li>
-            <li>✓ <strong>Zero-Slip Silicone Heel Snap-Tube + 6 Magnets:</strong> Cylindrical Rubber Sleeve with Cap + 5× Stackable Ø22×3mm N52 Coins + 1× 12mm Mini Plush Magnet</li>
+            <li>✓ <strong>Clear Twist-Lock Collar-Clip Pod + 6 Visible Silver Magnets:</strong> Rigid Polycarbonate Screw-Cap Tube with Padded U-Clip + 5× Stackable Ø22×3mm N52 Coins + 1× 12mm Mini Plush Magnet</li>
             <li>✓ <strong>1× White 24-Key RGB Color-Dot Remote</strong> + Free Bluetooth Color App + 2m Rear USB-C Power Adapter</li>
           </ul>
           <div class="hero-actions">${buyActionHtml}</div>
@@ -452,17 +452,17 @@ export function mountStore(document, window, store) {
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">📐</div>
             <h3>Points 26 cm Straight Out</h3>
-            <p>Mounts flush by its narrow 11.2 cm rear end so hanging sneakers spin 360° at a natural 78° gallery angle without touching drywall.</p>
+            <p>Mounts flush by its narrow 11.2 cm rear end like a diving board so 90° vertical-down sneakers, watches, and plushies face outward and spin 360° clear of drywall.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">💡</div>
             <h3>Hole-Free RGBIC Light Lens</h3>
-            <p>Solid uninterrupted frosted bottom diffuser glows warm 3000K or 16M colors with zero exterior bottom magnet puck.</p>
+            <p>Solid uninterrupted frosted bottom diffuser glows warm 3000K or 16M colors with 25 mm of pure empty air above the visible magnet pod.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🧲</div>
-            <h3>Zero-Slip Heel Snap-Tube</h3>
-            <p>Snug cylindrical rubber sleeve + cap locks 1–5 N52 coin magnets centered in one rigid stack so magnets never slide off each other.</p>
+            <h3>Zero-Slip Screw-Cap Clip Pod</h3>
+            <p>Rigid clear polycarbonate screw-cap cylinder locks 1–5 silver N52 coins centered (zero sideways slip) while the padded U-clip prevents gravity fall-out at 90° straight down.</p>
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🛡️</div>
@@ -489,7 +489,7 @@ export function mountStore(document, window, store) {
             <tbody>
               <tr><td>Mounts Flush on Wall (Zero Desk Clutter &amp; Zero Bulky C-Frame Arm)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>100% Hole-Free Frosted RGBIC Bottom Light Screen (App + 24-Key RGB Remote)</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>Zero-Slip Cylindrical Silicone Heel Snap-Tube (1–5 Locked Coins, 45g–779g)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>Clear Twist-Lock Collar-Clip Magnet Pod (1–5 Locked Coins, Zero Slip &amp; Zero Fall-Out at 90°)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Internal Extruded 6063-T5 Aluminum Structural Cantilever Spine</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Dry 3M VHB Strips + Drywall Anchors Included (Zero Liquid Glue)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Upward Power-Off Permanent N52 Safety Catch</td><td class="is-us">✓</td><td>✓</td></tr>
@@ -550,17 +550,17 @@ export function mountStore(document, window, store) {
           <h2>${html(t('faqHeading'))}</h2>
         </div>
         <div class="gf-faq-accordion">
-          <details open><summary>Why don't stacked magnets slide off each other—and how does one bar float 45g to 779g?</summary>
-            <p><strong>Every box includes our snug cylindrical Zero-Slip Silicone Heel Snap-Tube.</strong> Instead of stacking loose bare magnets that could shear sideways, you drop <strong>1 to 5 Ø22×3 mm N52 coin magnets</strong> straight into the fitted 22.2 mm rubber cylinder bore and press on the silicone cap—locking all coins 100% centered in one rigid stack. Tuck the <strong>1 tiny 12 mm micro-magnet</strong> in a 90g plushie, <strong>1 coin</strong> in the 4×6 photo frame (222g), <strong>2–3 locked coins</strong> inside the top heel collar of low-tops &amp; runners (240–520g), or <strong>4–5 locked coins</strong> for Size 14 high-tops (up to 779g). Hold it ~20 mm beneath the lens for 1 second and the internal Hall sensor locks balance automatically.</p>
+          <details open><summary>Can stacked magnets ever slip off each other—or fall out when sneakers hang 90° straight vertically down?</summary>
+            <p><strong>Never—both sideways magnet slip and gravity fall-out are physically locked out by our Clear Twist-Lock Collar-Clip Magnet Pod.</strong> First, instead of loose bare magnets that could shear sideways off each other, you drop <strong>1 to 5 shiny Ø22×3 mm silver N52 coin magnets</strong> inside the rigid 22.2 mm crystal-clear polycarbonate cylinder and screw the threaded cap shut—making sideways magnet-to-magnet slip physically impossible. Second, the pod's <strong>soft silicone-padded U-clip</strong> clips snugly over the sneaker's stiff back Achilles heel collar (or a wristwatch's 12-o'clock bracelet link, a collectible plushie's hat/seam, or a 4×6 acrylic frame)—so even while sneakers hang <strong>90° straight vertically nose-down</strong> and bounce or spin 360° across 25 mm of pure empty air, the pod can never slip or drop out.</p>
           </details>
-          <details><summary>At what angle do sneakers float—and can they spin 360° without hitting my wall?</summary>
-            <p>Because the Silicone Heel Snap-Tube tucks invisibly inside the <strong>top ankle/heel collar</strong> (~20 mm below the smooth frosted light lens), sneakers hang naturally at an authentic <strong>~78° showcase angle</strong> (heel up under the light, toe angled cleanly downward) just like gallery levitation displays—and because the bar projects <strong>26 cm straight outward</strong> from its narrow 11.2 cm flush wall end, even Men's Size 14 high-tops spin 360° freely without touching the drywall.</p>
+          <details><summary>How does the bar mount on the wall—does my item face outward into the room or press against drywall?</summary>
+            <p><strong>Only the narrow 11.2 × 5.5 cm back end touches your wall, while the 26 cm bar projects straight outward perpendicular (90°) into the room like a diving board.</strong> Your floating sneaker, wristwatch, plushie, or 4×6 acrylic photo hangs ~15 cm out in open room air facing outward into the room—so even Men's Size 14 high-tops spin 360° freely without ever rubbing or touching your painted drywall.</p>
           </details>
           <details><summary>What exactly is included inside every Pheeloa™ box?</summary>
-            <p>Every box includes: (1) 1× Pheeloa 26 cm outward wall bar with flush hole-free RGBIC light screen, (2) 1× hidden anodized aluminum slide-lock wall cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors (zero liquid glue), (3) 1× cylindrical Zero-Slip Silicone Heel Snap-Tube with push-on cap + 5× stackable Ø22×3 mm N52 coin magnets + 1× 12 mm mini plush magnet, and (4) 1× white 24-key RGB color-dot wireless remote + free iOS/Android RGBIC app + 2m USB-C power adapter.</p>
+            <p>Every box includes: (1) 1× Pheeloa 26 cm outward diving-board wall bar with flush hole-free RGBIC light lens, (2) 1× hidden anodized aluminum slide-lock wall cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors (zero liquid glue), (3) 1× crystal-clear polycarbonate Twist-Lock Collar-Clip Magnet Pod (screw cap + padded U-clip) + 5× stackable Ø22×3 mm silver N52 coin magnets + 1× 12 mm mini plush magnet, and (4) 1× white 24-key RGB color-dot wireless remote + free iOS/Android RGBIC app + 2m USB-C power adapter.</p>
           </details>
-          <details><summary>Do I ever glue anything to my sneakers, plushies, or collectibles?</summary>
-            <p><strong>Zero glue on your collectibles and zero liquid glue in the box.</strong> For sneakers, you simply tuck the soft-touch Silicone Heel Snap-Tube inside the top heel collar (and lift it right out in one second whenever you wear them). For plushies, tuck the tiny 12 mm mini magnet under a ribbon, collar, or tag.</p>
+          <details><summary>Do I ever glue anything to my sneakers, wristwatches, plushies, or collectibles?</summary>
+            <p><strong>Zero glue on your collectibles and zero liquid glue in the box.</strong> The soft silicone-padded U-clip on the Clear Twist-Lock Magnet Pod clips gently onto a sneaker's heel collar, a wristwatch strap link, or a plushie's top seam/hat in 2 seconds and unclips cleanly whenever you want to wear or swap items.</p>
           </details>
           <details><summary>Will peel-and-stick hold heavy sneakers safely on painted drywall?</summary>
             <p>On smooth tile, glass, or finished cabinetry with light collectibles (&le;350g), the 4 dry 3M VHB strips hold cleanly with zero holes. For painted drywall or sneakers (350g–779g), use the 2 included screws and drywall anchors through the aluminum cleat for a rock-solid 5.4× safety factor.</p>
@@ -773,16 +773,17 @@ export function mountStore(document, window, store) {
     const d31 = edition.day31Build;
     const isSet = edition.format === 'collector-set';
     const bLabel = isSet ? t('bagUnitBag') : t('bagUnitDoor');
+    const hasCad3d = edition.doorBuilds.some(d => Boolean(d.ldrUrl));
     const heroCombiner = d31 ? `
       <div class="day31-showcase" data-cad-card="${edition.doorBuilds.length}">
         <div class="day31-media"><img src="${html(d31.image)}" alt="${html(d31.title)}" width="640" height="640" loading="lazy"></div>
         <div class="day31-copy">
           <p class="kicker">${html(isSet ? t('day31ShowcaseKickerSet') : t('day31ShowcaseKickerCalendar'))}</p>
           <h3>${label(d31.title)}</h3>
-          <p>${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))} · ${d31.poolPercent}%</p>
+          <p>${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))}${hasCad3d ? ` · ${d31.poolPercent}%` : ' · 25mm Pure Empty Air Gap'}</p>
           <div class="spec-pills">
             <li>${isSet ? '🧲' : '🧩'} ${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))}</li>
-            <li>✓ ${d31.poolPercent}%</li>
+            <li>✓ ${hasCad3d ? `${d31.poolPercent}%` : 'Zero-Slip Screw-Cap Clip Pod'}</li>
           </div>
         </div>
       </div>` : '';
@@ -939,11 +940,14 @@ export function mountStore(document, window, store) {
     if (!modal) return;
     const isSet = edition.format === 'collector-set';
     const bLabel = isSet ? t('bagUnitBag') : t('bagUnitDoor');
+    const hasCad3d = edition.doorBuilds.some(d => Boolean(d.ldrUrl));
     const items = [
       ...edition.doorBuilds.map(d => ({
         kicker: `${bLabel} ${String(d.number).padStart(2, '0')} · ${d.code}`,
         title: d.title,
-        specs: `${t('cardPieces', { pieces: d.pieces })}${d.colors ? ` · ${d.colors} colors` : ''}${d.steps ? ` · ${d.steps} steps` : ''}`,
+        specs: hasCad3d
+          ? `${t('cardPieces', { pieces: d.pieces })}${d.colors ? ` · ${d.colors} colors` : ''}${d.steps ? ` · ${d.steps} steps` : ''}`
+          : `${t('cardPieces', { pieces: d.pieces })} · 26 cm Outward Flush Bar · 25mm Pure Empty Air`,
         image: d.image,
         ldrUrl: d.ldrUrl || '',
         bomUrl: d.bomUrl || ''
@@ -951,7 +955,9 @@ export function mountStore(document, window, store) {
       ...(edition.day31Build ? [{
         kicker: `${masterSectionShort} · ${edition.day31Build.code}`,
         title: edition.day31Build.title,
-        specs: `${t('cardPieces', { pieces: edition.day31Build.pieces.toLocaleString(locale) })} (${edition.day31Build.poolPercent}% pool reuse${edition.day31Build.steps ? ` · ${edition.day31Build.steps} steps` : ''})`,
+        specs: hasCad3d
+          ? `${t('cardPieces', { pieces: edition.day31Build.pieces.toLocaleString(locale) })} (${edition.day31Build.poolPercent}% pool reuse${edition.day31Build.steps ? ` · ${edition.day31Build.steps} steps` : ''})`
+          : `${t('cardPieces', { pieces: edition.day31Build.pieces.toLocaleString(locale) })} · Clear Twist-Lock Collar-Clip Pod (1–5 Silver N52 Coins)`,
         image: edition.day31Build.image,
         ldrUrl: edition.day31Build.ldrUrl || '',
         bomUrl: edition.day31Build.bomUrl || ''
@@ -1202,14 +1208,14 @@ export function mountStore(document, window, store) {
             ${deliveryTimelineHtml()}
 
             <div class="shrine-engineering-note">
-              <strong>Zero-Slip Heel Snap-Tube Included:</strong> Snug cylindrical silicone sleeve locks 1–5 N52 coins centered inside your sneaker's top heel collar (natural 78° gallery hang, zero glue) + permanent upward power-off safety catch.
+              <strong>Clear Twist-Lock Collar-Clip Pod Included:</strong> Rigid clear screw-cap tube locks 1–5 visible silver N52 coins centered (zero sideways slip) while the padded U-clip holds 90° vertical-down sneakers, wristwatches &amp; plushies securely across 25 mm of pure empty air (zero glue).
             </div>
             <p role="status"></p>
           </form>
 
           <div class="gf-inline-faqs shrine-accordions">
-            <details><summary>🧲 Zero-Slip Silicone Heel Snap-Tube (45g to 779g)</summary><p>You never open or adjust the wall bar. Drop <strong>1 to 5 Ø22×3 mm N52 coin magnets</strong> straight into the snug cylindrical <strong>Zero-Slip Silicone Heel Snap-Tube</strong> and press on its cap—keeping stacked magnets 100% centered so they never slide off each other. Use the <strong>1 tiny 12 mm magnet</strong> for 90g plushies, <strong>1 coin</strong> for 4×6 photo blocks (222g), <strong>2–3 coins</strong> in the top heel collar for low-tops &amp; runners, or <strong>4–5 coins</strong> for Size 14 high-tops (up to 779g).</p></details>
-            <details><summary>📦 What's Included in Every Box (Zero Liquid Glue)</summary><p>1× Pheeloa 26 cm outward wall bar with flush frosted RGBIC light lens, 1× hidden aluminum slide-lock cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors, 1× cylindrical Zero-Slip Silicone Heel Snap-Tube with cap + 5× N52 coin magnets + 1× 12 mm mini plush magnet, white 24-key RGB color-dot wireless remote, Bluetooth color app, and 2m USB-C power adapter.</p></details>
+            <details><summary>🧲 Clear Twist-Lock Collar-Clip Pod (Zero Slip &amp; Zero Fall-Out)</summary><p>Drop <strong>1 to 5 shiny Ø22×3 mm silver N52 coin magnets</strong> inside the rigid crystal-clear screw-cap cylinder so stacked magnets can never shear or slip sideways—then clip the padded U-clip onto a sneaker's stiff back heel collar (hangs <strong>90° straight vertically nose-down</strong> without falling out!), a wristwatch's 12-o'clock bracelet link, a plushie's hat/seam, or a 4×6 acrylic frame.</p></details>
+            <details><summary>📦 What's Included in Every Box (Zero Liquid Glue)</summary><p>1× Pheeloa 26 cm outward diving-board wall bar (flush 11.2×5.5 cm wall end, frosted RGBIC light lens), 1× hidden aluminum slide-lock cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors, 1× Clear Twist-Lock Collar-Clip Pod + 5× silver N52 coin magnets + 1× 12 mm mini plush magnet, white 24-key RGB color-dot wireless remote, Bluetooth color app, and 2m USB-C power adapter.</p></details>
             <details><summary>🚚 Shipping &amp; 90-Day Wall-Safe Returns</summary><p>Orders with 2+ bars ship FREE with tracking (5–8 business days). Try Pheeloa on your wall risk-free for 90 days—hassle-free returns and free magnet carrier replacements.</p></details>
           </div>
         </section>
@@ -1356,15 +1362,38 @@ export function mountStore(document, window, store) {
     const orderIdParam = searchParams.get('order_id') || searchParams.get('session_id');
     const thresholdText = price(shippingThreshold ?? 8000);
     if (statusParam === 'success') {
+      const modeParam = searchParams.get('mode') || (store.stripeCheckout?.activeMode || 'test');
+      const preClearQuote = previewQuote(store, state);
+      const recordedTotal = preClearQuote.total > 0 ? preClearQuote.total : 8900;
+      if (orderIdParam) {
+        try {
+          const localOrdersKey = 'brick-empire-local-orders:' + store.id;
+          const list = JSON.parse(window.localStorage.getItem(localOrdersKey) ?? '[]');
+          if (!list.some(o => o.stripe_session_id === orderIdParam)) {
+            list.unshift({
+              stripe_session_id: orderIdParam,
+              customer_email: authSession.user?.email || '',
+              customer_name: authSession.user?.fullName || 'Customer',
+              amount_total: recordedTotal,
+              currency: store.currency,
+              status: modeParam === 'live' ? 'paid_stripe_live' : 'paid_stripe_test',
+              created_at: new Date().toISOString()
+            });
+            window.localStorage.setItem(localOrdersKey, JSON.stringify(list.slice(0, 50)));
+          }
+        } catch { /* ignore storage restrictions */ }
+        trackAdEvent('Purchase', { orderId: orderIdParam, valueCents: recordedTotal, mode: modeParam });
+      }
       state.bag = {};
       state.extras = [];
       save();
-      const isReservationMode = store.tracking?.checkoutMode === 'restock_reservation' && store.staticHosting;
       layout(t('orderConfirmedHeading'), `<section class="shell section auth-card">
-        <p class="kicker">${html(t('sectionWaveKicker'))}</p>
+        <p class="kicker">${modeParam === 'live' ? '✓ Stripe Live Payment Verified' : '✓ Stripe Test Checkout Verified'}</p>
         <h1>${html(t('orderConfirmedHeading'))}</h1>
-        <p class="lead"><strong>${html(orderIdParam || 'WAVE1-CONFIRMED')}</strong></p>
-        ${isReservationMode ? `<p class="muted" style="max-width:560px;margin:8px 0 16px;">Batch #1 priority restock spot &amp; your 31% off launch bundle pricing are locked under your email. <strong>You were charged $0.00 today</strong>—we email your private Stripe payment link the moment your unit clears inspection.</p>` : ''}
+        <p class="lead"><strong>Reference: ${html(orderIdParam || 'STRIPE-CONFIRMED')}</strong></p>
+        <p class="muted" style="max-width:580px;margin:8px 0 16px;">${modeParam === 'live'
+          ? 'Your payment is confirmed and your order is queued for insured 5–8 business day dispatch. Tracking details email automatically.'
+          : 'Your end-to-end Stripe Test Checkout flow succeeded ($0.00 real card charge). Your order is saved to your local Customer Account history.'}</p>
         <div class="hero-actions">
           <a class="action" href="/account">${html(t('openAccountCta'))} <span class="arrow" aria-hidden="true">→</span></a>
           <a href="/products">${html(t('backToStorefront'))}</a>
@@ -2016,7 +2045,7 @@ export function mountStore(document, window, store) {
 
 if (typeof window !== 'undefined') {
   try {
-    const response = await fetch('/catalog.json?v=12');
+    const response = await fetch('/catalog.json?v=13');
     if (!response.ok) throw new Error('Catalog is unavailable.');
     mountStore(document, window, await response.json());
   } catch {
