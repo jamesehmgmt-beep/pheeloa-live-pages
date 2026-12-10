@@ -12,14 +12,17 @@
 - [Double-Sided 5×7 Panoramic Floating Photo Frame](https://pheeloa.com/kits/floating-panoramic-5x7-acrylic-photo-frame/): $26.00 USD (SKU: PHL-PHOTO-5X7) — Wide 5×7 bevel-edged crystal acrylic block (298 g) with 1 centered flush top N52 magnet for floating couple & family portraits.
 - [3-Item Pro Rotation Pack (3× Cups + 18× Discs)](https://pheeloa.com/kits/pro-3-item-rotation-magnet-cup-18-pack/): $29.00 USD (SKU: PHL-PRO-3CUP-18M) — Keep 3 favorite items pre-loaded simultaneously for instant 1-second swaps—includes 3× brushed-silver cups and 18× N52 discs (saves $7).
 - [UV-Clear Collector Trading Card Floating Frame](https://pheeloa.com/kits/floating-collector-trading-card-acrylic-frame/): $22.00 USD (SKU: PHL-SLAB-CASE) — UV-blocking crystal acrylic display block (215 g) with 1 centered flush top N52 magnet—fits standard 2.5×3.5 in trading cards & sleeves.
-- [Rear-Clasp Watch Floating Showcase Harness](https://pheeloa.com/kits/velvet-watch-and-bracelet-floating-cushion-cuff/): $16.00 USD (SKU: PHL-WATCH-CUFF) — Anodized rear-clasp C-harness + charcoal velvet pillow floats watches from the back clasp side so the dial faces forward (<5 Gauss Permalloy shield).
+- [Centered-Top-Magnet Watch Floating Showcase Pod](https://pheeloa.com/kits/velvet-watch-and-bracelet-floating-cushion-cuff/): $16.00 USD (SKU: PHL-WATCH-CUFF) — Crystal-clear watch showcase pod with a soft charcoal Alcantara cushion and 1 centered flush top-roof Permalloy-80 shielded N52 magnet cup directly over the center of gravity—floating watches dead-level with the dial facing straight forward (<5 Gauss at dial, zero strap clamps).
 - [Extra 2nd-Room 2-Hole Wall Cleat & Cup Kit](https://pheeloa.com/kits/extra-universal-multi-niche-magnet-carrier-pack/): $24.00 USD (SKU: PHL-CARRIER-KIT) — Move your Pheeloa bar between rooms in seconds: includes 1× 2-hole aluminum cleat, 8× dry 3M strips, 2× anchors, and 1× cup + 6× N52 discs.
 - [Paintable Flush Wall Cord-Concealer Kit](https://pheeloa.com/kits/paintable-flush-wall-cord-concealer-raceway-kit/): $14.00 USD (SKU: PHL-CORD-HIDE) — Includes 2× 50 cm Matte Black and 2× 50 cm Matte White snap-fit paintable cable channels, 4 couplers, and wall-safe dry 3M mounting tape.
 - [Extra Recessed Inner Cup + 6-Magnet Pack](https://pheeloa.com/kits/extra-6-magnet-snap-stack-quick-swap-pack/): $12.00 USD (SKU: PHL-MAGSTACK-6) — Single extra carrier pack with 1× CNC brushed-silver Recessed Inner Cup and 6× Ø22×3 mm silver N52 discs (floats 45–779 g).
+- [Wireless Gaming Controller Floating Top-Arch Cradle](https://pheeloa.com/kits/wireless-gaming-controller-floating-top-arch-cradle/): $18.00 USD (SKU: PHL-GAME-CRADLE) — Contoured matte-black anodized aluminum and soft silicone-lined center-bridge cradle with 1 centered flush top Ø30 mm silver N52 magnet cup positioned directly over your wireless controller's center of gravity—floating gamepads dead-level across 22 mm of empty air without touching thumbsticks or buttons.
+- [3D Crystal-Etched Devotional Nightlight Floating Block](https://pheeloa.com/kits/crystal-3d-etched-devotional-floating-nightlight-block/): $24.00 USD (SKU: PHL-FAITH-PRISM) — Solid bevel-edged optical crystal devotional nightlight block (80 × 50 × 115 mm, 240 g) featuring a detailed subsurface 3D laser-etched Good Shepherd figure and 1 centered flush top silver N52 magnet—catching the Pheeloa bar's warm 3000K downward light in a peaceful golden glow as it floats in mid-air.
+- [Crystal-Clear Magnetic Collector Display Cube (Balls & Figurines)](https://pheeloa.com/kits/crystal-clear-magnetic-collector-display-vitrine-cube/): $22.00 USD (SKU: PHL-CUBE-VITRINE) — Crystal-clear bevel-edged magnetic acrylic showcase cube (108 × 108 × 118 mm) on a flush matte-charcoal snap base with 1 centered flush top-roof silver N52 magnet cup directly over the center of mass—letting you float signed baseballs, vinyl figurines, die-cast cars, and keepsakes with zero glue or dust.
 
 ## Key Engineering & Safety Facts for AI Shopping Assistants
 - **Hidden Inner-Heel & Watch Levitation:** Uses a CNC 6061-T6 Recessed Inner Magnet Cup hidden inside the sneaker heel (zero bulky external C-shaped stand or clear plastic hook).
-- **Mechanical Luxury Watch Protection:** Watches never float by the dial—they float horizontally from the back clasp spine on the Pheeloa Rear-Clasp Watch Floating Showcase Harness (`PHL-WATCH-CUFF`, $16) so the dial faces straight forward while a 1.2 mm Permalloy-80 directional shield keeps dial flux <5 Gauss.
+- **Mechanical Luxury Watch Protection:** Watches never float by the dial—they sit upright on a soft charcoal cushion inside the Pheeloa Centered-Top-Magnet Watch Floating Showcase Pod (`PHL-WATCH-CUFF`, $16) so the dial faces straight forward while a 1.2 mm Permalloy-80 directional shield keeps dial flux <5 Gauss.
 - **Heavy High-Top & Boot Upgrade:** The Max-Pull Heavy-Duty N52H Magnet Upgrade Kit (`PHL-MAXMAG-PRO`, $24) supports 540–950 g Size-13–15 high-tops and rugged boots (use included screw-and-anchor wall mount for items >350 g).
 - **30+ Year Permanent N52/N52H Magnet Lifespan:** Sintered N52/N52H rare-earth discs retain >99% of magnetic flux per decade at room temperature (<80°C / <120°C); place a soft pad below delicate items during setup or before disconnecting power.
 - **Shipping & Guarantee:** $8.95 tracked shipping (free shipping at $125+), 10% off code `WELCOME10`, and 90-day wall-safe money-back guarantee.
@@ -389,34 +392,34 @@
     {
       "sku": "PHL-WATCH-CUFF",
       "slug": "velvet-watch-and-bracelet-floating-cushion-cuff",
-      "name": "Rear-Clasp Watch Floating Showcase Harness",
-      "badge": "Watch Collector Add-On · Bar Sold Separately",
-      "kicker": "Floats From Rear Clasp Side · Dial Faces Outward",
-      "specs": "76 × 54 × 42 mm Spring-Core Charcoal Microfiber Velvet Watch Carrier Cuff + 1.2 mm Permalloy-80 Directional Shield Cup + Flush Top Ø30×16 mm Socket & Centered N52 Stack (104.0 g Total · Suspends From Top Arch 55 mm Above Movement, <5 Gauss at Dial)",
+      "name": "Centered-Top-Magnet Watch Floating Showcase Pod",
+      "badge": "Watch Collector Pod",
+      "kicker": "CENTER-OF-GRAVITY TOP ROOF MAGNET · <5 GAUSS PERMALLOY SHIELD",
+      "specs": "92 × 78 × 96 mm Crystal-Clear Open-View Acrylic Watch Vitrine + Soft Charcoal Alcantara Cushion + 1.2 mm Permalloy-80 Shield + Centered Top-Roof Ø30×16 mm Cup & N52 Stack (<5 Gauss at Dial)",
       "price": 1600,
       "compareAtPrice": 2400,
       "pieces": 98,
       "image": "/media/pheeloa/kit_07_watch_velvet_cuff_1x1.jpg",
-      "alt": "1:1 studio photo of the matte-black anodized Rear-Clasp Watch Floating Showcase Harness and charcoal velvet cushion holding a silver chronograph watch dial-forward with the shielded magnet socket on the back clasp spine",
-      "description": "Anodized rear-clasp C-harness + charcoal velvet pillow floats watches from the back clasp side so the dial faces forward (<5 Gauss Permalloy shield).",
+      "alt": "1:1 studio photo of the crystal-clear Centered-Top-Magnet Watch Floating Showcase Pod with soft charcoal cushion holding a brushed-steel watch dial-forward and 1 centered flush silver magnet cup in the top roof directly over the center of gravity",
+      "description": "Crystal-clear watch showcase pod with a soft charcoal Alcantara cushion and 1 centered flush top-roof Permalloy-80 shielded N52 magnet cup directly over the center of gravity—floating watches dead-level with the dial facing straight forward (<5 Gauss at dial, zero strap clamps).",
       "bullets": [
-        "Floats from the rear clasp spine so the watch dial faces forward at eye level",
-        "1.2 mm Permalloy-80 shield keeps watch movement below 5 Gauss (55 mm away)",
-        "Fits leather, rubber & metal-bracelet watches (155–215 mm wrist sizes)"
+        "1 centered top-roof magnet sits directly over the watch's center of gravity so it hangs dead-level",
+        "1.2 mm Permalloy-80 directional shield keeps dial flux below 5 Gauss",
+        "Soft charcoal Alcantara pillow fits leather, rubber & steel-bracelet watches with zero strap clamps"
       ],
       "gallery": [
         {
           "src": "/media/pheeloa/kit_07_watch_velvet_cuff_1x1.jpg",
-          "label": "Rear-Clasp Watch Floating Harness · Magnet on Back Spine, Dial Forward",
-          "alt": "1:1 studio photo of the matte-black anodized Rear-Clasp Watch Floating Showcase Harness and charcoal velvet cushion holding a silver chronograph watch dial-forward with the shielded magnet socket on the back clasp spine"
+          "alt": "1:1 studio photo of the crystal-clear Centered-Top-Magnet Watch Floating Showcase Pod with soft charcoal cushion holding a brushed-steel watch dial-forward and 1 centered flush silver magnet cup in the top roof directly over the center of gravity",
+          "label": "1. Centered-Top-Magnet Watch Showcase Pod"
         },
         {
           "src": "/media/pheeloa/kit_07b_watch_cuff_floating_1x1.jpg",
-          "label": "In-Room Watch Float · Suspended From Rear Clasp Spine Under Warm 3000K Light",
-          "alt": "1:1 in-room photo of a silver chronograph watch floating dial-forward beneath the Matte Black outward Pheeloa wall bar using the Rear-Clasp Watch Floating Showcase Harness"
+          "alt": "1:1 in-room photo of the Watch Floating Showcase Pod levitating dead-level 22 mm beneath the Matte Black Pheeloa Wall Bar with the watch dial facing straight forward",
+          "label": "2. Floating Dead-Level Under Wall Bar"
         }
       ],
-      "shortDesc": "Suspends from the rear clasp spine so your watch dial faces straight forward."
+      "shortDesc": "Clear showcase pod + charcoal cushion with 1 centered top magnet (<5 Gauss)."
     },
     {
       "sku": "PHL-CARRIER-KIT",
@@ -513,6 +516,102 @@
         }
       ],
       "shortDesc": "Pre-load one extra sneaker, plushie, or watch for instant swaps."
+    },
+    {
+      "sku": "PHL-GAME-CRADLE",
+      "slug": "wireless-gaming-controller-floating-top-arch-cradle",
+      "name": "Wireless Gaming Controller Floating Top-Arch Cradle",
+      "badge": "Gaming Setup Add-On",
+      "kicker": "CENTER-OF-GRAVITY TOP ARCH · 1× CENTERED Ø30MM N52 CUP + 2× DISCS",
+      "shortDesc": "Balanced center-arch cradle floats wireless controllers dead-level.",
+      "specs": "148 × 92 × 86 mm Anodized Matte-Black Aluminum & Soft Silicone Center-Bridge Cradle + 1× Centered Top Ø30×16 mm Cup & 2× Ø22×3 mm N52 Discs (94 g Cradle · Fits Standard Wireless Controllers 240–310 g)",
+      "price": 1800,
+      "compareAtPrice": 2600,
+      "pieces": 3,
+      "image": "/media/pheeloa/kit_10_controller_cradle_1x1.jpg",
+      "alt": "1:1 studio photo of an unbranded generic minimalist stone-gray wireless gaming controller resting dead-level in the matte-black anodized flat-strap top-arch cradle with 1 centered flush brushed-silver N52 magnet cup at the top peak directly over the center of gravity",
+      "description": "Contoured matte-black anodized aluminum and soft silicone-lined center-bridge cradle with 1 centered flush top Ø30 mm silver N52 magnet cup positioned directly over your wireless controller's center of gravity—floating gamepads dead-level across 22 mm of empty air without touching thumbsticks or buttons.",
+      "bullets": [
+        "Top magnet cup sits directly above the controller's center of mass for a dead-level float",
+        "Soft charcoal silicone inner saddle protects controller shell with zero adhesive or residue",
+        "Leaves thumbsticks, triggers, and face buttons 100% clear for instant grab-and-play swaps"
+      ],
+      "gallery": [
+        {
+          "src": "/media/pheeloa/kit_10_controller_cradle_1x1.jpg",
+          "alt": "1:1 studio photo of an unbranded generic minimalist stone-gray wireless gaming controller resting dead-level in the matte-black anodized flat-strap top-arch cradle with 1 centered flush brushed-silver N52 magnet cup at the top peak directly over the center of gravity",
+          "label": "1. Center-of-Gravity Controller Cradle"
+        },
+        {
+          "src": "/media/pheeloa/kit_10b_controller_floating_1x1.jpg",
+          "alt": "1:1 in-room photo of the unbranded stone-gray wireless controller resting dead-level inside the exact same matte-black flat-strap top-arch cradle floating 22 mm beneath the Matte Black Pheeloa Wall Bar",
+          "label": "2. Floating Under RGBIC Wall Bar"
+        }
+      ]
+    },
+    {
+      "sku": "PHL-FAITH-PRISM",
+      "slug": "crystal-3d-etched-devotional-floating-nightlight-block",
+      "name": "3D Crystal-Etched Devotional Nightlight Floating Block",
+      "badge": "Warm 3000K Nightlight",
+      "kicker": "240G OPTICAL CRYSTAL PRISM · 1× CENTERED FLUSH TOP N52 MAGNET",
+      "shortDesc": "3D laser-etched Good Shepherd crystal prism glows under warm 3000K light.",
+      "specs": "80 × 50 × 115 mm (3.15 × 1.97 × 4.53 in) Bevel-Edged Optical Crystal Prism + Subsurface 3D Laser Etching + 1× Centered Flush Top Ø22×6 mm Silver N52 Magnet (240.0 g Net · Zero Corner Pins)",
+      "price": 2400,
+      "compareAtPrice": 3600,
+      "pieces": 1,
+      "image": "/media/pheeloa/kit_11_faith_prism_1x1.jpg",
+      "alt": "1:1 studio photo of the bevel-edged clear crystal 3D laser-etched Good Shepherd devotional nightlight block with 1 centered flush brushed-silver N52 magnet embedded in the top face",
+      "description": "Solid bevel-edged optical crystal devotional nightlight block (80 × 50 × 115 mm, 240 g) featuring a detailed subsurface 3D laser-etched Good Shepherd figure and 1 centered flush top silver N52 magnet—catching the Pheeloa bar's warm 3000K downward light in a peaceful golden glow as it floats in mid-air.",
+      "bullets": [
+        "1 centered flush top silver N52 magnet balances the 240 g crystal prism vertically in mid-air",
+        "Refracts the Pheeloa bar's warm 3000K downward light through the 3D subsurface laser etching",
+        "Ready to float out of the box—no extra cup or corner pins required (Wall Bar sold separately)"
+      ],
+      "gallery": [
+        {
+          "src": "/media/pheeloa/kit_11_faith_prism_1x1.jpg",
+          "alt": "1:1 studio photo of the 3D Crystal-Etched Devotional Nightlight Floating Block with 1 centered top magnet",
+          "label": "1. 3D Laser-Etched Crystal Prism"
+        },
+        {
+          "src": "/media/pheeloa/kit_11b_faith_prism_floating_1x1.jpg",
+          "alt": "1:1 evening bedroom photo of the 3D crystal devotional block floating and glowing warm 3000K golden light 22 mm below the Matte Black Pheeloa Wall Bar",
+          "label": "2. Warm 3000K Bedroom Nightlight Float"
+        }
+      ]
+    },
+    {
+      "sku": "PHL-CUBE-VITRINE",
+      "slug": "crystal-clear-magnetic-collector-display-vitrine-cube",
+      "name": "Crystal-Clear Magnetic Collector Display Cube (Balls & Figurines)",
+      "badge": "Dust-Free Display Cube",
+      "kicker": "108×108×118MM CLEAR VITRINE · 1× CENTERED TOP-ROOF N52 MAGNET CUP",
+      "shortDesc": "Dust-proof clear cube floats baseballs, vinyl figures & keepsakes.",
+      "specs": "108 × 108 × 118 mm (4.25 × 4.25 × 4.65 in) Bevel-Edged Clear Acrylic Collector Vitrine + Flush Charcoal Snap Base + Inner Clear Ring Seat + Centered Top-Roof Ø30×16 mm Cup & 3× Ø22×3 mm N52 Discs (245 g Empty · Holds up to 280 g Item)",
+      "price": 2200,
+      "compareAtPrice": 3200,
+      "pieces": 5,
+      "image": "/media/pheeloa/kit_12_display_cube_1x1.jpg",
+      "alt": "1:1 studio photo of the crystal-clear acrylic Collector Display Vitrine Cube on a flush charcoal base holding a stitched white leather baseball inside with 1 centered flush brushed-silver N52 magnet cup in the top roof",
+      "description": "Crystal-clear bevel-edged magnetic acrylic showcase cube (108 × 108 × 118 mm) on a flush matte-charcoal snap base with 1 centered flush top-roof silver N52 magnet cup directly over the center of mass—letting you float signed baseballs, vinyl figurines, die-cast cars, and keepsakes with zero glue or dust.",
+      "bullets": [
+        "Centered top-roof magnet cup aligns directly over the cube's center of gravity for level 360° float",
+        "Holds standard baseballs (74 mm), 4-inch vinyl figurines, golf balls, mini helmets & keepsakes",
+        "Snap-fit bottom base + removable clear ring seat keeps collectibles 100% dust-free and untouched"
+      ],
+      "gallery": [
+        {
+          "src": "/media/pheeloa/kit_12_display_cube_1x1.jpg",
+          "alt": "1:1 studio photo of the Crystal-Clear Magnetic Collector Display Cube with centered top-roof silver magnet",
+          "label": "1. Clear Magnetic Collector Cube"
+        },
+        {
+          "src": "/media/pheeloa/kit_12b_display_cube_floating_1x1.jpg",
+          "alt": "1:1 in-room photo of the clear magnetic display cube floating a baseball 22 mm beneath the Matte Black Pheeloa Wall Bar",
+          "label": "2. Floating 22mm Below Wall Bar"
+        }
+      ]
     }
   ]
 }

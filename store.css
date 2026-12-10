@@ -2277,9 +2277,7 @@ html, body {
     font-size: .76rem;
     white-space: nowrap;
   }
-  .shrine-nav-left a[href="/support"] {
-    display: none;
-  }
+  
   .shrine-nav-left a.shrine-shop-pill {
     padding: 5px 9px;
     font-size: .74rem;
@@ -2837,9 +2835,7 @@ html, body {
     text-align: center;
     box-shadow: none;
   }
-  .shrine-nav-left a[href="/kits"] {
-    display: none;
-  }
+  
 }
 
 .shrine-welcome-modal {
@@ -2936,3 +2932,69 @@ html, body {
 @media (max-width: 520px) {
   .phl-tier-diagram-grid { grid-template-columns: 1fr; }
 }
+
+/* V13.1 Mobile & Tablet 2-Row Always-Visible Navigation Strip (Zero Hidden Add-Ons · Crisp 36px Pills at 360/390/820px) */
+@media (max-width: 960px) {
+  .shrine-head-grid {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    align-items: center !important;
+    row-gap: 8px !important;
+    padding-block: 8px 10px !important;
+  }
+  .shrine-wordmark {
+    order: 1 !important;
+    justify-self: start !important;
+    font-size: 1.18rem !important;
+  }
+  .shrine-icons-right {
+    order: 2 !important;
+    justify-self: end !important;
+    gap: 4px !important;
+  }
+  .shrine-icon-btn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .shrine-nav-left {
+    order: 3 !important;
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .shrine-nav-left a,
+  .shrine-nav-left a.shrine-shop-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 6px 4px !important;
+    border-radius: 8px !important;
+    font-size: .74rem !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .shrine-nav-left a:not(.shrine-shop-pill) {
+    background: #f4f3ef !important;
+    border: 1px solid rgba(20, 20, 20, 0.1) !important;
+    color: #141414 !important;
+  }
+  .shrine-nav-left a[href="/kits"] {
+    background: #fef2f2 !important;
+    border-color: rgba(185, 28, 28, 0.28) !important;
+    color: #991b1b !important;
+  }
+}
+
+.shrine-nav-left a { display: inline-flex; align-items: center; min-height: 36px; padding-block: 6px; padding-inline: 8px; border-radius: 8px; white-space: nowrap; }
+.phl-tick-lb { font-style: normal; }
+@media (max-width: 580px) {
+  .phl-tick-lb { display: none !important; }
+  .phl-range-ticks { font-size: .72rem !important; gap: 4px !important; }
+}
+
