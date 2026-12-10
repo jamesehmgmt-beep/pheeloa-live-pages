@@ -1,4 +1,4 @@
-import { DEFAULT_UI_STRINGS, bundlePercent, money, previewQuote, resolveStoreLocale, resolveUiStrings } from './store.mjs';
+import { DEFAULT_UI_STRINGS, PROMO_CODES, bundlePercent, money, previewQuote, resolveStoreLocale, resolveUiStrings } from './store.mjs';
 
 const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const html = value => String(value ?? '').replace(/[&<>"']/g, match => escaped[match]);
@@ -101,8 +101,10 @@ export function mountStore(document, window, store) {
   const label = text => html(text);
   const storageKey = 'pheeloa-store-bag:' + store.id;
   const authCacheKey = 'pheeloa-store-auth:' + store.id;
+  const leadsStorageKey = 'pheeloa-store-leads:' + store.id;
+  const abandonedStorageKey = 'pheeloa-store-abandoned:' + store.id;
   const catalog = new Map([...editions, ...kits].map(item => [item.sku, item]));
-  const state = { bag: {}, extras: [], country: offer.shipping.countries[0].code };
+  const state = { bag: {}, extras: [], country: offer.shipping.countries[0].code, promoCode: '' };
 
   let authSession = { authenticated: false, user: null, orders: [], token: null };
   try {
@@ -112,7 +114,11 @@ export function mountStore(document, window, store) {
         catalog.has(sku) && Number.isInteger(quantity) && quantity >= 1 && quantity <= 10));
       state.extras = Array.isArray(saved.extras) ? saved.extras.filter(id => offer.extras.some(extra => extra.id === id)) : [];
       if (offer.shipping.countries.some(country => country.code === saved.country)) state.country = saved.country;
+      const savedPromo = String(saved.promoCode || '').trim().toUpperCase();
+      if (Object.hasOwn(PROMO_CODES, savedPromo)) state.promoCode = savedPromo;
     }
+    const urlPromo = String(searchParams.get('promo') || '').trim().toUpperCase();
+    if (Object.hasOwn(PROMO_CODES, urlPromo)) state.promoCode = urlPromo;
     const cachedAuth = JSON.parse(window.localStorage.getItem(authCacheKey) ?? 'null');
     if (cachedAuth?.user?.email) authSession = cachedAuth;
   } catch { /* Keep session interactive in private/sandboxed browsers. */ }
@@ -124,9 +130,22 @@ export function mountStore(document, window, store) {
     favicon.href = brand.icon;
     document.head.append(favicon);
   }
-  const save = () => {
-    try { window.localStorage.setItem(storageKey, JSON.stringify(state)); }
-    catch { /* Keep active session working in memory. */ }
+  const save = (emailHint = '') => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(state));
+      const cleanLeadEmail = String(emailHint || authSession.user?.email || window.localStorage.getItem(leadsStorageKey + ':latest') || '').trim().toLowerCase();
+      if (cleanLeadEmail && Object.keys(state.bag).length > 0) {
+        const snap = {
+          email: cleanLeadEmail,
+          bag: { ...state.bag },
+          extras: [...state.extras],
+          promoCode: state.promoCode || '',
+          utm: activeUtm,
+          updatedAt: new Date().toISOString()
+        };
+        window.localStorage.setItem(abandonedStorageKey, JSON.stringify(snap));
+      }
+    } catch { /* Keep active session working in memory. */ }
   };
   const saveAuthCache = () => {
     try {
@@ -220,16 +239,25 @@ export function mountStore(document, window, store) {
     </div>`;
   }
 
-  function resolveStripeHostedUrl(bagMap, customerEmail = '') {
+  function resolveStripeHostedUrl(bagMap, customerEmail = '', requireExactCartMatch = false, activeExtras = [], activePromo = '') {
     const cfg = store.stripeCheckout;
     if (!cfg || typeof cfg !== 'object') return '';
     const mode = cfg.activeMode === 'live' && cfg.live && Object.keys(cfg.live).length ? 'live' : 'test';
     const links = cfg[mode] || {};
     if (!links || typeof links !== 'object') return '';
 
+    const entries = Object.entries(bagMap || {}).filter(([, q]) => Number(q) > 0);
     const blkQty = Number(bagMap['PHL-BLK-V3'] || 0);
     const whtQty = Number(bagMap['PHL-WHT-V3'] || 0);
     const barTotal = blkQty + whtQty;
+    const kitEntries = entries.filter(([s]) => s !== 'PHL-BLK-V3' && s !== 'PHL-WHT-V3');
+
+    if (requireExactCartMatch) {
+      if ((activeExtras && activeExtras.length > 0) || String(activePromo || '').trim()) return '';
+      if (barTotal > 0 && (kitEntries.length > 0 || barTotal > 4)) return '';
+      if (barTotal === 0 && (kitEntries.length !== 1 || Number(kitEntries[0][1]) !== 1)) return '';
+    }
+
     let key = '';
     if (barTotal >= 4) key = '4_bundle';
     else if (barTotal === 3) key = '3_bundle';
@@ -262,20 +290,26 @@ export function mountStore(document, window, store) {
   }
 
   function renderShowcaseOrReviewCard(r) {
+    const isSample = Boolean(r.sampleTag);
+    const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)));
     if (r.image) {
       return `<article class="gf-review-card has-photo">
         <div class="gf-review-media"><img src="${html(r.image)}" alt="${html(r.alt || r.title)}" width="800" height="800" loading="lazy"></div>
         <div class="gf-review-body">
           <div class="gf-review-top">
-            ${r.badge ? `<span class="gf-review-badge is-live">${html(r.badge)}</span>` : ''}
+            ${isSample
+              ? `<span class="gf-sample-tag" title="Pheeloa Studio sample setup demo">${html(r.sampleTag)}</span>`
+              : `<span class="stars" aria-label="${stars.length} out of 5 stars">${stars}</span>`}
+            <span class="gf-review-pills">
+              ${r.badge ? `<span class="gf-review-badge is-live">${html(r.badge)}</span>` : ''}
+            </span>
           </div>
           <h3>${label(r.title)}</h3>
           <p>${label(r.body)}</p>
-          ${r.meta ? `<footer class="gf-review-author">${label(r.meta)}</footer>` : ''}
+          ${(r.author || r.meta) ? `<footer class="gf-review-author">${r.author ? `— ${label(r.author)}${r.meta ? ' · ' : ''}` : ''}${r.meta ? `<span class="gf-review-meta">${label(r.meta)}</span>` : ''}</footer>` : ''}
         </div>
       </article>`;
     }
-    const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)));
     return `<article class="gf-review-card">
       <div class="gf-review-top">
         <span class="stars">${stars}</span>
@@ -519,7 +553,7 @@ export function mountStore(document, window, store) {
               <tr><td><strong>6061-T6 Slide-Lock Cleat &amp; Fasteners</strong></td><td class="is-us">104.0 × 49.5 × 10.5 mm (52 g)</td><td>4× 3M VHB (&le;350g Tile/Glass) + 2× #10 M4.8×38 Screws &amp; Ø14×36 Zinc Anchors (400 N / 90 lbf Pair)</td></tr>
               <tr><td><strong>Power, Cable &amp; 13-Key Wireless Remote</strong></td><td class="is-us">12V ⎓ 2.0A (24W) · 2.0 m USB-C</td><td>0.12W Steady Hold (&le;6W RGBIC) · 98.4×32.4×6.5 mm (24 g) 13-Key Remote + App</td></tr>
               <tr><td><strong>Retail Gift Box &amp; Master Case Pack</strong></td><td class="is-us">310 × 165 × 105 mm · 1,480 g Gross</td><td>12.20 × 6.50 × 4.13 in (3.26 lb w/ 8 mm EVA Tray) · 8-Unit Master: 645×350×235 mm (12.6 kg)</td></tr>
-              <tr><td><strong>Accessory Add-On SKUs</strong></td><td class="is-us"><code>PHL-PHOTO-4X6</code> · <code>PHL-CARRIER-KIT</code> · <code>PHL-MAGSTACK-6</code></td><td>4×6 Block: 152×102×24 mm (222 g, $19) · Extra Cleat Kit ($24) · Extra Cup + 6× N52 ($12)</td></tr>
+              <tr><td><strong>Accessory Add-On SKUs (8 Live)</strong></td><td class="is-us"><code>PHL-PHOTO-4X6</code> · <code>PHL-PHOTO-5X7</code> · <code>PHL-SLAB-CASE</code> · <code>PHL-PRO-3CUP-18M</code> · <code>PHL-CARRIER-KIT</code> · <code>PHL-WATCH-CUFF</code> · <code>PHL-CORD-HIDE</code> · <code>PHL-MAGSTACK-6</code></td><td>4×6 Block ($19) · 5×7 Frame ($26) · Collector Card Frame ($22) · 3-Item Pro Magnet Pack ($29) · Extra Cleat Kit ($24) · Velvet Watch Cuff ($16) · Cord Hider ($14) · Cup + 6× N52 ($12)</td></tr>
             </tbody>
           </table>
         </div>
@@ -636,6 +670,189 @@ export function mountStore(document, window, store) {
     }
   }
 
+  function extraDisplayName(id, fallbackKey) {
+    return offer.extras.find(e => e.id === id)?.name || t(fallbackKey);
+  }
+
+  function renderCartDrawerInner() {
+    const quote = previewQuote(store, state);
+    const grossItems = quote.rows.reduce((sum, r) => sum + r.amount, 0);
+    const mysteryExtra = state.extras.includes('mystery') ? offer.extras.find(e => e.id === 'mystery') : null;
+    const thresholdText = price(shippingThreshold ?? 9500);
+    const upsellCandidates = kits.filter(k => !state.bag[k.sku]).slice(0, 4);
+    const exactHostedUrl = store.staticHosting
+      ? resolveStripeHostedUrl(state.bag, authSession.user?.email, true, state.extras, state.promoCode)
+      : '';
+    const checkoutHref = exactHostedUrl || '/checkout';
+
+    return `
+      <div class="shrine-drawer-head">
+        <div>
+          <strong>🛒 Your Cart (${count()})</strong>
+          <small class="muted">90-Day Wall-Safe Trial · Upward Safety Catch</small>
+        </div>
+        <button type="button" class="shrine-drawer-close" data-close-cart-drawer aria-label="Close cart">✕</button>
+      </div>
+      ${!quote.rows.length
+        ? `<div class="shrine-drawer-empty">
+            <p>${html(t('bagEmpty'))}</p>
+            <a class="action" href="${html(editions[0] ? productUrl(editions[0]) : '/products')}">${html(t('bagExploreCta'))} →</a>
+          </div>`
+        : `<div class="shrine-drawer-scroll">
+            ${freeShippingMeter(quote)}
+            <div class="shrine-drawer-items">
+              ${quote.rows.map(row => {
+                const itemObj = catalog.get(row.sku);
+                const thumb = itemObj?.gallery?.[0]?.src || itemObj?.image || '';
+                return `<div class="shrine-drawer-item">
+                  ${thumb ? `<img src="${html(thumb)}" alt="" width="56" height="56">` : ''}
+                  <div class="shrine-drawer-item-info">
+                    <strong>${label(row.name)}</strong>
+                    <span class="shrine-drawer-item-price">${price(row.amount)}</span>
+                    <div class="shrine-qty-stepper">
+                      <button type="button" data-drawer-step="${html(row.sku)}" data-delta="-1" aria-label="Decrease quantity">−</button>
+                      <span>${row.quantity}</span>
+                      <button type="button" data-drawer-step="${html(row.sku)}" data-delta="1" aria-label="Increase quantity">+</button>
+                      <button type="button" class="shrine-qty-remove" data-drawer-step="${html(row.sku)}" data-delta="-99" aria-label="Remove item">Remove</button>
+                    </div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+
+            ${upsellCandidates.length ? `<div class="shrine-drawer-upsells">
+              <div class="shrine-addons-head">COMPLETE YOUR WALL · 1-CLICK ADD</div>
+              <div class="shrine-upsell-strip">
+                ${upsellCandidates.map(u => `<div class="shrine-upsell-mini">
+                  <img src="${html(u.image)}" alt="${html(u.name)}" width="48" height="48">
+                  <div class="shrine-upsell-copy">
+                    <strong>${label(u.name)}</strong>
+                    <span>${price(u.price)}</span>
+                  </div>
+                  <button type="button" class="shrine-upsell-add" data-drawer-add-sku="${html(u.sku)}">+ Add</button>
+                </div>`).join('')}
+              </div>
+            </div>` : ''}
+
+            ${mysteryExtra ? `<div class="shrine-drawer-extras">
+              <div class="shrine-addons-head">SELECTED PHOTO BLOCK ADD-ON</div>
+              ${extrasForm(['mystery'], state.extras)}
+            </div>` : ''}
+
+            <div class="shrine-drawer-extras">
+              <div class="shrine-addons-head">PROTECTION, WARRANTY &amp; EXPRESS ($5.00 EACH)</div>
+              ${extrasForm(['protection', 'warranty', 'faster'], state.extras)}
+            </div>
+
+            <form class="shrine-promo-bar" data-drawer-promo-form>
+              <input type="text" name="promo" value="${html(state.promoCode)}" placeholder="Promo code (e.g. WELCOME10)" aria-label="Promo code">
+              <button type="submit" class="secondary-btn">${state.promoCode ? '✓ Applied' : 'Apply'}</button>
+            </form>
+          </div>
+
+          <div class="shrine-drawer-foot">
+            <div class="shrine-drawer-totals">
+              <div><span>${html(t('merchandiseLabel'))}</span><span>${price(grossItems)}</span></div>
+              ${mysteryExtra ? `<div><span>${label(mysteryExtra.name)}</span><span>+${price(mysteryExtra.price)}</span></div>` : ''}
+              ${quote.discount ? `<div class="is-save"><span>${html(t('bundleSavingsLabel'))}</span><span>-${price(quote.discount)}</span></div>` : ''}
+              ${quote.promoDiscount ? `<div class="is-save"><span>Promo (${html(quote.promoCode)} −10%)</span><span>-${price(quote.promoDiscount)}</span></div>` : ''}
+              <div><span>Shipping</span><span>${quote.standard === 0 ? html(t('freeLabel')) : price(quote.standard)}</span></div>
+              ${quote.protection ? `<div><span>${label(extraDisplayName('protection', 'protectionLabel'))}</span><span>+${price(quote.protection)}</span></div>` : ''}
+              ${quote.warranty ? `<div><span>${label(extraDisplayName('warranty', 'warrantyLabel'))}</span><span>+${price(quote.warranty)}</span></div>` : ''}
+              ${quote.faster ? `<div><span>${label(extraDisplayName('faster', 'fasterShippingLabel'))}</span><span>+${price(quote.faster)}</span></div>` : ''}
+              <div class="is-total"><strong>${html(t('totalLabel'))}</strong><strong>${price(quote.total)}</strong></div>
+            </div>
+            <a class="shrine-atc-btn shrine-drawer-checkout-btn" href="${html(checkoutHref)}" data-drawer-checkout>LOCK IN &amp; CHECKOUT — ${price(quote.total)} →</a>
+            <div class="shrine-drawer-sublinks">
+              <a href="/bag">View Full Cart</a>
+              <span>🔒 256-Bit Stripe SSL · Free Ship &gt;${thresholdText}</span>
+            </div>
+          </div>`}`;
+  }
+
+  function syncHeaderBagBadges() {
+    const n = count();
+    for (const b of app.querySelectorAll('.bag-count')) {
+      b.textContent = String(n);
+      if (n === 0) b.setAttribute('data-empty', '1');
+      else b.removeAttribute('data-empty');
+    }
+  }
+
+  function openCartDrawer() {
+    const drawer = app.querySelector('[data-cart-drawer]');
+    const backdrop = app.querySelector('[data-cart-backdrop]');
+    const bodyHost = app.querySelector('[data-cart-drawer-body]');
+    if (!drawer || !bodyHost) return false;
+    bodyHost.innerHTML = renderCartDrawerInner();
+    drawer.hidden = false;
+    if (backdrop) backdrop.hidden = false;
+    bindCartDrawerInnerEvents();
+    return true;
+  }
+
+  function closeCartDrawer() {
+    const drawer = app.querySelector('[data-cart-drawer]');
+    const backdrop = app.querySelector('[data-cart-backdrop]');
+    if (drawer) drawer.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+  }
+
+  function bindCartDrawerInnerEvents() {
+    const bodyHost = app.querySelector('[data-cart-drawer-body]');
+    if (!bodyHost) return;
+    bodyHost.querySelector('[data-close-cart-drawer]')?.addEventListener('click', closeCartDrawer);
+    for (const btn of bodyHost.querySelectorAll('[data-drawer-step]')) {
+      btn.addEventListener('click', () => {
+        const skuCode = btn.dataset.drawerStep;
+        const delta = Number(btn.dataset.delta || 0);
+        const nextQty = Math.min(10, (state.bag[skuCode] || 0) + delta);
+        if (nextQty <= 0) delete state.bag[skuCode];
+        else state.bag[skuCode] = nextQty;
+        if (!count()) state.extras = [];
+        save();
+        syncHeaderBagBadges();
+        openCartDrawer();
+      });
+    }
+    for (const addBtn of bodyHost.querySelectorAll('[data-drawer-add-sku]')) {
+      addBtn.addEventListener('click', () => {
+        const skuCode = addBtn.dataset.drawerAddSku;
+        if (!catalog.has(skuCode)) return;
+        state.bag[skuCode] = Math.min(10, (state.bag[skuCode] || 0) + 1);
+        save();
+        syncHeaderBagBadges();
+        const q = previewQuote(store, state);
+        trackAdEvent('AddToCart', { skus: [skuCode], source: 'cart_drawer_upsell', valueCents: q.total });
+        openCartDrawer();
+      });
+    }
+    for (const chk of bodyHost.querySelectorAll('[name=extra]')) {
+      chk.addEventListener('change', () => {
+        state.extras = [...bodyHost.querySelectorAll('[name=extra]:checked')].map(el => el.value);
+        save();
+        openCartDrawer();
+      });
+    }
+    const promoForm = bodyHost.querySelector('[data-drawer-promo-form]');
+    if (promoForm) {
+      promoForm.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const code = String(new FormData(promoForm).get('promo') || '').trim().toUpperCase();
+        state.promoCode = Object.hasOwn(PROMO_CODES, code) ? code : '';
+        save();
+        openCartDrawer();
+      });
+    }
+    const coBtn = bodyHost.querySelector('[data-drawer-checkout]');
+    if (coBtn) {
+      coBtn.addEventListener('click', () => {
+        const q = previewQuote(store, state);
+        trackAdEvent('InitiateCheckout', { skus: Object.keys(state.bag), valueCents: q.total, source: 'cart_drawer' });
+      });
+    }
+  }
+
   function layout(title, content, stickyCta = '') {
     document.title = title + ' | ' + brand.name;
     const mainShopHref = editions[0] ? productUrl(editions[0]) : '/products';
@@ -646,6 +863,7 @@ export function mountStore(document, window, store) {
           <nav class="shrine-nav-left" aria-label="Shop">
             <a href="/">Home</a>
             <a class="shrine-shop-pill" href="${html(mainShopHref)}">Shop now</a>
+            <a href="/kits">${html(t('navKits'))}</a>
             <a href="/support">Support</a>
           </nav>
           <a class="shrine-wordmark logo" href="/" aria-label="${html(brand.name)}">${buildBrandWordmark()}</a>
@@ -654,7 +872,7 @@ export function mountStore(document, window, store) {
               <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M20 20l-3.8-3.8"/></svg>
             </button>
             ${accountNavPill()}
-            <a class="shrine-icon-btn shrine-cart-btn" href="/bag" aria-label="Cart" title="Cart">
+            <a class="shrine-icon-btn shrine-cart-btn" href="/bag" data-open-cart-drawer aria-label="Cart" title="Cart">
               <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 4h2.8l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6.2"/></svg>
               <span class="bag-count" ${count() === 0 ? 'data-empty="1"' : ''}>${count()}</span>
             </a>
@@ -662,7 +880,7 @@ export function mountStore(document, window, store) {
         </div>
         <div class="shrine-search-drawer" data-search-drawer hidden>
           <div class="shell shrine-search-inner">
-            <input type="search" data-search-input placeholder="Search Matte Black, Matte White, 4×6 Photo Frame, magnet weights (45g–779g)..." aria-label="Search catalog">
+            <input type="search" data-search-input placeholder="Search Matte Black, Matte White, 5×7 Photo Frame, Collector Card Frame, magnet weights..." aria-label="Search catalog">
             <button type="button" class="secondary-btn" data-close-search aria-label="Close search">✕</button>
           </div>
           <div class="shell shrine-search-results" data-search-results></div>
@@ -670,6 +888,24 @@ export function mountStore(document, window, store) {
       </header>
       <main id="content">${content}</main>
       ${stickyCta}
+      <div class="shrine-drawer-backdrop" data-cart-backdrop hidden></div>
+      <aside class="shrine-cart-drawer" data-cart-drawer hidden aria-label="Shopping cart drawer">
+        <div class="shrine-drawer-inner" data-cart-drawer-body>${renderCartDrawerInner()}</div>
+      </aside>
+      <button type="button" class="shrine-welcome-pill" data-open-welcome-modal aria-label="Get 10% Off First Order">🎁 ${state.promoCode === 'WELCOME10' ? '10% OFF Active' : 'Get 10% Off'}</button>
+      <div class="shrine-welcome-modal" data-welcome-modal hidden role="dialog" aria-modal="true" aria-label="Unlock 10% Off First Order">
+        <div class="shrine-welcome-card">
+          <button type="button" class="shrine-drawer-close shrine-welcome-close" data-close-welcome-modal aria-label="Close offer">✕</button>
+          <p class="kicker">LIMITED LAUNCH OFFER · PHEELOA™</p>
+          <h2>Unlock 10% Off Your First Floating Wall Order</h2>
+          <p class="muted">Enter your email to auto-apply code <strong>WELCOME10</strong> at checkout (stacks with our 16%–30% 2–4 Bar Bundle Savings + Free Insured Shipping!).</p>
+          <form class="shrine-welcome-form" data-welcome-form>
+            <input type="email" name="leadEmail" required placeholder="Enter your email for instant 10% off..." aria-label="Email address">
+            <button type="submit" class="shrine-atc-btn">UNLOCK 10% OFF (WELCOME10) →</button>
+          </form>
+          <p class="shrine-welcome-note" data-welcome-status>${state.promoCode === 'WELCOME10' ? '✓ Code WELCOME10 (−10%) is active in your cart!' : 'Zero spam · Instant code activation · Unsubscribe anytime'}</p>
+        </div>
+      </div>
       <footer class="shrine-footer"><div class="shell shrine-footer-grid">
         <div class="footer-brand">
           <a class="shrine-wordmark logo is-light" href="/">${buildBrandWordmark()}</a>
@@ -721,6 +957,49 @@ export function mountStore(document, window, store) {
       if (closeSearchBtn) closeSearchBtn.addEventListener('click', () => { searchDrawer.hidden = true; });
       searchInput.addEventListener('input', () => renderHits(searchInput.value));
     }
+
+    const cartBtn = app.querySelector('[data-open-cart-drawer]');
+    if (cartBtn && path !== '/bag' && path !== '/checkout') {
+      cartBtn.addEventListener('click', ev => {
+        ev.preventDefault();
+        openCartDrawer();
+      });
+    }
+    app.querySelector('[data-cart-backdrop]')?.addEventListener('click', closeCartDrawer);
+    bindCartDrawerInnerEvents();
+
+    const welcomeModal = app.querySelector('[data-welcome-modal]');
+    const welcomePill = app.querySelector('[data-open-welcome-modal]');
+    const welcomeClose = app.querySelector('[data-close-welcome-modal]');
+    const welcomeForm = app.querySelector('[data-welcome-form]');
+    const welcomeStatus = app.querySelector('[data-welcome-status]');
+    if (welcomeModal && welcomePill) {
+      welcomePill.addEventListener('click', () => { welcomeModal.hidden = false; });
+      welcomeClose?.addEventListener('click', () => {
+        welcomeModal.hidden = true;
+        try { window.localStorage.setItem(leadsStorageKey + ':dismissed', '1'); } catch { /* ignore */ }
+      });
+      welcomeForm?.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const leadEmail = String(new FormData(welcomeForm).get('leadEmail') || '').trim().toLowerCase();
+        if (!leadEmail) return;
+        state.promoCode = 'WELCOME10';
+        try {
+          const prev = JSON.parse(window.localStorage.getItem(leadsStorageKey) ?? '[]');
+          prev.unshift({ email: leadEmail, promo: 'WELCOME10', utm: activeUtm, at: new Date().toISOString() });
+          window.localStorage.setItem(leadsStorageKey, JSON.stringify(prev.slice(0, 50)));
+          window.localStorage.setItem(leadsStorageKey + ':latest', leadEmail);
+          window.localStorage.setItem(leadsStorageKey + ':dismissed', '1');
+        } catch { /* ignore */ }
+        save(leadEmail);
+        trackAdEvent('Lead', { source: 'welcome10_popup', promoCode: 'WELCOME10' });
+        welcomePill.textContent = '🎁 10% OFF Active';
+        if (welcomeStatus) welcomeStatus.textContent = '✓ Code WELCOME10 (−10%) unlocked and applied to your cart!';
+        if (typeof window.setTimeout === 'function') {
+          window.setTimeout(() => { welcomeModal.hidden = true; }, 1200);
+        }
+      });
+    }
   }
 
   async function apiFetch(endpoint, options = {}) {
@@ -755,6 +1034,9 @@ export function mountStore(document, window, store) {
   }
 
   const photo = (image, lazy = false) => `<img class="photo" src="${html(image.src)}" alt="${html(image.alt)}" width="800" height="800"${lazy ? ' loading="lazy"' : ''}>`;
+  const galleryMediaHtml = (image, lazy = false) => image?.videoSrc
+    ? `<div class="shrine-video-stage"><video class="photo shrine-gal-video" src="${html(image.videoSrc)}" poster="${html(image.src)}" autoplay muted loop playsinline preload="metadata" aria-label="${html(image.alt || image.label)}"></video><span class="shrine-live-float-pill">▶ REAL MID-AIR FLOAT · 0 CLIPS</span></div>`
+    : photo(image, lazy);
   const cards = (items, editionCards) => `<div class="cards">${items.map(item => `
     <a class="card" href="${editionCards ? productUrl(item) : kitUrl(item)}">
       <div class="card-media">${photo(editionCards ? item.gallery[0] : { src: item.image, alt: item.name }, true)}</div>
@@ -786,9 +1068,11 @@ export function mountStore(document, window, store) {
     state.bag = bag;
     state.extras = [...new Set([...state.extras, ...extras])];
     save();
+    syncHeaderBagBadges();
     const addedQuote = previewQuote(store, state);
     trackAdEvent(destination === '/checkout' ? 'InitiateCheckout' : 'AddToCart', { skus, valueCents: addedQuote.total });
-    window.location.assign(destination);
+    if (destination === 'drawer' && openCartDrawer()) return;
+    window.location.assign(destination === 'drawer' ? '/bag' : destination);
   }
 
   function doorLogbook(edition) {
@@ -874,204 +1158,33 @@ export function mountStore(document, window, store) {
       </dialog>`;
   }
 
-  let sharedCad3dRuntime = null;
-  async function ensureCad3dRuntime(container) {
-    if (sharedCad3dRuntime) {
-      if (sharedCad3dRuntime.renderer.domElement.parentNode !== container) {
-        container.appendChild(sharedCad3dRuntime.renderer.domElement);
-      }
-      return sharedCad3dRuntime;
-    }
-    const [THREE, { OrbitControls }, { LDrawLoader }, { LDrawConditionalLineMaterial }, { RoomEnvironment }] = await Promise.all([
-      import('three'),
-      import('three/addons/controls/OrbitControls.js'),
-      import('three/addons/loaders/LDrawLoader.js'),
-      import('three/addons/materials/LDrawConditionalLineMaterial.js'),
-      import('three/addons/environments/RoomEnvironment.js')
-    ]);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.80;
-    renderer.setClearColor(0xf6efe2, 1);
-    container.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf6efe2);
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.5;
-    pmrem.dispose();
-
-    const hemi = new THREE.HemisphereLight(0xfffaf0, 0x8f806c, 0.55);
-    hemi.position.set(0, -1, 0);
-    scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xfff5e4, 1.95);
-    key.position.set(600, -900, 620);
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0xeaf2ff, 0.72);
-    fill.position.set(-640, -420, 500);
-    scene.add(fill);
-
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 40000);
-    camera.up.set(0, -1, 0);
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
-    controls.screenSpacePanning = true;
-
-    const loader = new LDrawLoader();
-    loader.smoothNormals = true;
-    loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
-    loader.setPartsLibraryPath('/ldraw/');
-    loader.addDefaultMaterials();
-    await loader.preloadMaterials('/ldraw/LDConfig.ldr');
-
-    let currentGroup = null;
-    let animId = 0;
-    const renderLoop = () => {
-      animId = window.requestAnimationFrame(renderLoop);
-      controls.update();
-      renderer.render(scene, camera);
-    };
-    renderLoop();
-
-    sharedCad3dRuntime = {
-      THREE, renderer, scene, camera, controls, loader,
-      get currentGroup() { return currentGroup; },
-      set currentGroup(v) { currentGroup = v; },
-      resize() {
-        const w = Math.max(container.clientWidth || 420, 260);
-        const h = Math.max(container.clientHeight || 420, 260);
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-      },
-      applyStepFilter(maxStep) {
-        if (!currentGroup) return;
-        currentGroup.traverse(c => {
-          if (c.userData && typeof c.userData.buildingStep === 'number') {
-            c.visible = c.userData.buildingStep <= maxStep;
-          }
-        });
-      }
-    };
-    return sharedCad3dRuntime;
-  }
-
   function bindCadShowcaseEvents(edition) {
     if (!Array.isArray(edition?.doorBuilds) || !edition.doorBuilds.length) return;
     const modal = app.querySelector('[data-cad-modal]');
     if (!modal) return;
     const isSet = edition.format === 'collector-set';
     const bLabel = isSet ? t('bagUnitBag') : t('bagUnitDoor');
-    const hasCad3d = edition.doorBuilds.some(d => Boolean(d.ldrUrl));
     const items = [
       ...edition.doorBuilds.map(d => ({
         kicker: `${bLabel} ${String(d.number).padStart(2, '0')} · ${d.code}`,
         title: d.title,
-        specs: hasCad3d
-          ? `${t('cardPieces', { pieces: d.pieces })}${d.colors ? ` · ${d.colors} colors` : ''}${d.steps ? ` · ${d.steps} steps` : ''}`
-          : `${t('cardPieces', { pieces: d.pieces })} · 26 cm Outward Flush Bar · 22mm Pure Empty Air`,
-        image: d.image,
-        ldrUrl: d.ldrUrl || '',
-        bomUrl: d.bomUrl || ''
+        specs: `${t('cardPieces', { pieces: d.pieces })} · 26 cm Outward Flush Bar · 22mm Pure Empty Air`,
+        image: d.image
       })),
       ...(edition.day31Build ? [{
         kicker: `${masterSectionShort} · ${edition.day31Build.code}`,
         title: edition.day31Build.title,
-        specs: hasCad3d
-          ? `${t('cardPieces', { pieces: edition.day31Build.pieces.toLocaleString(locale) })} (${edition.day31Build.poolPercent}% pool reuse${edition.day31Build.steps ? ` · ${edition.day31Build.steps} steps` : ''})`
-          : `${t('cardPieces', { pieces: edition.day31Build.pieces.toLocaleString(locale) })} · Hidden Recessed Inner Magnet Cup (1–4 Silver N52 Discs)`,
-        image: edition.day31Build.image,
-        ldrUrl: edition.day31Build.ldrUrl || '',
-        bomUrl: edition.day31Build.bomUrl || ''
+        specs: `${t('cardPieces', { pieces: edition.day31Build.pieces.toLocaleString(locale) })} · Hidden Recessed Inner Magnet Cup (1–4 Silver N52 Discs)`,
+        image: edition.day31Build.image
       }] : [])
     ];
     let activeIdx = 0;
-    let viewMode = 'photo';
-    let loadSeq = 0;
 
     const imgEl = modal.querySelector('[data-modal-img]');
     const wrap3d = modal.querySelector('[data-modal-3d-wrap]');
-    const status3d = modal.querySelector('[data-modal-3d-status]');
     const modeWrap = modal.querySelector('[data-cad-mode-wrap]');
-    const modeBtns = [...modal.querySelectorAll('[data-cad-mode]')];
     const stepBox = modal.querySelector('[data-modal-step-box]');
-    const stepLabel = modal.querySelector('[data-modal-step-label]');
-    const stepSlider = modal.querySelector('[data-step-slider]');
     const linksBox = modal.querySelector('[data-modal-links]');
-    const linkLdr = modal.querySelector('[data-link-ldr]');
-    const linkBom = modal.querySelector('[data-link-bom]');
-
-    async function sync3dModel(cur) {
-      const mySeq = ++loadSeq;
-      if (viewMode !== '3d' || !cur.ldrUrl || !wrap3d) {
-        if (wrap3d) wrap3d.hidden = true;
-        imgEl.hidden = false;
-        if (stepBox) stepBox.hidden = true;
-        return;
-      }
-      imgEl.hidden = true;
-      wrap3d.hidden = false;
-      status3d.textContent = 'Loading genuine LDraw 3D bricks…';
-      try {
-        const rt = await ensureCad3dRuntime(wrap3d);
-        if (mySeq !== loadSeq) return;
-        rt.resize();
-        if (rt.currentGroup) {
-          rt.scene.remove(rt.currentGroup);
-          rt.currentGroup = null;
-        }
-        const obj = await rt.loader.loadAsync(cur.ldrUrl);
-        if (mySeq !== loadSeq) return;
-        const box = new rt.THREE.Box3().setFromObject(obj);
-        const center = box.getCenter(new rt.THREE.Vector3());
-        const size = box.getSize(new rt.THREE.Vector3());
-        obj.position.sub(center);
-        rt.scene.add(obj);
-        rt.currentGroup = obj;
-
-        const radius = Math.max(size.length() * 0.72, 70);
-        rt.camera.position.set(radius * 1.42, -radius * 0.82, radius * 1.68);
-        rt.controls.target.set(0, 0, 0);
-        rt.controls.update();
-
-        const totalSteps = Math.max(1, Number(obj.userData?.numBuildingSteps) || 1);
-        stepSlider.max = String(totalSteps);
-        stepSlider.value = String(totalSteps);
-        stepLabel.textContent = `Step ${totalSteps} / ${totalSteps}`;
-        stepBox.hidden = totalSteps <= 1;
-        status3d.textContent = 'Drag to rotate 360° · Scroll to zoom';
-      } catch (err) {
-        if (mySeq !== loadSeq) return;
-        status3d.textContent = `3D Load Error: ${err?.message || 'unavailable'}`;
-      }
-    }
-
-    function setMode(nextMode) {
-      viewMode = nextMode;
-      for (const b of modeBtns) b.classList.toggle('is-active', b.dataset.cadMode === viewMode);
-      sync3dModel(items[activeIdx]);
-    }
-
-    for (const b of modeBtns) {
-      b.addEventListener('click', () => setMode(b.dataset.cadMode));
-    }
-
-    const applySliderStep = val => {
-      const total = Number(stepSlider.max) || 1;
-      const clamped = Math.max(1, Math.min(total, Number(val) || total));
-      stepSlider.value = String(clamped);
-      stepLabel.textContent = `Step ${clamped} / ${total}`;
-      if (sharedCad3dRuntime) sharedCad3dRuntime.applyStepFilter(clamped - 1);
-    };
-    if (stepSlider) {
-      stepSlider.addEventListener('input', () => applySliderStep(stepSlider.value));
-      modal.querySelector('[data-step-prev]')?.addEventListener('click', () => applySliderStep(Number(stepSlider.value) - 1));
-      modal.querySelector('[data-step-next]')?.addEventListener('click', () => applySliderStep(Number(stepSlider.value) + 1));
-    }
 
     const renderModal = idx => {
       activeIdx = (idx + items.length) % items.length;
@@ -1081,21 +1194,13 @@ export function mountStore(document, window, store) {
       modal.querySelector('[data-modal-specs]').textContent = cur.specs;
       imgEl.src = cur.image;
       imgEl.alt = cur.title;
-      if (modeWrap) modeWrap.hidden = !cur.ldrUrl;
-      if (!cur.ldrUrl && viewMode === '3d') viewMode = 'photo';
-      for (const b of modeBtns) b.classList.toggle('is-active', b.dataset.cadMode === viewMode);
-      if (linksBox) {
-        if (cur.ldrUrl || cur.bomUrl) {
-          linksBox.hidden = false;
-          if (linkLdr) { linkLdr.href = cur.ldrUrl || '#'; linkLdr.hidden = !cur.ldrUrl; }
-          if (linkBom) { linkBom.href = cur.bomUrl || '#'; linkBom.hidden = !cur.bomUrl; }
-        } else {
-          linksBox.hidden = true;
-        }
-      }
+      imgEl.hidden = false;
+      if (wrap3d) wrap3d.hidden = true;
+      if (modeWrap) modeWrap.hidden = true;
+      if (stepBox) stepBox.hidden = true;
+      if (linksBox) linksBox.hidden = true;
       if (typeof modal.showModal === 'function' && !modal.open) modal.showModal();
       else modal.setAttribute('open', '');
-      sync3dModel(cur);
     };
     for (const card of app.querySelectorAll('[data-cad-card]')) {
       card.addEventListener('click', () => renderModal(Number(card.dataset.cadCard)));
@@ -1120,8 +1225,9 @@ export function mountStore(document, window, store) {
     const d5 = formatShortDate(5);
     const d8 = formatShortDate(8);
 
+    const defaultPerBar = Math.round(defaultQuote.merchandise / defaultQty);
     const stickyBar = `<div class="mobile-sticky-buy">
-      <div><strong>${label(edition.name)}</strong><small data-sticky-price>${price(defaultQuote.merchandise)} · ${html(t('stickyFreeShipNote', { threshold: thresholdText }))}</small></div>
+      <div><strong data-sticky-title>${defaultQty}× ${label(edition.name)}</strong><small data-sticky-price>${price(defaultQuote.merchandise)} (${price(defaultPerBar)}/bar) · ${html(t('stickyFreeShipNote', { threshold: thresholdText }))}</small></div>
       <button type="button" class="action" data-sticky-submit>${html(t('stickyClaimCta'))}</button>
     </div>`;
 
@@ -1150,18 +1256,18 @@ export function mountStore(document, window, store) {
       <article class="product shrine-product">
         <section class="gallery shrine-gallery" tabindex="0" aria-label="${html(edition.name)}">
           <figure class="shrine-main-figure">
-            <div class="main-image">${photo(gallery[0])}</div>
+            <div class="main-image">${galleryMediaHtml(gallery[0])}</div>
             <button type="button" class="shrine-gal-arrow is-prev" data-gal-nav="-1" aria-label="Previous image">‹</button>
             <button type="button" class="shrine-gal-arrow is-next" data-gal-nav="1" aria-label="Next image">›</button>
           </figure>
           <div class="thumbs shrine-thumbs" role="group" aria-label="${html(edition.name)}">${gallery.map((image, i) =>
-            `<button type="button" data-image="${i}" aria-pressed="${i === 0}" aria-label="${html(image.label)}">${photo({ ...image, alt: '' })}</button>`).join('')}</div>
+            `<button type="button" class="${image.videoSrc ? 'has-video-thumb' : ''}" data-image="${i}" aria-pressed="${i === 0}" aria-label="${html(image.label)}">${photo({ ...image, alt: '' })}${image.videoSrc ? '<span class="shrine-thumb-play" aria-hidden="true">▶</span>' : ''}</button>`).join('')}</div>
         </section>
 
         <section class="purchase shrine-purchase" id="buy-box">
           <div class="shrine-top-meta">
             <span class="shrine-hot-pill">${html(t('gfPickBadge'))}</span>
-            <a href="#reviews" class="shrine-rating-inline"><strong>6 Room Setups</strong> <span class="muted">· Shoes, Watches, Plushies &amp; Photos ↓</span></a>
+            <a href="#reviews" class="shrine-rating-inline"><span class="gf-sample-tag">Sample Showcase</span> <strong>6 Room Setups</strong> <span class="muted">· Shoes, Watches, Plushies &amp; Photos ↓</span></a>
           </div>
 
           <h1 class="shrine-pdp-title">PHEELOA™ FLOATING WALL BAR</h1>
@@ -1224,10 +1330,10 @@ export function mountStore(document, window, store) {
             <p class="shrine-delivery-line">🚚 Insured tracked shipping (<strong>${html(offer.shipping?.estimate || '5–8 business days')}</strong>)${store.stripeCheckout?.activeMode !== 'live' ? ' · <em>Stripe Test Mode</em>' : ''} · <span data-selection>${price(defaultQuote.merchandise)}</span> selected</p>
 
             <div class="shrine-addons-box">
-              <div class="shrine-addons-head">UPGRADE &amp; SAVE (OPTIONAL ADD-ONS)</div>
+              <div class="shrine-addons-head">UPGRADE &amp; SAVE (ADD-ONS &amp; $5 PROTECTION / EXPRESS)</div>
               <div class="optional shrine-optional">
                 ${photoAddonThumb ? `<div class="shrine-photo-addon-preview"><img src="${html(photoAddonThumb)}" alt="4x6 Floating Family Photo Block" width="48" height="48"><span><strong>Most Gifted Add-On:</strong> Crystal 4×6 Floating Family Photo Block (+$19)</span></div>` : ''}
-                ${extrasForm(['mystery', 'protection', 'warranty'])}
+                ${extrasForm(['mystery', 'protection', 'warranty', 'faster'], state.extras)}
               </div>
             </div>
 
@@ -1257,7 +1363,7 @@ export function mountStore(document, window, store) {
     let current = 0;
     function show(index) {
       current = (index + gallery.length) % gallery.length;
-      galleryRoot.querySelector('.main-image').innerHTML = photo(gallery[current]);
+      galleryRoot.querySelector('.main-image').innerHTML = galleryMediaHtml(gallery[current]);
       galleryRoot.querySelectorAll('[data-image]').forEach(button =>
         button.setAttribute('aria-pressed', String(Number(button.dataset.image) === current)));
     }
@@ -1292,15 +1398,27 @@ export function mountStore(document, window, store) {
       form.elements['edition-' + index]?.value ?? edition.sku);
     const chosenExtras = () => [...form.querySelectorAll('[name=extra]:checked')].map(input => input.value);
     function updateSelection() {
+      const selSkus = selected();
       const bag = {};
-      for (const id of selected()) bag[id] = (bag[id] ?? 0) + 1;
+      for (const id of selSkus) bag[id] = (bag[id] ?? 0) + 1;
       const q = previewQuote(store, { bag, country: state.country, extras: chosenExtras() });
       const selEl = app.querySelector('[data-selection]');
       if (selEl) selEl.textContent = price(q.merchandise);
       const meterHost = app.querySelector('[data-ship-meter]');
       if (meterHost) meterHost.innerHTML = freeShippingMeter(q);
+      const qtyCount = selSkus.length;
+      const stickyTitle = app.querySelector('[data-sticky-title]');
+      if (stickyTitle) {
+        const distinct = new Set(selSkus);
+        stickyTitle.textContent = distinct.size > 1
+          ? `${qtyCount}× Pheeloa Wall Bars (Mixed)`
+          : `${qtyCount}× ${catalog.get(selSkus[0])?.name || edition.name}`;
+      }
       const stickyPrice = app.querySelector('[data-sticky-price]');
-      if (stickyPrice) stickyPrice.textContent = price(q.merchandise) + (q.standard === 0 ? ` · ${t('stickyFreeShipNote', { threshold: thresholdText })}` : '');
+      if (stickyPrice) {
+        const perUnit = qtyCount > 1 ? ` (${price(Math.round(q.merchandise / qtyCount))}/bar)` : '';
+        stickyPrice.textContent = price(q.merchandise) + perUnit + (q.standard === 0 ? ` · ${t('stickyFreeShipNote', { threshold: thresholdText })}` : '');
+      }
     }
     form.addEventListener('change', event => {
       if (event.target.name === 'quantity') {
@@ -1317,25 +1435,31 @@ export function mountStore(document, window, store) {
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      setItems(selected(), chosenExtras(), '/bag');
+      setItems(selected(), chosenExtras(), 'drawer');
     });
     const buyNowBtn = app.querySelector('[data-buy-now]');
     if (buyNowBtn) {
       buyNowBtn.addEventListener('click', () => {
         const skus = selected();
+        const extrasPicked = chosenExtras();
         const directBag = {};
         for (const s of skus) directBag[s] = (directBag[s] ?? 0) + 1;
-        const stripeUrl = resolveStripeHostedUrl(directBag, authSession.user?.email);
+        const stripeUrl = resolveStripeHostedUrl(directBag, authSession.user?.email, true, extrasPicked, state.promoCode);
         if (stripeUrl && store.staticHosting) {
           state.bag = directBag;
-          state.extras = chosenExtras();
+          state.extras = extrasPicked;
           save();
           const q = previewQuote(store, state);
           trackAdEvent('InitiateCheckout', { skus, valueCents: q.total, checkoutProvider: 'stripe_payment_link' });
           window.location.assign(stripeUrl);
           return;
         }
-        setItems(skus, chosenExtras(), '/checkout');
+        state.bag = directBag;
+        state.extras = extrasPicked;
+        save();
+        const q = previewQuote(store, state);
+        trackAdEvent('InitiateCheckout', { skus, valueCents: q.total, checkoutProvider: 'dynamic_cart_checkout' });
+        window.location.assign('/checkout');
       });
     }
     const stickyBtn = app.querySelector('[data-sticky-submit]');
@@ -1347,26 +1471,48 @@ export function mountStore(document, window, store) {
 
   function bagPage() {
     const quote = previewQuote(store, state);
+    const grossItems = quote.rows.reduce((sum, r) => sum + r.amount, 0);
+    const mysteryExtra = state.extras.includes('mystery') ? offer.extras.find(e => e.id === 'mystery') : null;
     const thresholdText = price(shippingThreshold ?? 8000);
     const standardLabel = t('standardShippingLabel', { threshold: thresholdText });
     const totals = [
-      [t('merchandiseLabel'), quote.merchandise],
+      [t('merchandiseLabel'), grossItems],
+      [mysteryExtra ? mysteryExtra.name : 'Photo Add-On', mysteryExtra ? mysteryExtra.price : null],
       [t('bundleSavingsLabel'), quote.discount ? -quote.discount : null],
+      [quote.promoCode ? `Promo (${quote.promoCode} −10%)` : 'Promo', quote.promoDiscount ? -quote.promoDiscount : null],
       [standardLabel, quote.standard],
-      [t('fasterShippingLabel'), quote.faster || null],
-      [t('protectionLabel'), quote.protection || null],
-      [t('warrantyLabel'), quote.warranty || null]
+      [extraDisplayName('faster', 'fasterShippingLabel'), quote.faster || null],
+      [extraDisplayName('protection', 'protectionLabel'), quote.protection || null],
+      [extraDisplayName('warranty', 'warrantyLabel'), quote.warranty || null]
     ];
+    const exactHostedUrl = store.staticHosting
+      ? resolveStripeHostedUrl(state.bag, authSession.user?.email, true, state.extras, state.promoCode)
+      : '';
     layout(t('bagHeading'), `<div class="shell section"><h1>${html(t('bagHeading'))}</h1>${!quote.rows.length
       ? `<p>${html(t('bagEmpty'))}</p><a class="action" href="/products">${html(t('bagExploreCta'))} <span class="arrow" aria-hidden="true">→</span></a>`
       : `${freeShippingMeter(quote)}<div class="bag"><div>${quote.rows.map(row => `<div class="bag-row"><div><strong>${label(row.name)}</strong><p>${price(row.amount)}</p></div>
         <label>${html(t('quantityLabel'))}<select data-quantity="${row.sku}" aria-label="${html(t('quantityLabel'))} ${html(row.name)}">${Array.from({ length: 11 }, (_, n) =>
           `<option value="${n}" ${n === row.quantity ? 'selected' : ''}>${n || html(t('removeOption'))}</option>`).join('')}</select></label></div>`).join('')}
         <label class="country">${html(t('countryLabel'))}<select data-country>${offer.shipping.countries.map(country => `<option value="${country.code}"${country.code === state.country ? ' selected' : ''}>${label(country.name)}</option>`).join('')}</select></label>
-        <div class="optional">${extrasForm(['protection', 'warranty', 'mystery', 'faster'], state.extras)}</div>
+        <div class="optional">${extrasForm(['protection', 'warranty', 'faster', 'mystery'], state.extras)}</div>
+        <form class="shrine-promo-bar" data-bag-promo-form style="margin-top:12px;">
+          <input type="text" name="promo" value="${html(state.promoCode)}" placeholder="Promo code (e.g. WELCOME10)" aria-label="Promo code">
+          <button type="submit" class="secondary-btn">${state.promoCode ? '✓ Applied' : 'Apply'}</button>
+        </form>
       </div><aside><h2>${html(t('orderSummaryHeading'))}</h2><dl>${totals.filter(([, amount]) => amount !== null).map(([name, amount]) =>
         `<div><dt>${html(name)}</dt><dd>${amount === 0 && name === standardLabel ? html(t('freeLabel')) : price(amount)}</dd></div>`).join('')}<div class="total"><dt>${html(t('totalLabel'))}</dt><dd>${price(quote.total)}</dd></div></dl>
-      ${quote.available ? `<a href="${html((store.staticHosting && resolveStripeHostedUrl(state.bag, authSession.user?.email)) || '/checkout')}" class="action full-action" data-go-checkout>${html(t('proceedCheckoutCta'))} <span class="arrow" aria-hidden="true">→</span></a><p class="muted checkout-note">${html(t('sslFreeShipNote', { threshold: thresholdText }))}</p>` : `<p>${html(t('shippingUnavailable'))}</p>`}</aside></div>`}</div>`);
+      ${quote.available ? `<a href="${html(exactHostedUrl || '/checkout')}" class="action full-action" data-go-checkout>${html(t('proceedCheckoutCta'))} <span class="arrow" aria-hidden="true">→</span></a><p class="muted checkout-note">${html(t('sslFreeShipNote', { threshold: thresholdText }))}</p>` : `<p>${html(t('shippingUnavailable'))}</p>`}</aside></div>`}</div>`);
+
+    const bagPromoForm = app.querySelector('[data-bag-promo-form]');
+    if (bagPromoForm) {
+      bagPromoForm.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const code = String(new FormData(bagPromoForm).get('promo') || '').trim().toUpperCase();
+        state.promoCode = Object.hasOwn(PROMO_CODES, code) ? code : '';
+        save();
+        bagPage();
+      });
+    }
 
     for (const input of app.querySelectorAll('[data-quantity], [data-country], [name=extra]')) input.addEventListener('change', () => {
       if (input.hasAttribute('data-quantity')) {
@@ -1460,11 +1606,13 @@ export function mountStore(document, window, store) {
           <h2>${html(t('orderSummaryStepHeading'))}</h2>
           <dl>
             ${quote.rows.map(r => `<div><dt>${r.quantity}× ${label(r.name)}</dt><dd>${price(r.amount)}</dd></div>`).join('')}
+            ${state.extras.includes('mystery') && offer.extras.some(e => e.id === 'mystery') ? `<div><dt>1× ${label(offer.extras.find(e => e.id === 'mystery')?.name || '4×6 Photo Block')}</dt><dd>${price(offer.extras.find(e => e.id === 'mystery')?.price || 1900)}</dd></div>` : ''}
             ${quote.discount ? `<div><dt>${html(t('bundleSavingsLabel'))}</dt><dd>-${price(quote.discount)}</dd></div>` : ''}
+            ${quote.promoDiscount ? `<div><dt>Promo (${html(quote.promoCode)} −10%)</dt><dd>-${price(quote.promoDiscount)}</dd></div>` : ''}
             <div><dt>${html(t('standardShippingLabel', { threshold: thresholdText }))}</dt><dd>${quote.standard === 0 ? html(t('freeLabel')) : price(quote.standard)}</dd></div>
-            ${quote.protection ? `<div><dt>${html(t('protectionLabel'))}</dt><dd>${price(quote.protection)}</dd></div>` : ''}
-            ${quote.warranty ? `<div><dt>${html(t('warrantyLabel'))}</dt><dd>${price(quote.warranty)}</dd></div>` : ''}
-            ${quote.faster ? `<div><dt>${html(t('fasterShippingLabel'))}</dt><dd>${price(quote.faster)}</dd></div>` : ''}
+            ${quote.protection ? `<div><dt>${label(extraDisplayName('protection', 'protectionLabel'))}</dt><dd>${price(quote.protection)}</dd></div>` : ''}
+            ${quote.warranty ? `<div><dt>${label(extraDisplayName('warranty', 'warrantyLabel'))}</dt><dd>${price(quote.warranty)}</dd></div>` : ''}
+            ${quote.faster ? `<div><dt>${label(extraDisplayName('faster', 'fasterShippingLabel'))}</dt><dd>${price(quote.faster)}</dd></div>` : ''}
             <div class="total"><dt>${html(t('totalLabel'))} (${store.currency})</dt><dd>${price(quote.total)}</dd></div>
           </dl>
           <div class="trust-row" style="margin-top:12px">
@@ -1478,10 +1626,14 @@ export function mountStore(document, window, store) {
     const form = app.querySelector('[data-checkout-form]');
     const msg = app.querySelector('[data-checkout-msg]');
     const btn = app.querySelector('[data-submit-order]');
+    form.querySelector('input[name="customerEmail"]')?.addEventListener('blur', ev => {
+      const em = String(ev.target.value || '').trim().toLowerCase();
+      if (em) save(em);
+    });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       btn.disabled = true;
-      msg.textContent = '…';
+      msg.textContent = 'Creating secure dynamic Stripe session…';
       const fd = new FormData(form);
       const payload = {
         ...state,
@@ -1496,43 +1648,62 @@ export function mountStore(document, window, store) {
         },
         confirmPreviewOrder: true
       };
+      save(payload.customerEmail);
       trackAdEvent('Lead', { valueCents: quote.total });
-      try {
-        const { ok, data } = await apiFetch('/api/checkout/session', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        if (ok && (data.checkoutUrl || data.url)) {
-          window.location.assign(data.checkoutUrl || data.url);
-          return;
-        }
-        throw new Error(data.error || data.message || 'Checkout unavailable.');
-      } catch (err) {
-        const hostedStripeUrl = resolveStripeHostedUrl(state.bag, payload.customerEmail);
-        if (hostedStripeUrl) {
-          window.location.assign(hostedStripeUrl);
-          return;
-        }
-        const localOrdersKey = 'pheeloa-store-local-orders:' + store.id;
+      const dynamicEndpoints = [
+        ...(store.tracking?.dynamicCheckoutEndpoint ? [store.tracking.dynamicCheckoutEndpoint] : []),
+        ...(!store.staticHosting ? ['/api/checkout/session'] : []),
+        'http://127.0.0.1:4280/api/command-os/stores/pheeloa-floating-wall/stripe-checkout'
+      ];
+      for (const ep of dynamicEndpoints) {
         try {
-          const fallbackId = 'ORD-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-          const list = JSON.parse(window.localStorage.getItem(localOrdersKey) ?? '[]');
-          list.unshift({
-            stripe_session_id: fallbackId,
-            customer_email: payload.customerEmail,
-            customer_name: payload.customerName,
-            amount_total: quote.total,
-            currency: store.currency,
-            status: 'pending_live_stripe',
-            created_at: new Date().toISOString()
+          const r = await window.fetch(ep, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
           });
-          window.localStorage.setItem(localOrdersKey, JSON.stringify(list));
-          window.location.assign(`/checkout?status=success&order_id=${fallbackId}`);
+          if (r && r.ok) {
+            const data = await r.json().catch(() => ({}));
+            if (data.checkoutUrl || data.url) {
+              window.location.assign(data.checkoutUrl || data.url);
+              return;
+            }
+          }
+        } catch { /* try next endpoint */ }
+      }
+      const exactHostedStripeUrl = resolveStripeHostedUrl(state.bag, payload.customerEmail, true, state.extras, state.promoCode);
+      if (exactHostedStripeUrl) {
+        window.location.assign(exactHostedStripeUrl);
+        return;
+      }
+      if (store.stripeCheckout?.activeMode === 'live') {
+        const closestLiveUrl = resolveStripeHostedUrl(state.bag, payload.customerEmail, false);
+        if (closestLiveUrl) {
+          window.location.assign(closestLiveUrl);
           return;
-        } catch {
-          msg.textContent = err.message;
-          btn.disabled = false;
         }
+      }
+      const localOrdersKey = 'pheeloa-store-local-orders:' + store.id;
+      try {
+        const fallbackId = 'PHL-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+        const list = JSON.parse(window.localStorage.getItem(localOrdersKey) ?? '[]');
+        list.unshift({
+          stripe_session_id: fallbackId,
+          customer_email: payload.customerEmail,
+          customer_name: payload.customerName,
+          amount_total: quote.total,
+          items: quote.rows,
+          extras: state.extras,
+          promo_code: quote.promoCode || '',
+          currency: store.currency,
+          status: store.stripeCheckout?.activeMode === 'live' ? 'pending_live_stripe' : 'paid_stripe_test',
+          created_at: new Date().toISOString()
+        });
+        window.localStorage.setItem(localOrdersKey, JSON.stringify(list));
+        window.location.assign(`/checkout?status=success&mode=${encodeURIComponent(store.stripeCheckout?.activeMode || 'test')}&order_id=${fallbackId}`);
+      } catch (err) {
+        msg.textContent = err?.message || 'Checkout unavailable.';
+        btn.disabled = false;
       }
     });
   }
@@ -2009,7 +2180,7 @@ export function mountStore(document, window, store) {
     layout(kit.name, `<article class="shell section product">${photo({ src: kit.image, alt: kit.alt || kit.name })}<div class="purchase">
       <p class="kicker">${html(kit.badge ? `${kit.badge} · ${kit.kicker || ''}` : (kit.kicker || 'Accessory Add-On · Bar Sold Separately'))}</p><h1>${label(kit.name)}</h1><p class="price">${price(kit.price)}</p>
       <p>${label(kit.description)}</p>${kit.specs ? `<p class="muted" style="font-size:0.92rem;line-height:1.55;"><strong>SKU:</strong> <code>${html(kit.sku)}</code> &middot; ${html(kit.specs)}</p>` : ''}<button class="action" type="button" data-kit>${html(t('addKitCta'))}</button><p role="status"></p></div></article>`);
-    app.querySelector('[data-kit]').addEventListener('click', () => setItems([kit.sku]));
+    app.querySelector('[data-kit]').addEventListener('click', () => setItems([kit.sku], [], 'drawer'));
     return;
   }
   if (path === '/') {
@@ -2074,7 +2245,7 @@ export function mountStore(document, window, store) {
 
 if (typeof window !== 'undefined') {
   try {
-    const response = await fetch('/catalog.json?v=93');
+    const response = await fetch('/catalog.json?v=100');
     if (!response.ok) throw new Error('Catalog is unavailable.');
     mountStore(document, window, await response.json());
   } catch {
