@@ -380,7 +380,7 @@ export function mountStore(document, window, store) {
           <div class="shrine-metric-ring"><span>1–4</span><small>RECESSED</small></div>
           <div>
             <h3>Recessed Inner Cup (Zero Magnet Slip)</h3>
-            <p>1 to 4 silver N52 disc magnets nest inside the cup's raised anti-slip rim so they can never shear sideways—while upward magnetic pull pins the cup tightly against the inner heel roof so it never falls out.</p>
+            <p>1 to 4 silver N52 disc magnets nest inside the cup's raised anti-slip rim so they can never shear sideways—while upward magnetic pull pins the cup tightly against the inner heel roof so it stays seated out.</p>
           </div>
         </div>
       </section>
@@ -458,7 +458,7 @@ export function mountStore(document, window, store) {
           <p>No bulky C-shaped plastic desk leg blocking your collectible, and no black magnet puck sticking out of the bottom. Everything sits 100% sealed above a continuous 2.4 mm frosted optical diffuser:</p>
           <ul class="gf-check-list">
             <li>✓ <strong>6063-T5 Aluminum Structural Spine:</strong> Zero sag, 4.5× bump safety factor</li>
-            <li>✓ <strong>Ø60×24×15mm N52 Ring + Coaxial Copper Coil:</strong> Silent mid-air height lock + upward power-off safety catch</li>
+            <li>✓ <strong>Ø60×24×15mm N52 Ring + Coaxial Copper Coil:</strong> Silent Dual-Hall 1,000 Hz mid-air height lock (&lt;1% flux loss per decade)</li>
             <li>✓ <strong>16M Color RGBIC Light Screen:</strong> Controlled via iOS/Android App + included white 13-key RGB color remote</li>
           </ul>
           <div class="hero-actions">${buyActionHtml}</div>
@@ -504,8 +504,8 @@ export function mountStore(document, window, store) {
           </article>
           <article class="gf-benefit-card">
             <div class="gf-benefit-icon">🛡️</div>
-            <h3>Upward Power-Off Catch</h3>
-            <p>If house power ever cuts out, the internal permanent N52 magnet pulls your item gently UP against the smooth lens.</p>
+            <h3>30+ Yr Permanent N52 Flux</h3>
+            <p>Sintered N52/N52H rare-earth magnets retain &gt;99% of their magnetic strength per decade at room temperature.</p>
           </article>
         </div>
       </section>
@@ -530,7 +530,7 @@ export function mountStore(document, window, store) {
               <tr><td>Hidden Recessed Inner Magnet Cup (100% Inside Shoe/Plushie, Zero Outside Plastic Clips, Zero Slip)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Internal Extruded 6063-T5 Aluminum Structural Cantilever Spine</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Dry 3M VHB Strips + Drywall Anchors Included (Zero Liquid Glue)</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>Upward Power-Off Permanent N52 Safety Catch</td><td class="is-us">✓</td><td>✓</td></tr>
+              <tr><td>Dual-Hall 1,000 Hz Auto-Zero Mid-Air Lock</td><td class="is-us">✓</td><td>✓</td></tr>
               <tr><td>90-Day Wall-Safe Trial &amp; Matte Black / Matte White Mix-and-Match</td><td class="is-us">✓</td><td>—</td></tr>
             </tbody>
           </table>
@@ -645,6 +645,7 @@ export function mountStore(document, window, store) {
   }
 
   function bindGolfineaEvents(edition) {
+    bindMagnetCalculatorEvents();
     const toggleBtn = app.querySelector('[data-toggle-review-form]');
     const revForm = app.querySelector('[data-review-form]');
     if (toggleBtn && revForm) {
@@ -698,7 +699,7 @@ export function mountStore(document, window, store) {
       <div class="shrine-drawer-head">
         <div>
           <strong>🛒 Your Cart (${count()})</strong>
-          <small class="muted">90-Day Wall-Safe Trial · Upward Safety Catch</small>
+          <small class="muted">90-Day Wall-Safe Trial · 30+ Yr Permanent N52 Flux</small>
         </div>
         <button type="button" class="shrine-drawer-close" data-close-cart-drawer aria-label="Close cart">✕</button>
       </div>
@@ -1046,24 +1047,226 @@ export function mountStore(document, window, store) {
   const galleryMediaHtml = (image, lazy = false) => image?.videoSrc
     ? `<div class="shrine-video-stage"><video class="photo shrine-gal-video" src="${html(image.videoSrc)}" poster="${html(image.src)}" autoplay muted loop playsinline preload="metadata" aria-label="${html(image.alt || image.label)}"></video><span class="shrine-live-float-pill">▶ REAL MID-AIR FLOAT · 0 CLIPS</span></div>`
     : photo(image, lazy);
+  const shortSummary = item => {
+    const raw = String(item.shortDesc || item.description || '').trim();
+    return raw.length <= 92 ? raw : (raw.slice(0, 89).replace(/\s+\S*$/, '') + '…');
+  };
   const cards = (items, editionCards) => `<div class="cards">${items.map(item => {
-    const galCount = Array.isArray(item.gallery) ? item.gallery.length : 1;
     const cmp = item.compareAtPrice && item.compareAtPrice > item.price ? item.compareAtPrice : 0;
+    const shortBadge = editionCards
+      ? t('cardWaveBadge')
+      : String(item.badge || 'Add-On').split('·')[0].trim();
     return `
-    <a class="card" href="${editionCards ? productUrl(item) : kitUrl(item)}">
+    <a class="card compact-product-card" href="${editionCards ? productUrl(item) : kitUrl(item)}">
       <div class="card-media">${photo(editionCards ? item.gallery[0] : (item.gallery?.[0] || { src: item.image, alt: item.alt || item.name }), true)}</div>
       <div class="card-copy">
-        <div class="rating-row"><strong>✦ ${html(editionCards ? t('cardWaveBadge') : (item.badge || 'Accessory Add-On · Bar Sold Separately'))}</strong>${!editionCards && galCount >= 2 ? ` <span class="muted">· ${galCount} Photos</span>` : ''}</div>
-        <p class="kicker">${editionCards
-          ? html(item.format === 'collector-set' ? t('cardSetKicker', { count: item.doors.length }) : t('cardCalendarKicker', { count: item.doors.length }))
-          : html(item.kicker || 'Compatible With All Pheeloa Wall Bars')}</p>
+        <div class="compact-badge-row"><span class="compact-badge-pill">✦ ${html(shortBadge)}</span></div>
         <h3>${label(item.name)}</h3>
-        <p class="card-desc">${label(item.description)}</p>
-        <div class="card-cta"><span class="card-price">${price(item.price)}${cmp ? ` <s class="muted" style="font-size:0.86em;font-weight:500;">${price(cmp)}</s>` : ''}</span><span class="cta-link">${html(editionCards ? t('cardCta') : 'View Product')} <span class="arrow" aria-hidden="true">→</span></span></div>
+        <p class="card-desc card-desc-clamp">${html(shortSummary(item))}</p>
+        <div class="card-cta"><span class="card-price">${price(item.price)}${cmp ? ` <s class="muted" style="font-size:0.86em;font-weight:500;">${price(cmp)}</s>` : ''}</span><span class="cta-link">${html(editionCards ? t('cardCta') : 'View')} <span class="arrow" aria-hidden="true">→</span></span></div>
       </div>
     </a>`;
   }).join('')}</div>`;
-  const kitSection = kits.length ? `<section class="shell section"><h2>${html(t('kitsHeading'))}</h2>${cards(kits, false)}</section>` : '';
+
+  function magnetWeightCalculatorHtml() {
+    return `
+    <section class="shell section phl-mag-calc-section" data-mag-calc>
+      <div class="phl-mag-calc-card">
+        <div class="phl-mag-calc-head">
+          <div>
+            <p class="kicker">INTERACTIVE MAGNET &amp; PAYLOAD SELECTOR · 30+ YEAR PERMANENT N52 / N52H</p>
+            <h2>Slide Your Item’s Weight — See Exact Magnet Stack &amp; Harness</h2>
+            <p class="muted" style="margin:4px 0 0;font-size:0.93rem;">Every Wall Bar includes <strong>1× Recessed Cup + 6× Silver N52 Discs (45–779 g)</strong>. Slide in grams or pounds to see what each stack holds.</p>
+          </div>
+          <div class="phl-unit-toggle" role="group" aria-label="Weight unit">
+            <button type="button" class="phl-unit-btn is-active" data-mag-unit="g">Grams (g)</button>
+            <button type="button" class="phl-unit-btn" data-mag-unit="lb">Pounds (lb / oz)</button>
+          </div>
+        </div>
+
+        <div class="phl-preset-chips" aria-label="Quick item presets">
+          <button type="button" class="phl-chip" data-mag-preset="95">🧸 Plushie / Baby Shoe (95g)</button>
+          <button type="button" class="phl-chip" data-mag-preset="165">⌚ Luxury Watch + Harness (165g)</button>
+          <button type="button" class="phl-chip" data-mag-preset="222">🖼️ 4×6 Photo Block (222g)</button>
+          <button type="button" class="phl-chip" data-mag-preset="280">🎮 Wireless Controller (280g)</button>
+          <button type="button" class="phl-chip is-active" data-mag-preset="465">👟 High-Top Court Sneaker (465g)</button>
+          <button type="button" class="phl-chip" data-mag-preset="710">🏀 Size 14 High-Top (710g)</button>
+          <button type="button" class="phl-chip" data-mag-preset="880">🥾 Heavy Leather Boot (880g)</button>
+        </div>
+
+        <div class="phl-slider-stage">
+          <div class="phl-slider-left">
+            <div class="phl-weight-readout">
+              <span class="phl-weight-big" data-mag-display>465 g</span>
+              <span class="phl-weight-sub" data-mag-alt-display>1.03 lb · 16.4 oz</span>
+            </div>
+            <input type="range" min="45" max="950" step="5" value="465" class="phl-weight-range" data-mag-range aria-label="Item weight in grams">
+            <div class="phl-range-ticks">
+              <span>45g (0.10 lb)</span>
+              <span>300g (0.66 lb)</span>
+              <span>540g (1.19 lb)</span>
+              <span>779g (1.72 lb)</span>
+              <span>950g (2.09 lb)</span>
+            </div>
+          </div>
+
+          <div class="phl-slider-right" data-mag-result-box>
+            <div class="phl-disc-visual" data-mag-svg-wrap aria-hidden="true"></div>
+            <div class="phl-result-copy">
+              <span class="phl-tier-pill" data-mag-badge>INCLUDED IN EVERY WALL BAR BOX</span>
+              <h3 data-mag-rec-title>Use 3× Stacked Silver N52 Discs in Standard Cup</h3>
+              <p data-mag-rec-body>Ideal for 300–540 g (0.66–1.19 lb): High-top &amp; low-top court sneakers, studio headphones &amp; mid-size collectibles. Mount cleat with included screws &amp; anchors (&gt;350 g).</p>
+              <a href="/kits/heavy-duty-max-pull-thick-magnet-upgrade-kit" class="action phl-upgrade-cta" data-mag-cta hidden>Add Heavy-Duty 8-Disc Upgrade Kit ($24) →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="phl-tier-diagram-grid" aria-label="All 5 magnet tiers and compatible products">
+          <div class="phl-tier-col" data-tier-card="1">
+            <div class="phl-tier-top"><strong>1× N52 Disc</strong><span>45–160 g · 0.10–0.35 lb</span></div>
+            <p>Plushies, Baby’s First Shoe, Vinyl Figures, Wireless Earbuds, Crystal Nightlight</p>
+            <small>✓ Included · 3M VHB or Screws</small>
+          </div>
+          <div class="phl-tier-col" data-tier-card="2">
+            <div class="phl-tier-top"><strong>2× N52 Discs</strong><span>160–300 g · 0.35–0.66 lb</span></div>
+            <p>Mechanical &amp; Dress Watches (+ Rear-Clasp Harness), 4×6 &amp; 5×7 Photo Blocks, Card Frame, Wireless Controller</p>
+            <small>✓ Included · 3M VHB or Screws</small>
+          </div>
+          <div class="phl-tier-col is-highlighted" data-tier-card="3">
+            <div class="phl-tier-top"><strong>3× N52 Discs</strong><span>300–540 g · 0.66–1.19 lb</span></div>
+            <p>Signed High-Top &amp; Low-Top Sneakers (up to US 11.5), Over-Ear Headphones, Mini Sports Helmet</p>
+            <small>✓ Included · Screw Mount &gt;350g</small>
+          </div>
+          <div class="phl-tier-col" data-tier-card="4">
+            <div class="phl-tier-top"><strong>4× N52 Discs</strong><span>540–779 g · 1.19–1.72 lb</span></div>
+            <p>Men’s Size 12–14 High-Tops, Cushioned Basketball Sneakers, 1:18 Die-Cast Car (+2 Spare Discs in Box)</p>
+            <small>✓ Included · Screw Mount Required</small>
+          </div>
+          <div class="phl-tier-col phl-tier-pro" data-tier-card="5">
+            <div class="phl-tier-top"><strong>6–8 Disc Deep Cup</strong><span>540–950 g · 1.19–2.09 lb</span></div>
+            <p>Heavy Leather Hiking/Work Boots, Thick Orthotic Insoles, Chunky Basketball High-Tops</p>
+            <small>⚡ $24 Max-Pull Upgrade · Screw Mount</small>
+          </div>
+        </div>
+
+        <div class="phl-permanence-bar">
+          <span>🛡️ <strong>30+ Year Magnet Lifespan:</strong> Sintered N52/N52H loses &lt;1% strength per 10 years at room temp</span>
+          <span>⚡ <strong>Zero Slow Sag:</strong> 1,000 Hz Hall sensor auto-compensates drift continuously</span>
+          <span>🛡️ <strong>Setup Tip:</strong> Keep a soft pad below fragile items during initial placement or power disconnects</span>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function bindMagnetCalculatorEvents() {
+    for (const root of app.querySelectorAll('[data-mag-calc]')) {
+      if (root.dataset.bound === '1') continue;
+      root.dataset.bound = '1';
+      let unit = 'g';
+      const range = root.querySelector('[data-mag-range]');
+      const disp = root.querySelector('[data-mag-display]');
+      const altDisp = root.querySelector('[data-mag-alt-display]');
+      const svgWrap = root.querySelector('[data-mag-svg-wrap]');
+      const badge = root.querySelector('[data-mag-badge]');
+      const title = root.querySelector('[data-mag-rec-title]');
+      const body = root.querySelector('[data-mag-rec-body]');
+      const cta = root.querySelector('[data-mag-cta]');
+
+      const renderDiscSvg = (count, deep) => {
+        const cupH = deep ? 74 : 54;
+        const cupY = deep ? 18 : 34;
+        const discs = Array.from({ length: count }, (_, idx) => {
+          const dy = (cupY + cupH - 12) - idx * (deep ? 8 : 10);
+          return `<rect x="25" y="${dy}" width="50" height="${deep ? 6.5 : 8}" rx="3" fill="url(#n52grad)" stroke="#475569" stroke-width="1"/>`;
+        }).join('');
+        return `<svg viewBox="0 0 100 104" width="84" height="88">
+          <defs><linearGradient id="n52grad" x1="0" x2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient></defs>
+          <rect x="16" y="${cupY}" width="68" height="${cupH}" rx="7" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="22" y="${cupY + 4}" width="56" height="${cupH - 10}" rx="4" fill="#0f172a" opacity="0.12"/>
+          ${discs}
+          <text x="50" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${deep ? '22mm DEEP CUP' : '16mm STD CUP'}</text>
+        </svg>`;
+      };
+
+      const update = () => {
+        const g = Number(range.value) || 465;
+        const lb = (g / 453.59237).toFixed(2);
+        const oz = (g / 28.34952).toFixed(1);
+        if (unit === 'g') {
+          disp.textContent = `${g} g`;
+          altDisp.textContent = `${lb} lb · ${oz} oz`;
+        } else {
+          disp.textContent = `${lb} lb`;
+          altDisp.textContent = `${oz} oz · ${g} g`;
+        }
+
+        let tierIdx = 3, discs = 3, deep = false, bTxt = '✓ INCLUDED IN EVERY WALL BAR BOX', tTxt = '', pTxt = '', ctaHref = '', ctaLabel = '';
+        if (g <= 160) {
+          tierIdx = 1; discs = 1;
+          tTxt = '1× Silver N52 Disc in Standard Recessed Cup';
+          pTxt = 'Holds 45–160 g (0.10–0.35 lb): Plushies, Baby’s First Shoe, vinyl figures & crystal keepsakes. Mount via Dry 3M VHB strips or screws.';
+        } else if (g <= 300) {
+          tierIdx = 2; discs = 2;
+          tTxt = '2× Stacked Silver N52 Discs (or 1-Magnet Frame / Watch Harness)';
+          pTxt = 'Holds 160–300 g (0.35–0.66 lb): Mechanical & dress watches (on Rear-Clasp Watch Harness), 4×6 & 5×7 Photo Blocks, Trading Card Frame & wireless controllers.';
+          ctaHref = '/kits/velvet-watch-and-bracelet-floating-cushion-cuff';
+          ctaLabel = 'Optional: View Rear-Clasp Watch Harness ($16) →';
+        } else if (g <= 540) {
+          tierIdx = 3; discs = 3;
+          tTxt = '3× Stacked Silver N52 Discs in Standard Recessed Cup';
+          pTxt = 'Holds 300–540 g (0.66–1.19 lb): Signed high-top & low-top court sneakers, studio headphones & mini helmets. Use included screw-and-anchor mount above 350 g.';
+        } else if (g <= 779) {
+          tierIdx = 4; discs = 4;
+          tTxt = '4× Stacked Silver N52 Discs (+2 Spares Remaining in Box)';
+          pTxt = 'Holds 540–779 g (1.19–1.72 lb): Men’s Size 12–14 high-tops, cushioned court shoes & 1:18 die-cast cars. Screw-and-anchor wall mount required.';
+        } else {
+          tierIdx = 5; discs = 7; deep = true;
+          bTxt = '⚡ REQUIRES HEAVY-DUTY UPGRADE KIT ($24)';
+          tTxt = '6–8 Stacked N52H Discs in Deep Ø30×22 mm Heavy-Payload Cup';
+          pTxt = 'Holds 540–950 g (1.19–2.09 lb) w/ Thick Insoles: Heavy leather ankle boots, thick foam/rubber heels & oversized high-tops. Screw-and-anchor wall mount required.';
+          ctaHref = '/kits/heavy-duty-max-pull-thick-magnet-upgrade-kit';
+          ctaLabel = 'View Heavy-Duty 8-Disc Upgrade Kit ($24) →';
+        }
+
+        badge.textContent = bTxt;
+        badge.classList.toggle('is-upgrade', deep);
+        title.textContent = tTxt;
+        body.textContent = pTxt;
+        svgWrap.innerHTML = renderDiscSvg(discs, deep);
+        if (ctaHref) {
+          cta.hidden = false;
+          cta.href = ctaHref;
+          cta.textContent = ctaLabel;
+        } else {
+          cta.hidden = true;
+        }
+        root.querySelectorAll('[data-tier-card]').forEach(el => {
+          el.classList.toggle('is-highlighted', Number(el.dataset.tierCard) === tierIdx);
+        });
+      };
+
+      range.addEventListener('input', () => {
+        root.querySelectorAll('[data-mag-preset]').forEach(b => b.classList.remove('is-active'));
+        update();
+      });
+      root.querySelectorAll('[data-mag-unit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          unit = btn.dataset.magUnit;
+          root.querySelectorAll('[data-mag-unit]').forEach(b => b.classList.toggle('is-active', b === btn));
+          update();
+        });
+      });
+      root.querySelectorAll('[data-mag-preset]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          range.value = chip.dataset.magPreset;
+          root.querySelectorAll('[data-mag-preset]').forEach(b => b.classList.toggle('is-active', b === chip));
+          update();
+        });
+      });
+      update();
+    }
+  }
+  const kitSection = kits.length ? `${magnetWeightCalculatorHtml()}<section class="shell section"><h2>${html(t('kitsHeading'))}</h2>${cards(kits, false)}</section>` : '';
   const extrasForm = (ids, selected = []) => offer.extras.filter(extra => ids.includes(extra.id) &&
     (extra.id !== 'faster' || !extra.countries || extra.countries.includes(state.country))).map(extra => `
     <label class="extra"><input type="checkbox" name="extra" value="${extra.id}" ${selected.includes(extra.id) ? 'checked' : ''}>
@@ -2325,7 +2528,7 @@ export function mountStore(document, window, store) {
         ${cards(editions, true)}
       </section>` : ''}
 
-      ${otherKits.length ? `<section class="section chart-divider">
+      ${magnetWeightCalculatorHtml()}${otherKits.length ? `<section class="section chart-divider">
         <div class="section-head">
           <p class="kicker">COMPLETE YOUR FLOATING WALL</p>
           <h2>More Individual Magnetic Display Add-Ons</h2>
@@ -2393,6 +2596,7 @@ export function mountStore(document, window, store) {
       window.location.assign('/checkout');
     });
     app.querySelector('[data-sticky-submit]')?.addEventListener('click', () => form.requestSubmit());
+    bindMagnetCalculatorEvents();
     trackAdEvent('ViewContent', { sku: kitItem.sku, valueCents: kitItem.price });
   }
 
@@ -2440,6 +2644,7 @@ export function mountStore(document, window, store) {
     layout(navProductsLabel, `<section class="shell section"><p class="kicker">${html(t('sectionWaveKicker'))}</p><h1>${html(navProductsLabel)}</h1>${cards(editions, true)}</section>`);
   } else if (path === '/kits') {
     layout(t('navKits'), kitSection || `<section class="shell section"><h1>${html(t('navKits'))}</h1></section>`);
+    bindMagnetCalculatorEvents();
   } else if (path === '/bag') {
     bagPage();
   } else if (path === '/checkout') {
@@ -2460,7 +2665,7 @@ export function mountStore(document, window, store) {
 
 if (typeof window !== 'undefined') {
   try {
-    const response = await fetch('/catalog.json?v=110');
+    const response = await fetch('/catalog.json?v=122');
     if (!response.ok) throw new Error('Catalog is unavailable.');
     mountStore(document, window, await response.json());
   } catch {

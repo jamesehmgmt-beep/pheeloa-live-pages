@@ -12,7 +12,7 @@ import { MeshoptDecoder } from '../vendor/meshopt_decoder.mjs';
  * - +Z points STRAIGHT OUT PERPENDICULAR FROM THE WALL into the room (260 mm projection)
  * - +X runs horizontally along the wall (112 mm narrow wall footprint)
  * - +Y points UP (55 mm bar height: Y = -27.5..+27.5)
- * - Electromagnetic coil & power-off safety catch centered at Z = +198 mm out from wall
+ * - Electromagnetic coil & Dual-Hall Auto-Zero flux lock centered at Z = +198 mm out from wall
  */
 
 function makeRoundedCantileverShape(width, depth, rRear, rFront) {
@@ -562,7 +562,7 @@ function buildSinglePheeloaAssembly(options = {}) {
   armGroup.add(wallWashLight);
 
   // ZERO EXTERIOR BOTTOM MAGNET OR BLACK PUCK!
-  // The 4 copper Hall-PID coils and permanent N52 upward safety ring magnet are 100% SEALED INSIDE the housing
+  // The 4 copper Hall-PID coils and permanent N52 upward upper flux ring magnet are 100% SEALED INSIDE the housing
   // above the continuous, smooth, flush frosted PMMA diffuser screen (acrylic mu_r = 1.00000 -> zero magnetic loss!).
 
   // Rear Wall-End 12V USB-C Power Port (cord offset to X=+46 flush on far-right rear wall Z=1.2 so from default 3/4 view it sits cleanly on the rear wall far right of the floating sneaker!)
@@ -580,7 +580,7 @@ function buildSinglePheeloaAssembly(options = {}) {
 
   const trimDial = null;
 
-  // 3. INTERNAL HARDWARE (4 Copper Hall-PID Coils, Central N52 Safety Ring, Rear PCBA, RGBIC Strip)
+  // 3. INTERNAL HARDWARE (4 Copper Hall-PID Coils, Central N52 Upper Flux Ring, Rear PCBA, RGBIC Strip)
   const internalsGroup = new THREE.Group();
   const pcbMat = new THREE.MeshStandardMaterial({ color: '#0f5132', roughness: 0.42, metalness: 0.18 });
   const pcb = new THREE.Mesh(new RoundedBoxGeometry(86, 2.6, 104, 2, 4), pcbMat);
@@ -1037,7 +1037,7 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
     if (hudBadge) {
       const modeText = {
         float: 'Smooth Flush Bottom Light Screen (Zero Exterior Magnet) · Coils & N52 Magnet Sealed Inside',
-        xray: 'X-Ray Inside: Coils + Safety Ring Magnet Sealed Above Flush Lens · Item Magnet Hidden Inside',
+        xray: 'X-Ray Inside: Coils + Upper Flux Ring Magnet Sealed Above Flush Lens · Item Magnet Hidden Inside',
         workshop: 'Workshop Build Layers: Top Shell → PCB + 4 Coils + N52 Ring → Solid Frosted Bottom Lens',
         exploded: 'Hardware Kit: 4× Dry 3M VHB Strips + 2× #10 M4.8×38 Screws & Zinc Auger Anchors (400 N Pair) + Recessed Cup + 6× N52 Discs',
         clearance: 'Side Wall-Clearance: 260 mm Outward Bar (198 mm Coil Center) Gives +46 mm Spin Gap'
@@ -1052,7 +1052,7 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
       hudBadge.innerHTML = `
         <div style="background:rgba(20,20,24,0.86);color:#fff;padding:7px 12px;border-radius:10px;font-size:${isMobileScreen ? '11px' : '12px'};line-height:1.42;backdrop-filter:blur(8px);max-width:670px;">
           <div style="font-weight:700;color:#fbbf24;">3D Interactive CAD &middot; ${modeText}</div>
-          <div style="color:#e5e7eb;font-size:${isMobileScreen ? '10.5px' : '11.5px'};">${state.powerOffCatch ? '⚡ POWER-OFF TEST: Internal N52 magnet pulls item gently UP against the smooth flush bottom lens (never falls)!' : stackText}</div>
+          <div style="color:#e5e7eb;font-size:${isMobileScreen ? '10.5px' : '11.5px'};">${stackText}</div>
         </div>
       `;
     }
@@ -1069,7 +1069,6 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
           ${pill('viewMode', 'workshop', '3. Build Workshop (Layers)', state.viewMode === 'workshop')}
           ${pill('viewMode', 'exploded', '4. Mount & 6 Magnets', state.viewMode === 'exploded')}
           ${pill('viewMode', 'clearance', '5. Spin Clearance', state.viewMode === 'clearance')}
-          ${pill('powerOffCatch', 'toggle', state.powerOffCatch ? '⚡ Restore Power (Float)' : '⚡ Test Power-Off Catch', state.powerOffCatch, true)}
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;background:rgba(255,255,255,0.72);border:1px solid #d6d3cd;border-radius:10px;padding:7px 10px;">
           <span style="font-size:11.5px;font-weight:800;color:#b45309;margin-right:2px;">UNIFIED 1–4 DISC LADDER (45g–779g):</span>

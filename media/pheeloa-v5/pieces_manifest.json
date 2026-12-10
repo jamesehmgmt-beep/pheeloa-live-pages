@@ -1188,7 +1188,7 @@
       "section": "60_carriers_magnets_and_kits",
       "material": "tpu_matte_black",
       "mass_g": 5.5,
-      "note": "OD12x4mm N48 micro-magnet (3.4g) in silicone pocket (2.1g) for 69-105g light items (pair w/ 25g ballast rings for 19-68g PSA slabs)",
+      "note": "OD12x4mm N48 micro-magnet (3.4g) in silicone pocket (2.1g) for 69-105g light items (pair w/ 25g ballast rings for 19-68g collector card slabs)",
       "tris": 1204,
       "size_mm_gltf": [
         18.0,
@@ -1217,7 +1217,7 @@
       "section": "60_carriers_magnets_and_kits",
       "material": "steel_bare",
       "mass_g": 25.0,
-      "note": "Non-magnetic 304SS 25g ballast/spin-flywheel ring #1 (adds dead weight so 45g PSA slab sits cleanly in 69-105g Tier 0 band)",
+      "note": "Non-magnetic 304SS 25g ballast/spin-flywheel ring #1 (adds dead weight so 45g collector card slab sits cleanly in 69-105g Tier 0 band)",
       "tris": 1344,
       "size_mm_gltf": [
         26.0,

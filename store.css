@@ -2890,3 +2890,49 @@ html, body {
   text-align: center;
   margin: 0;
 }
+
+/* V12 Compact Cards + Interactive Magnet Weight Diagram & g/lb Slider */
+.compact-product-card .card-copy { gap: 6px; padding: 14px 16px 16px; }
+.compact-badge-row { display: flex; align-items: center; gap: 6px; }
+.compact-badge-pill { display: inline-block; font-size: .73rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--parchment-deep, #f1efe9); color: var(--ink); letter-spacing: .01em; }
+.compact-product-card h3 { font-size: 1.05rem; line-height: 1.28; margin: 2px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-desc-clamp { font-size: .88rem; line-height: 1.42; color: var(--muted, #52525b); margin: 0 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
+
+.phl-mag-calc-card { background: var(--surface, #fff); border: 1.5px solid var(--line, #e4e4e7); border-radius: 18px; padding: 22px 24px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05); display: grid; gap: 16px; }
+.phl-mag-calc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.phl-mag-calc-head h2 { margin: 4px 0 0; font-size: clamp(1.25rem, 2.2vw, 1.65rem); }
+.phl-unit-toggle { display: inline-flex; padding: 4px; border-radius: 999px; background: #f1f5f9; border: 1px solid #cbd5e1; gap: 4px; }
+.phl-unit-btn { border: 0; background: transparent; padding: 6px 13px; border-radius: 999px; font-size: .8rem; font-weight: 800; cursor: pointer; color: #334155; }
+.phl-unit-btn.is-active { background: #0f172a; color: #ffffff; }
+.phl-preset-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.phl-chip { border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 999px; padding: 6px 12px; font-size: .79rem; font-weight: 700; cursor: pointer; transition: all .14s ease; }
+.phl-chip:hover, .phl-chip.is-active { background: #0f172a; color: #fff; border-color: #0f172a; }
+.phl-slider-stage { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.15fr); gap: 18px; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 18px; }
+.phl-weight-readout { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.phl-weight-big { font-size: 2rem; font-weight: 900; color: #0f172a; letter-spacing: -0.02em; }
+.phl-weight-sub { font-size: .88rem; font-weight: 700; color: #475569; }
+.phl-weight-range { width: 100%; height: 10px; accent-color: #dc2626; cursor: pointer; }
+.phl-range-ticks { display: flex; justify-content: space-between; font-size: .71rem; font-weight: 700; color: #64748b; margin-top: 6px; }
+.phl-slider-right { display: flex; gap: 14px; align-items: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+.phl-tier-pill { display: inline-block; font-size: .71rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #dcfce7; color: #166534; letter-spacing: .03em; }
+.phl-tier-pill.is-upgrade { background: #fee2e2; color: #991b1b; }
+.phl-result-copy h3 { font-size: 1rem; margin: 6px 0 4px; line-height: 1.3; }
+.phl-result-copy p { font-size: .84rem; line-height: 1.45; color: #475569; margin: 0; }
+.phl-upgrade-cta { margin-top: 9px; display: inline-flex; font-size: .8rem; padding: 7px 13px; }
+.phl-tier-diagram-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.phl-tier-col { border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 12px; background: #fafafa; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; transition: all .15s ease; }
+.phl-tier-col.is-highlighted { border: 2px solid #dc2626; background: #fff5f5; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(220, 38, 38, 0.10); }
+.phl-tier-top { display: flex; flex-direction: column; gap: 2px; }
+.phl-tier-top strong { font-size: .88rem; color: #0f172a; }
+.phl-tier-top span { font-size: .74rem; font-weight: 800; color: #dc2626; }
+.phl-tier-col p { font-size: .78rem; line-height: 1.38; color: #334155; margin: 0; }
+.phl-tier-col small { font-size: .72rem; font-weight: 800; color: #166534; }
+.phl-tier-pro small { color: #991b1b; }
+.phl-permanence-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 10px; background: #0f172a; color: #f8fafc; font-size: .78rem; }
+@media (max-width: 960px) {
+  .phl-slider-stage { grid-template-columns: 1fr; }
+  .phl-tier-diagram-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .phl-tier-diagram-grid { grid-template-columns: 1fr; }
+}
