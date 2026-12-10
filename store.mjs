@@ -786,6 +786,13 @@ export function validateStore(store) {
   }
   for (const kit of store.kits) {
     requireValue(photo(kit.image) && Number.isInteger(kit.pieces) && kit.pieces > 0, `Kit ${kit.sku} needs a photo and piece count.`);
+    if (kit.gallery !== undefined) {
+      requireValue(
+        Array.isArray(kit.gallery) && kit.gallery.length >= 2 && kit.gallery.length <= 6 &&
+        kit.gallery.every(img => photo(img.src) && text(img.alt) && text(img.label)),
+        `Kit ${kit.sku} gallery must contain 2–6 labeled 1:1 images.`
+      );
+    }
   }
   const { bundles, extras, shipping } = store.offer ?? {};
   requireValue(typeof bundles?.mixEditions === 'boolean' && Array.isArray(bundles.tiers), 'Bundle setup is missing.');

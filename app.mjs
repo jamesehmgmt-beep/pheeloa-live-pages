@@ -239,6 +239,18 @@ export function mountStore(document, window, store) {
     </div>`;
   }
 
+  const KIT_STRIPE_LINK_KEYS = Object.freeze({
+    'PHL-PHOTO-4X6': 'kit_photo_4x6',
+    'PHL-CARRIER-KIT': 'kit_cleat_pack',
+    'PHL-MAGSTACK-6': 'kit_magnets_6pk',
+    'PHL-PRO-3CUP-18M': 'kit_pro_3cup',
+    'PHL-PHOTO-5X7': 'kit_photo_5x7',
+    'PHL-SLAB-CASE': 'kit_slab_case',
+    'PHL-WATCH-CUFF': 'kit_watch_cuff',
+    'PHL-CORD-HIDE': 'kit_cord_hide',
+    'PHL-MAXMAG-PRO': 'kit_maxmag_pro'
+  });
+
   function resolveStripeHostedUrl(bagMap, customerEmail = '', requireExactCartMatch = false, activeExtras = [], activePromo = '') {
     const cfg = store.stripeCheckout;
     if (!cfg || typeof cfg !== 'object') return '';
@@ -267,12 +279,9 @@ export function mountStore(document, window, store) {
       else key = '2_mix';
     } else if (barTotal === 1) {
       key = whtQty === 1 ? '1_white' : '1_black';
-    } else if (bagMap['PHL-PHOTO-4X6']) {
-      key = 'kit_photo_4x6';
-    } else if (bagMap['PHL-CARRIER-KIT']) {
-      key = 'kit_cleat_pack';
-    } else if (bagMap['PHL-MAGSTACK-6']) {
-      key = 'kit_magnets_6pk';
+    } else if (kitEntries.length >= 1) {
+      const topKitSku = kitEntries.slice().sort((a, b) => Number(b[1]) - Number(a[1]))[0][0];
+      key = KIT_STRIPE_LINK_KEYS[topKitSku] || '';
     }
 
     const base = links[key] || '';
@@ -553,7 +562,7 @@ export function mountStore(document, window, store) {
               <tr><td><strong>6061-T6 Slide-Lock Cleat &amp; Fasteners</strong></td><td class="is-us">104.0 × 49.5 × 10.5 mm (52 g)</td><td>4× 3M VHB (&le;350g Tile/Glass) + 2× #10 M4.8×38 Screws &amp; Ø14×36 Zinc Anchors (400 N / 90 lbf Pair)</td></tr>
               <tr><td><strong>Power, Cable &amp; 13-Key Wireless Remote</strong></td><td class="is-us">12V ⎓ 2.0A (24W) · 2.0 m USB-C</td><td>0.12W Steady Hold (&le;6W RGBIC) · 98.4×32.4×6.5 mm (24 g) 13-Key Remote + App</td></tr>
               <tr><td><strong>Retail Gift Box &amp; Master Case Pack</strong></td><td class="is-us">310 × 165 × 105 mm · 1,480 g Gross</td><td>12.20 × 6.50 × 4.13 in (3.26 lb w/ 8 mm EVA Tray) · 8-Unit Master: 645×350×235 mm (12.6 kg)</td></tr>
-              <tr><td><strong>Accessory Add-On SKUs (8 Live)</strong></td><td class="is-us"><code>PHL-PHOTO-4X6</code> · <code>PHL-PHOTO-5X7</code> · <code>PHL-SLAB-CASE</code> · <code>PHL-PRO-3CUP-18M</code> · <code>PHL-CARRIER-KIT</code> · <code>PHL-WATCH-CUFF</code> · <code>PHL-CORD-HIDE</code> · <code>PHL-MAGSTACK-6</code></td><td>4×6 Block ($19) · 5×7 Frame ($26) · Collector Card Frame ($22) · 3-Item Pro Magnet Pack ($29) · Extra Cleat Kit ($24) · Velvet Watch Cuff ($16) · Cord Hider ($14) · Cup + 6× N52 ($12)</td></tr>
+              <tr><td><strong>Accessory Add-On SKUs (9 Live)</strong></td><td class="is-us"><code>PHL-MAXMAG-PRO</code> · <code>PHL-PHOTO-4X6</code> · <code>PHL-PHOTO-5X7</code> · <code>PHL-PRO-3CUP-18M</code> · <code>PHL-SLAB-CASE</code> · <code>PHL-WATCH-CUFF</code> · <code>PHL-CARRIER-KIT</code> · <code>PHL-CORD-HIDE</code> · <code>PHL-MAGSTACK-6</code></td><td>Heavy-Duty N52H Max-Pull Kit ($24) · 4×6 Block ($19) · 5×7 Frame ($26) · 3-Item Pro Pack ($29) · Collector Card Frame ($22) · Velvet Watch Cuff ($16) · Extra Cleat Kit ($24) · Cord Hider ($14) · Cup + 6× N52 ($12)</td></tr>
             </tbody>
           </table>
         </div>
@@ -679,7 +688,7 @@ export function mountStore(document, window, store) {
     const grossItems = quote.rows.reduce((sum, r) => sum + r.amount, 0);
     const mysteryExtra = state.extras.includes('mystery') ? offer.extras.find(e => e.id === 'mystery') : null;
     const thresholdText = price(shippingThreshold ?? 9500);
-    const upsellCandidates = kits.filter(k => !state.bag[k.sku]).slice(0, 4);
+    const upsellCandidates = kits.filter(k => !state.bag[k.sku]).slice(0, 5);
     const exactHostedUrl = store.staticHosting
       ? resolveStripeHostedUrl(state.bag, authSession.user?.email, true, state.extras, state.promoCode)
       : '';
@@ -721,13 +730,13 @@ export function mountStore(document, window, store) {
             </div>
 
             ${upsellCandidates.length ? `<div class="shrine-drawer-upsells">
-              <div class="shrine-addons-head">COMPLETE YOUR WALL · 1-CLICK ADD</div>
+              <div class="shrine-addons-head">COMPLETE YOUR WALL · 1-CLICK ADD OR VIEW PAGE</div>
               <div class="shrine-upsell-strip">
                 ${upsellCandidates.map(u => `<div class="shrine-upsell-mini">
-                  <img src="${html(u.image)}" alt="${html(u.name)}" width="48" height="48">
+                  <a href="${html(kitUrl(u))}" aria-label="View ${html(u.name)}"><img src="${html(u.image)}" alt="${html(u.name)}" width="48" height="48"></a>
                   <div class="shrine-upsell-copy">
-                    <strong>${label(u.name)}</strong>
-                    <span>${price(u.price)}</span>
+                    <a href="${html(kitUrl(u))}" style="text-decoration:none;color:inherit;"><strong>${label(u.name)}</strong></a>
+                    <span>${price(u.price)}${u.compareAtPrice && u.compareAtPrice > u.price ? ` <s class="muted" style="font-weight:500;">${price(u.compareAtPrice)}</s>` : ''}</span>
                   </div>
                   <button type="button" class="shrine-upsell-add" data-drawer-add-sku="${html(u.sku)}">+ Add</button>
                 </div>`).join('')}
@@ -1037,19 +1046,23 @@ export function mountStore(document, window, store) {
   const galleryMediaHtml = (image, lazy = false) => image?.videoSrc
     ? `<div class="shrine-video-stage"><video class="photo shrine-gal-video" src="${html(image.videoSrc)}" poster="${html(image.src)}" autoplay muted loop playsinline preload="metadata" aria-label="${html(image.alt || image.label)}"></video><span class="shrine-live-float-pill">▶ REAL MID-AIR FLOAT · 0 CLIPS</span></div>`
     : photo(image, lazy);
-  const cards = (items, editionCards) => `<div class="cards">${items.map(item => `
+  const cards = (items, editionCards) => `<div class="cards">${items.map(item => {
+    const galCount = Array.isArray(item.gallery) ? item.gallery.length : 1;
+    const cmp = item.compareAtPrice && item.compareAtPrice > item.price ? item.compareAtPrice : 0;
+    return `
     <a class="card" href="${editionCards ? productUrl(item) : kitUrl(item)}">
-      <div class="card-media">${photo(editionCards ? item.gallery[0] : { src: item.image, alt: item.name }, true)}</div>
+      <div class="card-media">${photo(editionCards ? item.gallery[0] : (item.gallery?.[0] || { src: item.image, alt: item.alt || item.name }), true)}</div>
       <div class="card-copy">
-        <div class="rating-row"><strong>✦ ${html(editionCards ? t('cardWaveBadge') : (item.badge || 'Accessory Add-On · Bar Not Included'))}</strong></div>
+        <div class="rating-row"><strong>✦ ${html(editionCards ? t('cardWaveBadge') : (item.badge || 'Accessory Add-On · Bar Sold Separately'))}</strong>${!editionCards && galCount >= 2 ? ` <span class="muted">· ${galCount} Photos</span>` : ''}</div>
         <p class="kicker">${editionCards
           ? html(item.format === 'collector-set' ? t('cardSetKicker', { count: item.doors.length }) : t('cardCalendarKicker', { count: item.doors.length }))
           : html(item.kicker || 'Compatible With All Pheeloa Wall Bars')}</p>
         <h3>${label(item.name)}</h3>
         <p class="card-desc">${label(item.description)}</p>
-        <div class="card-cta"><span class="card-price">${price(item.price)}</span><span class="cta-link">${html(t('cardCta'))} <span class="arrow" aria-hidden="true">→</span></span></div>
+        <div class="card-cta"><span class="card-price">${price(item.price)}${cmp ? ` <s class="muted" style="font-size:0.86em;font-weight:500;">${price(cmp)}</s>` : ''}</span><span class="cta-link">${html(editionCards ? t('cardCta') : 'View Product')} <span class="arrow" aria-hidden="true">→</span></span></div>
       </div>
-    </a>`).join('')}</div>`;
+    </a>`;
+  }).join('')}</div>`;
   const kitSection = kits.length ? `<section class="shell section"><h2>${html(t('kitsHeading'))}</h2>${cards(kits, false)}</section>` : '';
   const extrasForm = (ids, selected = []) => offer.extras.filter(extra => ids.includes(extra.id) &&
     (extra.id !== 'faster' || !extra.countries || extra.countries.includes(state.country))).map(extra => `
@@ -1650,9 +1663,22 @@ export function mountStore(document, window, store) {
       };
       save(payload.customerEmail);
       trackAdEvent('Lead', { valueCents: quote.total });
+      const discoveredTunnelBases = [];
+      for (const tCfgUrl of ['/tunnel-config.json', 'https://admin.pheeloa.com/tunnel-config.json']) {
+        try {
+          const tr = await window.fetch(`${tCfgUrl}?t=${Date.now()}`, { cache: 'no-store' });
+          if (tr && tr.ok) {
+            const tj = await tr.json().catch(() => ({}));
+            if (tj && typeof tj.apiBase === 'string' && /^https:\/\//i.test(tj.apiBase)) {
+              discoveredTunnelBases.push(tj.apiBase.replace(/\/$/, ''));
+            }
+          }
+        } catch { /* ignore */ }
+      }
       const dynamicEndpoints = [
         ...(store.tracking?.dynamicCheckoutEndpoint ? [store.tracking.dynamicCheckoutEndpoint] : []),
         ...(!store.staticHosting ? ['/api/checkout/session'] : []),
+        ...[...new Set(discoveredTunnelBases)].map(b => `${b}/api/command-os/stores/pheeloa-floating-wall/stripe-checkout`),
         'http://127.0.0.1:4280/api/command-os/stores/pheeloa-floating-wall/stripe-checkout'
       ];
       for (const ep of dynamicEndpoints) {
@@ -1660,7 +1686,7 @@ export function mountStore(document, window, store) {
           const r = await window.fetch(ep, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ ...payload, mode: store.stripeCheckout?.activeMode || 'test' })
           });
           if (r && r.ok) {
             const data = await r.json().catch(() => ({}));
@@ -1682,6 +1708,9 @@ export function mountStore(document, window, store) {
           window.location.assign(closestLiveUrl);
           return;
         }
+        msg.textContent = 'Live Stripe session temporarily busy — please retry in a moment.';
+        btn.disabled = false;
+        return;
       }
       const localOrdersKey = 'pheeloa-store-local-orders:' + store.id;
       try {
@@ -2175,14 +2204,200 @@ export function mountStore(document, window, store) {
     }
   });
 
-  if (edition) return productPage(edition);
-  if (kit) {
-    layout(kit.name, `<article class="shell section product">${photo({ src: kit.image, alt: kit.alt || kit.name })}<div class="purchase">
-      <p class="kicker">${html(kit.badge ? `${kit.badge} · ${kit.kicker || ''}` : (kit.kicker || 'Accessory Add-On · Bar Sold Separately'))}</p><h1>${label(kit.name)}</h1><p class="price">${price(kit.price)}</p>
-      <p>${label(kit.description)}</p>${kit.specs ? `<p class="muted" style="font-size:0.92rem;line-height:1.55;"><strong>SKU:</strong> <code>${html(kit.sku)}</code> &middot; ${html(kit.specs)}</p>` : ''}<button class="action" type="button" data-kit>${html(t('addKitCta'))}</button><p role="status"></p></div></article>`);
-    app.querySelector('[data-kit]').addEventListener('click', () => setItems([kit.sku], [], 'drawer'));
-    return;
+  function kitProductPage(kitItem) {
+    const gallery = Array.isArray(kitItem.gallery) && kitItem.gallery.length
+      ? kitItem.gallery
+      : [{ src: kitItem.image, alt: kitItem.alt || kitItem.name, label: kitItem.name }];
+    const thresholdText = price(shippingThreshold ?? 9500);
+    const baseCompare = kitItem.compareAtPrice && kitItem.compareAtPrice > kitItem.price
+      ? kitItem.compareAtPrice
+      : Math.round(kitItem.price * 1.38);
+    const savePct = Math.max(15, Math.round((1 - kitItem.price / baseCompare) * 100));
+    const defaultQty = 1;
+    const defaultQuote = previewQuote(store, { bag: { [kitItem.sku]: defaultQty }, country: state.country });
+    const bullets = Array.isArray(kitItem.bullets) && kitItem.bullets.length
+      ? kitItem.bullets
+      : [
+          kitItem.kicker || 'Precision-engineered accessory for all Pheeloa™ Outward Wall Bars',
+          'Zero outside clips — preserves the full ~22 mm pure empty-air levitation look',
+          'Covered by our 90-Day Wall-Safe Trial & free carrier replacement guarantee'
+        ];
+    const otherKits = kits.filter(k => k.sku !== kitItem.sku);
+    const primaryBar = editions[0];
+
+    const stickyBar = `<div class="mobile-sticky-buy">
+      <div><strong data-sticky-title>1× ${label(kitItem.name)}</strong><small data-sticky-price>${price(kitItem.price)} · Free Shipping &gt;${thresholdText}</small></div>
+      <button type="button" class="action" data-sticky-submit>${html(t('addToBagCta'))}</button>
+    </div>`;
+
+    layout(kitItem.name, `<div class="shell shrine-pdp-shell">
+      <nav class="muted" aria-label="Breadcrumb" style="font-size:0.86rem;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <a href="/" style="color:inherit;text-decoration:none;">Home</a> <span>/</span>
+        <a href="/kits" style="color:inherit;text-decoration:none;">${html(t('navKits'))}</a> <span>/</span>
+        <strong style="color:var(--ink);">${label(kitItem.name)}</strong>
+      </nav>
+      <article class="product shrine-product" data-kit-pdp="${html(kitItem.sku)}">
+        <section class="gallery shrine-gallery" tabindex="0" aria-label="${html(kitItem.name)}">
+          <figure class="shrine-main-figure">
+            <div class="main-image">${galleryMediaHtml(gallery[0])}</div>
+            ${gallery.length > 1 ? `<button type="button" class="shrine-gal-arrow is-prev" data-gal-nav="-1" aria-label="Previous image">‹</button>
+            <button type="button" class="shrine-gal-arrow is-next" data-gal-nav="1" aria-label="Next image">›</button>` : ''}
+          </figure>
+          ${gallery.length > 1 ? `<div class="thumbs shrine-thumbs" role="group" aria-label="${html(kitItem.name)}">${gallery.map((img, i) =>
+            `<button type="button" data-image="${i}" aria-pressed="${i === 0}" aria-label="${html(img.label)}">${photo({ ...img, alt: '' })}</button>`).join('')}</div>` : ''}
+        </section>
+
+        <section class="purchase shrine-purchase" id="buy-box">
+          <div class="shrine-top-meta">
+            <span class="shrine-hot-pill">${html(kitItem.badge || 'MAGNETIC ADD-ON')}</span>
+            ${primaryBar ? `<a href="${productUrl(primaryBar)}" class="shrine-rating-inline"><strong>Fits All Pheeloa™ Wall Bars</strong> <span class="muted">· Matte Black &amp; White →</span></a>` : ''}
+          </div>
+
+          <h1 class="shrine-pdp-title">${label(kitItem.name)}</h1>
+
+          <div class="shrine-price-row">
+            <span class="shrine-sale-price">${price(kitItem.price)}</span>
+            <s class="shrine-compare-price">${price(baseCompare)}</s>
+            <span class="shrine-save-badge">🏷 SAVE ${savePct}%</span>
+          </div>
+
+          <ul class="shrine-bullets">
+            ${bullets.map(b => `<li>✦ ${label(b)}</li>`).join('')}
+          </ul>
+
+          <p style="font-size:0.96rem;line-height:1.58;margin:4px 0 14px;color:var(--ink);opacity:0.9;">${label(kitItem.description)}</p>
+
+          <form data-kit-add class="shrine-buy-form">
+            <fieldset class="shrine-bundle-fieldset">
+              <legend class="gf-bundle-legend"><span>SELECT QUANTITY</span></legend>
+              <div class="bundles gf-bundles-stack shrine-bundles-stack">${[1, 2, 3].map(amt => {
+                const sub = kitItem.price * amt;
+                const cmpSub = baseCompare * amt;
+                const freeShip = shippingThreshold !== null && sub > shippingThreshold;
+                const ribbon = amt === 2 ? `<span class="shrine-corner-ribbon">MULTI-ITEM ROTATION</span>` : '';
+                return `<div class="shrine-tier-card ${amt === defaultQty ? 'is-selected' : ''}" data-tier-wrap="${amt}">
+                  ${ribbon}
+                  <label class="tier shrine-tier-label">
+                    <input type="radio" name="quantity" value="${amt}" ${amt === defaultQty ? 'checked' : ''}>
+                    <span class="shrine-tier-copy">
+                      <strong>${amt}× ${amt === 1 ? 'Single Pack' : `${amt}-Pack Set`} ${freeShip ? '<em class="shrine-ship-chip">Free Shipping</em>' : ''}</strong>
+                      <small>${price(kitItem.price)} each · SKU <code>${html(kitItem.sku)}</code></small>
+                    </span>
+                    <b class="gf-tier-price">${price(sub)}<s class="gf-strike">${price(cmpSub)}</s></b>
+                  </label>
+                </div>`;
+              }).join('')}</div>
+            </fieldset>
+
+            <div class="shrine-cta-stack">
+              <button class="shrine-atc-btn" type="submit" data-kit>${html(t('addToBagCta'))}</button>
+              <button class="shrine-buynow-btn" type="button" data-kit-buy-now>BUY IT NOW</button>
+            </div>
+
+            <p class="shrine-delivery-line">🚚 Insured tracked shipping (<strong>${html(offer.shipping?.estimate || '5–8 business days')}</strong>) · Free shipping above ${thresholdText} · <span data-selection>${price(defaultQuote.merchandise)}</span> selected</p>
+
+            <div class="shrine-addons-box">
+              <div class="shrine-addons-head">OPTIONAL PROTECTION, WARRANTY &amp; EXPRESS ($5.00 EACH)</div>
+              <div class="optional shrine-optional">
+                ${extrasForm(['protection', 'warranty', 'faster'], state.extras)}
+              </div>
+            </div>
+
+            <div data-ship-meter>${freeShippingMeter(defaultQuote)}</div>
+            ${paymentBadgesHtml()}
+            ${deliveryTimelineHtml()}
+            <p role="status"></p>
+          </form>
+
+          <div class="gf-inline-faqs shrine-accordions">
+            <details open><summary>📏 Full SKU &amp; Exact Engineering Specifications</summary><p><strong>SKU:</strong> <code>${html(kitItem.sku)}</code> · ${html(kitItem.specs || kitItem.kicker || 'Precision coaxial magnetic accessory compatible with all Pheeloa™ Wall Bars.')}</p></details>
+            <details><summary>🧲 Works Seamlessly With Every Pheeloa™ Outward Wall Bar</summary><p>Engineered to center coaxially beneath the Pheeloa™ Wall Bar's 198 mm levitation core across ~22 mm of pure empty air with zero external plastic clamps. Need a Wall Bar too? Add Matte Black or Matte White below to unlock Free Insured Shipping above ${thresholdText}.</p></details>
+            <details><summary>🛡️ 90-Day Wall-Safe Trial &amp; Free Replacement Guarantee</summary><p>Every Pheeloa™ accessory is backed by our 90-day risk-free trial, insured tracked courier delivery, and free magnetic carrier replacement support (${html(support?.email || 'support@pheeloa.com')}).</p></details>
+          </div>
+        </section>
+      </article>
+
+      ${primaryBar ? `<section class="section chart-divider" style="margin-top:28px;">
+        <div class="section-head">
+          <p class="kicker">REQUIRED BASE UNIT FOR MID-AIR LEVITATION</p>
+          <h2>Pair With Pheeloa™ 26 cm Outward Floating Wall Bar</h2>
+        </div>
+        ${cards(editions, true)}
+      </section>` : ''}
+
+      ${otherKits.length ? `<section class="section chart-divider">
+        <div class="section-head">
+          <p class="kicker">COMPLETE YOUR FLOATING WALL</p>
+          <h2>More Individual Magnetic Display Add-Ons</h2>
+        </div>
+        ${cards(otherKits, false)}
+      </section>` : ''}
+    </div>`, stickyBar);
+
+    const galleryRoot = app.querySelector('.gallery');
+    if (galleryRoot && gallery.length > 1) {
+      let current = 0;
+      const show = idx => {
+        current = (idx + gallery.length) % gallery.length;
+        galleryRoot.querySelector('.main-image').innerHTML = galleryMediaHtml(gallery[current]);
+        galleryRoot.querySelectorAll('[data-image]').forEach(b =>
+          b.setAttribute('aria-pressed', String(Number(b.dataset.image) === current)));
+      };
+      galleryRoot.addEventListener('click', ev => {
+        const navBtn = ev.target.closest('[data-gal-nav]');
+        if (navBtn) { show(current + Number(navBtn.dataset.galNav)); return; }
+        const btn = ev.target.closest('[data-image]');
+        if (btn) show(Number(btn.dataset.image));
+      });
+    }
+
+    const form = app.querySelector('[data-kit-add]');
+    const getQty = () => Math.max(1, Math.min(10, Number(form.elements.quantity?.value) || 1));
+    const chosenExtras = () => [...form.querySelectorAll('[name=extra]:checked')].map(i => i.value);
+    const updateKitSelection = () => {
+      const qty = getQty();
+      for (const wrap of form.querySelectorAll('[data-tier-wrap]')) {
+        wrap.classList.toggle('is-selected', Number(wrap.dataset.tierWrap) === qty);
+      }
+      const q = previewQuote(store, { bag: { [kitItem.sku]: qty }, country: state.country, extras: chosenExtras() });
+      const selEl = app.querySelector('[data-selection]');
+      if (selEl) selEl.textContent = price(q.merchandise);
+      const meterHost = app.querySelector('[data-ship-meter]');
+      if (meterHost) meterHost.innerHTML = freeShippingMeter(q);
+      const stickyTitle = app.querySelector('[data-sticky-title]');
+      if (stickyTitle) stickyTitle.textContent = `${qty}× ${kitItem.name}`;
+      const stickyPrice = app.querySelector('[data-sticky-price]');
+      if (stickyPrice) stickyPrice.textContent = `${price(q.merchandise)} · ${q.standard === 0 ? t('stickyFreeShipNote', { threshold: thresholdText }) : `Free Shipping >${thresholdText}`}`;
+    };
+    form.addEventListener('change', updateKitSelection);
+    form.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const skus = Array.from({ length: getQty() }, () => kitItem.sku);
+      setItems(skus, chosenExtras(), 'drawer');
+    });
+    app.querySelector('[data-kit-buy-now]')?.addEventListener('click', () => {
+      const qty = getQty();
+      const extrasPicked = chosenExtras();
+      const directBag = { [kitItem.sku]: qty };
+      const stripeUrl = resolveStripeHostedUrl(directBag, authSession.user?.email, true, extrasPicked, state.promoCode);
+      state.bag = directBag;
+      state.extras = extrasPicked;
+      save();
+      const q = previewQuote(store, state);
+      if (stripeUrl && store.staticHosting) {
+        trackAdEvent('InitiateCheckout', { skus: [kitItem.sku], valueCents: q.total, checkoutProvider: 'stripe_payment_link' });
+        window.location.assign(stripeUrl);
+        return;
+      }
+      trackAdEvent('InitiateCheckout', { skus: [kitItem.sku], valueCents: q.total, checkoutProvider: 'dynamic_cart_checkout' });
+      window.location.assign('/checkout');
+    });
+    app.querySelector('[data-sticky-submit]')?.addEventListener('click', () => form.requestSubmit());
+    trackAdEvent('ViewContent', { sku: kitItem.sku, valueCents: kitItem.price });
   }
+
+  if (edition) return productPage(edition);
+  if (kit) return kitProductPage(kit);
   if (path === '/') {
     const featured = editions[0];
     const totalBoxPcsHome = featured.day31Build?.poolPieces || (Array.isArray(featured.doorBuilds) ? featured.doorBuilds.reduce((s, b) => s + (b.pieces || 0), 0) : 820);
@@ -2245,7 +2460,7 @@ export function mountStore(document, window, store) {
 
 if (typeof window !== 'undefined') {
   try {
-    const response = await fetch('/catalog.json?v=100');
+    const response = await fetch('/catalog.json?v=110');
     if (!response.ok) throw new Error('Catalog is unavailable.');
     mountStore(document, window, await response.json());
   } catch {

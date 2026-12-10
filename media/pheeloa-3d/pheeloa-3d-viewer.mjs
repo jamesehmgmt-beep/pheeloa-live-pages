@@ -404,12 +404,10 @@ function buildPhotoFrameGroup() {
   g.add(photoBack);
 
   const magnetMat = new THREE.MeshStandardMaterial({ color: '#d4d4d8', metalness: 0.92, roughness: 0.18 });
-  // Exact spec: 2x Ø22x3 mm silver N52 discs seated 100% flush with the top acrylic edge (y_top = -5.0), ZERO corner pins!
-  for (const mx of [-20, 20]) {
-    const topDisc = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 3.0, 28), magnetMat);
-    topDisc.position.set(mx, -6.5, 0);
-    g.add(topDisc);
-  }
+  // Exact spec: 1 single centered coaxial Ø22x6 mm N52 magnet stack (2 stacked Ø22x3 mm discs in 1 centered top bore) seated 100% flush with the top acrylic edge (y_top = -5.0), ZERO corner pins!
+  const topDisc = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 6.0, 32), magnetMat);
+  topDisc.position.set(0, -8.0, 0);
+  g.add(topDisc);
   return g;
 }
 
