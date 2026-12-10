@@ -31,7 +31,7 @@ export function mountStore(document, window, store) {
   const rawPath = window.location.pathname.replace(/\/$/, '') || '/';
   const path = rawPath === '/shop' ? '/' : rawPath;
   const searchParams = new URLSearchParams(window.location.search || '');
-  const utmStorageKey = 'brick-empire-utm:' + store.id;
+  const utmStorageKey = 'pheeloa-store-utm:' + store.id;
   let activeUtm = {};
   try {
     const savedUtm = JSON.parse(window.localStorage.getItem(utmStorageKey) ?? '{}');
@@ -91,7 +91,7 @@ export function mountStore(document, window, store) {
       if (typeof window.gtag === 'function') {
         window.gtag('event', eventName, { currency: store.currency, ...(valueUsd !== undefined ? { value: valueUsd } : {}), ...activeUtm });
       }
-      const eventsKey = 'brick-empire-funnel-events:' + store.id;
+      const eventsKey = 'pheeloa-store-funnel-events:' + store.id;
       const evList = JSON.parse(window.localStorage.getItem(eventsKey) ?? '[]');
       evList.unshift({ event: eventName, path, utm: activeUtm, ...payload, at: new Date().toISOString() });
       window.localStorage.setItem(eventsKey, JSON.stringify(evList.slice(0, 50)));
@@ -99,8 +99,8 @@ export function mountStore(document, window, store) {
   }
   const price = value => money(value, store.currency, locale);
   const label = text => html(text);
-  const storageKey = 'brick-empire-bag:' + store.id;
-  const authCacheKey = 'brick-empire-auth:' + store.id;
+  const storageKey = 'pheeloa-store-bag:' + store.id;
+  const authCacheKey = 'pheeloa-store-auth:' + store.id;
   const catalog = new Map([...editions, ...kits].map(item => [item.sku, item]));
   const state = { bag: {}, extras: [], country: offer.shipping.countries[0].code };
 
@@ -198,28 +198,24 @@ export function mountStore(document, window, store) {
   }
 
   function deliveryTimelineHtml() {
-    const d0 = formatShortDate(0);
-    const d1 = formatShortDate(1);
-    const d2 = formatShortDate(2);
-    const d5 = formatShortDate(5);
-    const d8 = formatShortDate(8);
-    return `<div class="gf-timeline" aria-label="Estimated delivery timeline">
+    const isTestCheckout = store.stripeCheckout?.activeMode !== 'live';
+    return `<div class="gf-timeline" aria-label="Estimated fulfillment timeline">
       <div class="gf-tl-step is-done">
         <div class="gf-tl-dot">🛒</div>
         <strong>${html(t('gfStepOrdered'))}</strong>
-        <small>${html(t('gfToday'))} (${html(d0)})</small>
+        <small>${isTestCheckout ? 'Stripe Test Mode' : 'Instant Confirmation'}</small>
       </div>
       <div class="gf-tl-line" aria-hidden="true"></div>
       <div class="gf-tl-step">
         <div class="gf-tl-dot">📦</div>
         <strong>${html(t('gfStepReady'))}</strong>
-        <small>${html(d1)} – ${html(d2)}</small>
+        <small>1–2 Business Days</small>
       </div>
       <div class="gf-tl-line" aria-hidden="true"></div>
       <div class="gf-tl-step">
         <div class="gf-tl-dot">🚚</div>
         <strong>${html(t('gfStepDelivered'))}</strong>
-        <small>${html(d5)} – ${html(d8)}</small>
+        <small>${html(offer.shipping?.estimate || '5–8 business days')}</small>
       </div>
     </div>`;
   }
@@ -266,13 +262,11 @@ export function mountStore(document, window, store) {
   }
 
   function renderShowcaseOrReviewCard(r) {
-    const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)));
     if (r.image) {
       return `<article class="gf-review-card has-photo">
         <div class="gf-review-media"><img src="${html(r.image)}" alt="${html(r.alt || r.title)}" width="800" height="800" loading="lazy"></div>
         <div class="gf-review-body">
           <div class="gf-review-top">
-            <span class="stars">${stars}</span>
             ${r.badge ? `<span class="gf-review-badge is-live">${html(r.badge)}</span>` : ''}
           </div>
           <h3>${label(r.title)}</h3>
@@ -281,6 +275,7 @@ export function mountStore(document, window, store) {
         </div>
       </article>`;
     }
+    const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)));
     return `<article class="gf-review-card">
       <div class="gf-review-top">
         <span class="stars">${stars}</span>
@@ -293,14 +288,14 @@ export function mountStore(document, window, store) {
   }
 
   function getReviewsForStore() {
-    const revKey = 'brick-empire-reviews:' + store.id;
+    const revKey = 'pheeloa-store-reviews:' + store.id;
     let saved = [];
     try {
       const parsed = JSON.parse(window.localStorage.getItem(revKey) ?? '[]');
       if (Array.isArray(parsed)) saved = parsed;
     } catch { /* ignore */ }
     const cardsList = Array.isArray(store.showcaseCards) && store.showcaseCards.length
-      ? store.showcaseCards.map(c => ({ ...c, rating: 5 }))
+      ? store.showcaseCards.map(c => ({ ...c }))
       : [];
     return [...saved, ...cardsList];
   }
@@ -316,7 +311,7 @@ export function mountStore(document, window, store) {
       ? `<a class="action shrine-cta-pill" href="${html(ctaHref)}">${html(t('heroClaimCta', { price: price(edition.price) }))}</a>`
       : `<a class="action shrine-cta-pill" href="#buy-box">I WANT IT NOW — ${html(price(edition.price))} ↑</a>`;
 
-    const marqueeItems = '<span>STICKS 26 CM STRAIGHT OUT</span><span>✦</span><span>HIDDEN RECESSED INNER MAGNET CUP</span><span>✦</span><span>ZERO CLIPS OR PLASTIC OUTSIDE</span><span>✦</span><span>90° VERTICAL SNEAKERS · WATCHES · PLUSHIES</span><span>✦</span><span>24-KEY RGB REMOTE + APP</span><span>✦</span><span>90-DAY WALL-SAFE GUARANTEE</span><span>✦</span>';
+    const marqueeItems = '<span>STICKS 26 CM STRAIGHT OUT</span><span>✦</span><span>HIDDEN RECESSED INNER MAGNET CUP</span><span>✦</span><span>ZERO CLIPS OR PLASTIC OUTSIDE</span><span>✦</span><span>90° VERTICAL SNEAKERS · WATCHES · PLUSHIES</span><span>✦</span><span>13-KEY RGB REMOTE + APP</span><span>✦</span><span>90-DAY WALL-SAFE GUARANTEE</span><span>✦</span>';
 
     return `
       <section class="shrine-marquee" aria-label="Product highlights">
@@ -328,7 +323,7 @@ export function mountStore(document, window, store) {
           <div class="shrine-metric-ring"><span>26cm</span><small>OUTWARD</small></div>
           <div>
             <h3>Sticks Straight Out (Not Against Wall)</h3>
-            <p>Only the narrow 11.2 × 5.5 cm back end touches drywall—the 26 cm bar projects straight outward like a diving board so shoes, watches, and plushies face outward and spin 360° with 15 cm of clear wall room.</p>
+            <p>Only the narrow 11.2 × 5.5 cm back end touches drywall—the 26 cm bar projects straight outward like a diving board so shoes, watches, and plushies face outward and spin 360° at the 198 mm coil axis (~14 cm rear-heel wall clearance).</p>
           </div>
         </div>
         <div class="shrine-metric-card">
@@ -356,41 +351,41 @@ export function mountStore(document, window, store) {
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 01</span>
-              <img src="/media/pheeloa/07_Setup_WallMount_Safety_1x1.jpg" alt="Hands sliding the Matte Black Pheeloa diving-board wall bar onto its flush wall cleat" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa/step_01_drop_magnets_1x1.jpg" alt="Fingers dropping 1 to 4 shiny silver N52 disc magnets into the Recessed Inner Magnet Cup with raised anti-slip rim" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Mount 26 cm Outward Diving-Board Bar</h3>
-              <p>Secure the narrow 11.2 cm hidden cleat in 60 seconds (dry 3M VHB strips for ≤350g or 2 drywall anchors for sneakers) and slide the 26 cm outward bar into place so items float 15 cm clear of the wall.</p>
+              <h3>Drop 1–4 Magnets in Recessed Cup</h3>
+              <p>Drop 1 to 4 silver N52 disc magnets into the Recessed Inner Magnet Cup—its raised circular wall locks stacked discs together so they never slip sideways.</p>
             </div>
           </article>
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 02</span>
-              <img src="/media/pheeloa-reviews/rev_04_snaptube_closeup.jpg" alt="Hands placing the sleek silver Recessed Inner Magnet Cup holding stacked silver N52 disc magnets inside a sneaker heel cavity" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa-reviews/rev_04_snaptube_closeup.jpg" alt="Hands slipping the Recessed Inner Magnet Cup inside a sneaker heel cavity with zero outside clips" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Nest 1–4 Discs in Recessed Cup (Zero Slip)</h3>
-              <p>Drop 1 to 4 shiny silver N52 disc magnets into the Recessed Inner Magnet Cup—its raised circular rim locks stacked magnets coaxially so they can never slide or shear sideways off each other.</p>
+              <h3>Slip Inside Heel, Plushie, or Watch Loop</h3>
+              <p>Tuck the cup inside your sneaker's back heel cavity, inside a plushie, or inside a closed watch bracelet loop—leaving zero clips or plastic on the outside.</p>
             </div>
           </article>
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 03</span>
-              <img src="/media/pheeloa/04_How_Strength_Adjusts_1x1.jpg" alt="Diagram showing outward diving-board bar, 90-degree vertical-down sneaker, and Hidden Recessed Inner Magnet Cup tucked inside the heel" width="800" height="800" loading="lazy">
+              <img src="/media/pheeloa/07_Setup_WallMount_Safety_1x1.jpg" alt="Hands sliding the sharp 90-degree Matte Black Pheeloa outward bar onto its hidden flush wall cleat on an open wall" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Tuck Inside Heel, Watch Loop, or Plushie</h3>
-              <p>Slip the Recessed Inner Cup inside the sneaker's back heel cavity (upward magnetic pull pins it tight against the inner heel roof!), inside a closed watch bracelet loop, or hidden inside a plushie.</p>
+              <h3>Slide Sharp 90° Flat-Light Bar Onto Wall</h3>
+              <p>Mount the compact 10.4 cm (104 mm) 6061-T6 hidden cleat on any flat open wall in 60 seconds and slide the sharp 90° outward bar flush so it sticks 26 cm straight out.</p>
             </div>
           </article>
           <article class="shrine-how-step-card">
             <div class="shrine-how-step-media">
               <span class="shrine-step-pill">Step 04</span>
-              <img src="/media/pheeloa/05_Internal_XRay_CAD_1x1.jpg" alt="X-ray engineering cutaway of outward diving-board aluminum spine, N52 safety ring, copper coil, and hidden inner heel magnet cup" width="800" height="800" loading="lazy">
+              <img src="${edition.sku === 'PHL-WHT-V3' ? '/media/pheeloa/02_Hero_AltColor_1x1.jpg' : '/media/pheeloa/01_Hero_Primary_1x1.jpg'}" alt="Floating item hovering across 22 mm of pure empty air below the 100% flat flush RGBIC light" width="800" height="800" loading="lazy">
             </div>
             <div class="shrine-how-step-copy">
-              <h3>Pure-Air Float + Upward Power-Off Catch</h3>
-              <p>Hold the heel ~22 mm below the glowing lens for 1 second and let go—zero clips or plastic show outside! If house power ever cuts out, the internal N52 ring pulls your item safely upward.</p>
+              <h3>Hold 2 cm Under Flat Light &amp; Float</h3>
+              <p>Hold your item ~22 mm under the flat flush bottom light for 1 second—upward magnetic pull pins the cup inside the heel roof for pure mid-air float.</p>
             </div>
           </article>
         </div>
@@ -403,10 +398,10 @@ export function mountStore(document, window, store) {
           <h2>${html(t('gfStoryHeading'))}</h2>
           <p>Nothing ever clips onto the outside of your sneaker or plushie. You simply nest 1 to 4 silver N52 disc magnets inside the <strong>Recessed Inner Magnet Cup</strong> (so stacked discs can never slip sideways) and tuck it <strong>inside</strong> the item:</p>
           <div class="shrine-tier-mini-table">
-            <div><strong>1 Disc / Mini Magnet</strong><span>Collectible Plushie (45–140g) · 100% hidden inside hat/seam, pure empty air outside</span></div>
-            <div><strong>2 Nested Silver Discs</strong><span>Stainless Wristwatch / 4×6 Frame (140–240g) · Nestled inside closed bracelet loop</span></div>
-            <div><strong>3 Nested Silver Discs</strong><span>Low-Top / Runner Sneaker (240–520g) · Tucked inside back heel cavity, 90° vertical hang</span></div>
-            <div><strong>4 Nested Silver Discs</strong><span>Size 14 High-Top Grail (520–779g) · Upward magnetic pull pins cup inside heel roof</span></div>
+            <div><strong>1 Silver N52 Disc</strong><span>Collectible Plushies (45–160g) · 100% hidden inside beanie/seam, pure empty air outside</span></div>
+            <div><strong>2 Nested Silver Discs</strong><span>Wristwatches &amp; 4×6 Photo Blocks (160–300g) · Pressed inside closed watch bracelet loop or top slot</span></div>
+            <div><strong>3 Nested Silver Discs</strong><span>Low-Top &amp; Mid-Top Sneakers (300–540g) · Tucked inside back heel cavity, 90° vertical hang</span></div>
+            <div><strong>4 Nested Silver Discs</strong><span>Size 14 High-Top Sneakers (540–779g) · Upward magnetic pull pins cup inside heel roof (+2 spares left)</span></div>
           </div>
           <div class="hero-actions">${buyActionHtml}</div>
         </div>
@@ -420,8 +415,8 @@ export function mountStore(document, window, store) {
           <p>No bulky C-shaped plastic desk leg blocking your collectible, and no black magnet puck sticking out of the bottom. Everything sits 100% sealed above a continuous 2.4 mm frosted optical diffuser:</p>
           <ul class="gf-check-list">
             <li>✓ <strong>6063-T5 Aluminum Structural Spine:</strong> Zero sag, 4.5× bump safety factor</li>
-            <li>✓ <strong>56mm N52 Ring + Coaxial Copper Coil:</strong> Silent mid-air height lock + upward power-off safety catch</li>
-            <li>✓ <strong>16M Color RGBIC Light Screen:</strong> Controlled via iOS/Android App + included white 24-key RGB color remote</li>
+            <li>✓ <strong>Ø60×24×15mm N52 Ring + Coaxial Copper Coil:</strong> Silent mid-air height lock + upward power-off safety catch</li>
+            <li>✓ <strong>16M Color RGBIC Light Screen:</strong> Controlled via iOS/Android App + included white 13-key RGB color remote</li>
           </ul>
           <div class="hero-actions">${buyActionHtml}</div>
         </div>
@@ -434,10 +429,10 @@ export function mountStore(document, window, store) {
           <h2>Everything Included in Every Pheeloa™ Box</h2>
           <p>Unbox, mount the hidden cleat in 60 seconds, nest 1–4 silver N52 discs in the Recessed Inner Magnet Cup, tuck it inside your item, and float immediately across 22 mm of pure empty air:</p>
           <ul class="gf-check-list">
-            <li>✓ <strong>1× Pheeloa Outward 26 cm Diving-Board Wall Bar</strong> (Matte Black or Matte White, flush 11.2×5.5 cm wall end, frosted RGBIC lens)</li>
-            <li>✓ <strong>1× Hidden Aluminum Wall Cleat</strong> + 4× Dry 3M VHB Strips + 2× Screws &amp; Drywall Anchors</li>
-            <li>✓ <strong>Recessed Inner Magnet Cup + 6 Silver N52 Magnets:</strong> Stepped Brushed-Silver &amp; Silicone Anti-Slip Inner Cup + 5× Stackable Ø22×3mm N52 Discs + 1× 12mm Mini Plush Magnet (100% hidden inside shoes &amp; plushies; visible inside closed watch band)</li>
-            <li>✓ <strong>1× White 24-Key RGB Color-Dot Remote</strong> + Free Bluetooth Color App + 2m Rear USB-C Power Adapter</li>
+            <li>✓ <strong>1× Pheeloa Sharp-90° Outward 26 cm Wall Bar</strong> (Matte Black or Matte White, flush 11.2×5.5 cm wall end, 100% flat flush RGBIC lens)</li>
+            <li>✓ <strong>1× Hidden 6061-T6 Aluminum Wall Cleat</strong> + 4× Dry 3M VHB Strips + 2× #10 M4.8×38mm Screws &amp; Self-Drilling Zinc Auger Anchors (400 N pair)</li>
+            <li>✓ <strong>Recessed Inner Magnet Cup + 6× Silver N52 Discs:</strong> Machined Brushed-Silver Raised-Rim Anti-Slip Inner Cup + 6× Stackable Ø22×3mm N52 Discs (1–4 in cup + 2 spares; 100% hidden inside shoes &amp; plushies, visible inside closed watch band)</li>
+            <li>✓ <strong>1× White 13-Key RGB Color-Dot Remote</strong> + Free Bluetooth Color App + 12V Wall Power Adapter &amp; 2m Braided USB-C Cable</li>
           </ul>
           <div class="hero-actions">${buyActionHtml}</div>
         </div>
@@ -488,7 +483,7 @@ export function mountStore(document, window, store) {
             </thead>
             <tbody>
               <tr><td>Mounts Flush on Wall (Zero Desk Clutter &amp; Zero Bulky C-Frame Arm)</td><td class="is-us">✓</td><td>—</td></tr>
-              <tr><td>100% Hole-Free Frosted RGBIC Bottom Light Screen (App + 24-Key RGB Remote)</td><td class="is-us">✓</td><td>—</td></tr>
+              <tr><td>100% Hole-Free Frosted RGBIC Bottom Light Screen (App + 13-Key RGB Remote)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Hidden Recessed Inner Magnet Cup (100% Inside Shoe/Plushie, Zero Outside Plastic Clips, Zero Slip)</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Internal Extruded 6063-T5 Aluminum Structural Cantilever Spine</td><td class="is-us">✓</td><td>—</td></tr>
               <tr><td>Dry 3M VHB Strips + Drywall Anchors Included (Zero Liquid Glue)</td><td class="is-us">✓</td><td>—</td></tr>
@@ -499,10 +494,41 @@ export function mountStore(document, window, store) {
         </div>
       </section>
 
+      <section id="sku-specs" class="shell section gf-compare-sec">
+        <div class="section-head gf-center-head">
+          <p class="kicker">Exact Millimeter &amp; Inch Measurements · Packaging &amp; SKU Catalog</p>
+          <h2>Technical Dimensions, Weight Ladder &amp; Box SKU Specifications</h2>
+        </div>
+        <div class="gf-compare-wrap">
+          <table class="gf-compare-table">
+            <thead>
+              <tr>
+                <th>Specification / Measurement</th>
+                <th class="is-us">Metric (mm / g)</th>
+                <th>Imperial / SKU Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Primary Wall Bar SKUs</strong></td><td class="is-us"><code>PHL-BLK-V3</code> · <code>PHL-WHT-V3</code></td><td>Matte Black &amp; Matte White ($89 MSRP · 2/3/4-Pack Bundles)</td></tr>
+              <tr><td><strong>Outward Wall Bar Dimensions (L × W × H)</strong></td><td class="is-us">260 × 112 × 55 mm</td><td>10.24 × 4.41 × 2.17 in (Sharp 90° Architectural Corners)</td></tr>
+              <tr><td><strong>Flush Frosted RGBIC Light Lens</strong></td><td class="is-us">235.5 × 105.0 × 2.4 mm</td><td>9.27 × 4.13 × 0.09 in (100% Flat Flush · 0.0 mm Protrusion)</td></tr>
+              <tr><td><strong>Levitation Center &amp; Pure-Air Hover Gap</strong></td><td class="is-us">198 mm out · 22 mm air gap</td><td>7.80 in from wall · 0.87 in gap (16–25 mm STM32 Auto-Zero Trim)</td></tr>
+              <tr><td><strong>Assembled Bar Net Weight &amp; Spine</strong></td><td class="is-us">1,042 g · 6063-T5 Spine</td><td>2.30 lb (36.8 oz) · 78×26×2.5 mm U-Channel + UL94 V-0 Shell</td></tr>
+              <tr><td><strong>Hidden Recessed Inner Cup + 6× N52 Discs</strong></td><td class="is-us">Ø30 × 16 mm Cup · Ø22 × 3 mm Discs</td><td>14.8 g 6061-T6 Cup (ID 22.5 mm) + 6× 8.6 g Triple-Nickel N52 Magnets</td></tr>
+              <tr><td><strong>Payload Weight Ladder (1 to 4 Discs)</strong></td><td class="is-us">45 g – 779 g Verified</td><td>1 Disc: 45–160g · 2: 160–300g · 3: 300–540g · 4: 540–779g (+2 Spares)</td></tr>
+              <tr><td><strong>6061-T6 Slide-Lock Cleat &amp; Fasteners</strong></td><td class="is-us">104.0 × 49.5 × 10.5 mm (52 g)</td><td>4× 3M VHB (&le;350g Tile/Glass) + 2× #10 M4.8×38 Screws &amp; Ø14×36 Zinc Anchors (400 N / 90 lbf Pair)</td></tr>
+              <tr><td><strong>Power, Cable &amp; 13-Key Wireless Remote</strong></td><td class="is-us">12V ⎓ 2.0A (24W) · 2.0 m USB-C</td><td>0.12W Steady Hold (&le;6W RGBIC) · 98.4×32.4×6.5 mm (24 g) 13-Key Remote + App</td></tr>
+              <tr><td><strong>Retail Gift Box &amp; Master Case Pack</strong></td><td class="is-us">310 × 165 × 105 mm · 1,480 g Gross</td><td>12.20 × 6.50 × 4.13 in (3.26 lb w/ 8 mm EVA Tray) · 8-Unit Master: 645×350×235 mm (12.6 kg)</td></tr>
+              <tr><td><strong>Accessory Add-On SKUs</strong></td><td class="is-us"><code>PHL-PHOTO-4X6</code> · <code>PHL-CARRIER-KIT</code> · <code>PHL-MAGSTACK-6</code></td><td>4×6 Block: 152×102×24 mm (222 g, $19) · Extra Cleat Kit ($24) · Extra Cup + 6× N52 ($12)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="reviews" class="shell section gf-reviews-sec">
         <div class="gf-reviews-header">
           <div>
-            <p class="kicker">6 Room Setups &amp; Customer Reviews</p>
+            <p class="kicker">6 Room Setups &amp; Multi-Item Showcase</p>
             <h2>${html(t('gfReviewsHeading'))}</h2>
             <p class="muted">${html(t('gfReviewsSub'))}</p>
           </div>
@@ -554,16 +580,16 @@ export function mountStore(document, window, store) {
             <p><strong>The magnet sits 100% on the INSIDE—never on the outside—so nothing stands between your floating collectible and the glowing light bar except 22 mm of pure empty air.</strong> First, you drop <strong>1 to 4 shiny Ø22×3 mm silver N52 disc magnets</strong> into the <strong>Recessed Inner Magnet Cup</strong>; its raised circular cup wall locks stacked magnets coaxially so they can never shear or slide sideways off each other. Second, you slip that cup <strong>inside the sneaker's back heel cavity</strong> (or tuck it 100% hidden inside a plushie's hat/seam, or nestle it visibly inside the closed bracelet loop of a wristwatch). Because the wall bar's magnetic field pulls <strong>straight UPWARD (↑)</strong>, the Recessed Inner Cup pins itself tightly upward against the inside roof of the sneaker's heel—lifting the entire 90° vertical-down shoe from the inside so nothing ever falls out and zero plastic shows outside.</p>
           </details>
           <details><summary>How does the bar mount on the wall—does my item face outward into the room or press against drywall?</summary>
-            <p><strong>Only the narrow 11.2 × 5.5 cm back end touches your wall, while the 26 cm bar projects straight outward perpendicular (90°) into the room like a diving board.</strong> Your floating sneaker, wristwatch, plushie, or 4×6 acrylic photo hangs ~15 cm out in open room air facing outward into the room—so even Men's Size 14 high-tops spin 360° freely without ever rubbing or touching your painted drywall.</p>
+            <p><strong>Only the narrow 11.2 × 5.5 cm back end touches your wall, while the 26 cm bar projects straight outward perpendicular (90°) into the room like a diving board.</strong> Your floating sneaker, wristwatch, plushie, or 4×6 acrylic photo hangs at the 198 mm coil axis (~14 cm clear of the wall) in open room air facing outward into the room—so even Men's Size 14 high-tops spin 360° freely without ever rubbing or touching your painted drywall.</p>
           </details>
           <details><summary>What exactly is included inside every Pheeloa™ box?</summary>
-            <p>Every box includes: (1) 1× Pheeloa 26 cm outward diving-board wall bar with flush hole-free RGBIC light lens, (2) 1× hidden anodized aluminum slide-lock wall cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors (zero liquid glue), (3) 1× sleek brushed-silver &amp; silicone Recessed Inner Magnet Cup + 5× stackable Ø22×3 mm silver N52 disc magnets + 1× 12 mm mini plush magnet, and (4) 1× white 24-key RGB color-dot wireless remote + free iOS/Android RGBIC app + 2m USB-C power adapter.</p>
+            <p>Every box includes: (1) 1× Pheeloa 26 cm sharp-90° outward diving-board wall bar with 100% flat flush RGBIC light lens, (2) 1× hidden anodized 6061-T6 aluminum slide-lock wall cleat with 4× dry 3M VHB strips + 2× #10 M4.8×38 mm pan-head screws &amp; heavy-duty self-drilling zinc auger drywall anchors (400 N pair, zero liquid glue), (3) 1× sleek brushed-silver Recessed Inner Magnet Cup + 6× stackable Ø22×3 mm silver N52 disc magnets (1 disc: 45–160g; 2 discs: 160–300g; 3 discs: 300–540g; 4 discs: 540–779g + 2 spares), and (4) 1× white 13-key RGB color-dot wireless remote + free iOS/Android RGBIC app + 12V wall power adapter &amp; 2m braided USB-C bar cable.</p>
           </details>
           <details><summary>Do I ever glue or clip anything onto the outside of my sneakers, watches, or plushies?</summary>
             <p><strong>Zero glue and zero external clips on your collectibles.</strong> The soft-rimmed Recessed Inner Magnet Cup slips inside a sneaker's heel pocket, nestles inside a closed wristwatch bracelet loop, or tucks inside a plushie's hat/seam in 2 seconds and lifts right out whenever you want to wear or swap items.</p>
           </details>
           <details><summary>Will peel-and-stick hold heavy sneakers safely on painted drywall?</summary>
-            <p>On smooth tile, glass, or finished cabinetry with light collectibles (&le;350g), the 4 dry 3M VHB strips hold cleanly with zero holes. For painted drywall or sneakers (350g–779g), use the 2 included screws and drywall anchors through the aluminum cleat for a rock-solid 5.4× safety factor.</p>
+            <p>On smooth tile, glass, or finished cabinetry with light collectibles (&le;350g), the 4 dry 3M VHB strips hold cleanly with zero holes. For painted drywall or sneakers (350g–779g), use the 2 included #10 screws and self-drilling zinc auger drywall anchors through the 6061-T6 aluminum cleat for a 400 N pair rating (5.46× static safety factor).</p>
           </details>
           <details><summary>${html(t('faqMissingQ'))}</summary>
             <p>${html(t('faqMissingA'))}</p>
@@ -593,7 +619,7 @@ export function mountStore(document, window, store) {
           tag: 'Customer Review'
         };
         if (!entry.title || !entry.body || !entry.author) return;
-        const revKey = 'brick-empire-reviews:' + store.id;
+        const revKey = 'pheeloa-store-reviews:' + store.id;
         try {
           const prev = JSON.parse(window.localStorage.getItem(revKey) ?? '[]');
           const next = [entry, ...(Array.isArray(prev) ? prev : [])].slice(0, 20);
@@ -733,10 +759,10 @@ export function mountStore(document, window, store) {
     <a class="card" href="${editionCards ? productUrl(item) : kitUrl(item)}">
       <div class="card-media">${photo(editionCards ? item.gallery[0] : { src: item.image, alt: item.name }, true)}</div>
       <div class="card-copy">
-        <div class="rating-row"><span class="stars" aria-label="4.9 / 5">★★★★★</span> <strong>4.9</strong> <span class="muted">· ${html(t('cardWaveBadge'))}</span></div>
+        <div class="rating-row"><strong>✦ ${html(editionCards ? t('cardWaveBadge') : (item.badge || 'Accessory Add-On · Bar Not Included'))}</strong></div>
         <p class="kicker">${editionCards
           ? html(item.format === 'collector-set' ? t('cardSetKicker', { count: item.doors.length }) : t('cardCalendarKicker', { count: item.doors.length }))
-          : html(t('cardPieces', { pieces: item.pieces }))}</p>
+          : html(item.kicker || 'Compatible With All Pheeloa Wall Bars')}</p>
         <h3>${label(item.name)}</h3>
         <p class="card-desc">${label(item.description)}</p>
         <div class="card-cta"><span class="card-price">${price(item.price)}</span><span class="cta-link">${html(t('cardCta'))} <span class="arrow" aria-hidden="true">→</span></span></div>
@@ -780,7 +806,7 @@ export function mountStore(document, window, store) {
         <div class="day31-copy">
           <p class="kicker">${html(isSet ? t('day31ShowcaseKickerSet') : t('day31ShowcaseKickerCalendar'))}</p>
           <h3>${label(d31.title)}</h3>
-          <p>${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))}${hasCad3d ? ` · ${d31.poolPercent}%` : ' · 25mm Pure Empty Air Gap'}</p>
+          <p>${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))}${hasCad3d ? ` · ${d31.poolPercent}%` : ' · 22mm Pure Empty Air Gap'}</p>
           <div class="spec-pills">
             <li>${isSet ? '🧲' : '🧩'} ${html(t('cardPieces', { pieces: d31.pieces.toLocaleString(locale) }))}</li>
             <li>✓ ${hasCad3d ? `${d31.poolPercent}%` : 'Hidden Recessed Inner Magnet Cup'}</li>
@@ -794,7 +820,7 @@ export function mountStore(document, window, store) {
           <button type="button" class="cad-door-card" data-cad-card="${idx}" aria-label="${html(bLabel)} ${String(d.number).padStart(2, '0')}: ${html(d.title)}">
             <div class="cad-door-img">
               <span class="cad-door-badge">${html(bLabel)} ${String(d.number).padStart(2, '0')}</span>
-              <span class="cad-pcs-pill">${html(t('cardPieces', { pieces: d.pieces }))}</span>
+              ${hasCad3d ? `<span class="cad-pcs-pill">${html(t('cardPieces', { pieces: d.pieces }))}</span>` : ''}
               <img src="${html(d.image)}" alt="${html(d.title)}" width="420" height="420" loading="lazy">
             </div>
             <div class="cad-door-meta">
@@ -807,23 +833,23 @@ export function mountStore(document, window, store) {
         <div class="cad-lightbox-inner">
           <div class="cad-lightbox-top">
             <strong data-modal-kicker>${html(bLabel)} 01</strong>
-            <div class="cad-mode-switch" data-cad-mode-wrap hidden>
+            ${hasCad3d ? `<div class="cad-mode-switch" data-cad-mode-wrap hidden>
               <button type="button" class="cad-mode-btn is-active" data-cad-mode="photo">📸 Studio Render</button>
               <button type="button" class="cad-mode-btn" data-cad-mode="3d">🧊 Interactive 360° 3D</button>
-            </div>
+            </div>` : ''}
             <button type="button" class="secondary-btn" data-modal-close>${html(t('modalClose'))}</button>
           </div>
           <div class="cad-lightbox-body">
             <div class="cad-lightbox-stage">
               <img data-modal-img src="" alt="" width="800" height="800">
-              <div class="cad-3d-canvas-wrap" data-modal-3d-wrap hidden>
+              ${hasCad3d ? `<div class="cad-3d-canvas-wrap" data-modal-3d-wrap hidden>
                 <span class="cad-3d-status" data-modal-3d-status>Drag to rotate 360° · Scroll to zoom</span>
-              </div>
+              </div>` : ''}
             </div>
             <div class="cad-lightbox-info">
               <h3 data-modal-title></h3>
               <p class="muted" data-modal-specs></p>
-              <div class="cad-step-box" data-modal-step-box hidden>
+              ${hasCad3d ? `<div class="cad-step-box" data-modal-step-box hidden>
                 <div class="cad-step-head">
                   <span>Interactive 3D Assembly Steps</span>
                   <span data-modal-step-label>All Steps</span>
@@ -837,7 +863,7 @@ export function mountStore(document, window, store) {
               <div class="cad-file-links" data-modal-links hidden>
                 <a data-link-ldr href="#" target="_blank" rel="noopener">Download .LDR CAD</a>
                 <a data-link-bom href="#" target="_blank" rel="noopener">Verified Part BOM (.CSV)</a>
-              </div>
+              </div>` : ''}
               <div class="cad-lightbox-nav">
                 <button type="button" class="secondary-btn" data-modal-prev>${html(t('modalPrev'))}</button>
                 <button type="button" class="action" data-modal-next>${html(t('modalNext'))}</button>
@@ -947,7 +973,7 @@ export function mountStore(document, window, store) {
         title: d.title,
         specs: hasCad3d
           ? `${t('cardPieces', { pieces: d.pieces })}${d.colors ? ` · ${d.colors} colors` : ''}${d.steps ? ` · ${d.steps} steps` : ''}`
-          : `${t('cardPieces', { pieces: d.pieces })} · 26 cm Outward Flush Bar · 25mm Pure Empty Air`,
+          : `${t('cardPieces', { pieces: d.pieces })} · 26 cm Outward Flush Bar · 22mm Pure Empty Air`,
         image: d.image,
         ldrUrl: d.ldrUrl || '',
         bomUrl: d.bomUrl || ''
@@ -981,10 +1007,10 @@ export function mountStore(document, window, store) {
 
     async function sync3dModel(cur) {
       const mySeq = ++loadSeq;
-      if (viewMode !== '3d' || !cur.ldrUrl) {
-        wrap3d.hidden = true;
+      if (viewMode !== '3d' || !cur.ldrUrl || !wrap3d) {
+        if (wrap3d) wrap3d.hidden = true;
         imgEl.hidden = false;
-        stepBox.hidden = true;
+        if (stepBox) stepBox.hidden = true;
         return;
       }
       imgEl.hidden = true;
@@ -1041,9 +1067,11 @@ export function mountStore(document, window, store) {
       stepLabel.textContent = `Step ${clamped} / ${total}`;
       if (sharedCad3dRuntime) sharedCad3dRuntime.applyStepFilter(clamped - 1);
     };
-    stepSlider.addEventListener('input', () => applySliderStep(stepSlider.value));
-    modal.querySelector('[data-step-prev]').addEventListener('click', () => applySliderStep(Number(stepSlider.value) - 1));
-    modal.querySelector('[data-step-next]').addEventListener('click', () => applySliderStep(Number(stepSlider.value) + 1));
+    if (stepSlider) {
+      stepSlider.addEventListener('input', () => applySliderStep(stepSlider.value));
+      modal.querySelector('[data-step-prev]')?.addEventListener('click', () => applySliderStep(Number(stepSlider.value) - 1));
+      modal.querySelector('[data-step-next]')?.addEventListener('click', () => applySliderStep(Number(stepSlider.value) + 1));
+    }
 
     const renderModal = idx => {
       activeIdx = (idx + items.length) % items.length;
@@ -1053,17 +1081,17 @@ export function mountStore(document, window, store) {
       modal.querySelector('[data-modal-specs]').textContent = cur.specs;
       imgEl.src = cur.image;
       imgEl.alt = cur.title;
-      modeWrap.hidden = !cur.ldrUrl;
+      if (modeWrap) modeWrap.hidden = !cur.ldrUrl;
       if (!cur.ldrUrl && viewMode === '3d') viewMode = 'photo';
       for (const b of modeBtns) b.classList.toggle('is-active', b.dataset.cadMode === viewMode);
-      if (cur.ldrUrl || cur.bomUrl) {
-        linksBox.hidden = false;
-        linkLdr.href = cur.ldrUrl || '#';
-        linkLdr.hidden = !cur.ldrUrl;
-        linkBom.href = cur.bomUrl || '#';
-        linkBom.hidden = !cur.bomUrl;
-      } else {
-        linksBox.hidden = true;
+      if (linksBox) {
+        if (cur.ldrUrl || cur.bomUrl) {
+          linksBox.hidden = false;
+          if (linkLdr) { linkLdr.href = cur.ldrUrl || '#'; linkLdr.hidden = !cur.ldrUrl; }
+          if (linkBom) { linkBom.href = cur.bomUrl || '#'; linkBom.hidden = !cur.bomUrl; }
+        } else {
+          linksBox.hidden = true;
+        }
       }
       if (typeof modal.showModal === 'function' && !modal.open) modal.showModal();
       else modal.setAttribute('open', '');
@@ -1133,7 +1161,7 @@ export function mountStore(document, window, store) {
         <section class="purchase shrine-purchase" id="buy-box">
           <div class="shrine-top-meta">
             <span class="shrine-hot-pill">${html(t('gfPickBadge'))}</span>
-            <a href="#reviews" class="shrine-rating-inline"><span class="stars" aria-label="4.9 / 5">★★★★★</span> <strong>4.9</strong> <span class="muted">· Collector Rated</span></a>
+            <a href="#reviews" class="shrine-rating-inline"><strong>6 Room Setups</strong> <span class="muted">· Shoes, Watches, Plushies &amp; Photos ↓</span></a>
           </div>
 
           <h1 class="shrine-pdp-title">PHEELOA™ FLOATING WALL BAR</h1>
@@ -1193,7 +1221,7 @@ export function mountStore(document, window, store) {
               <button class="shrine-buynow-btn" type="button" data-buy-now>BUY IT NOW</button>
             </div>
 
-            <p class="shrine-delivery-line">🚚 Get it between <strong>${html(d5)}</strong> and <strong>${html(d8)}</strong> · <span data-selection>${price(defaultQuote.merchandise)}</span> selected</p>
+            <p class="shrine-delivery-line">🚚 Insured tracked shipping (<strong>${html(offer.shipping?.estimate || '5–8 business days')}</strong>)${store.stripeCheckout?.activeMode !== 'live' ? ' · <em>Stripe Test Mode</em>' : ''} · <span data-selection>${price(defaultQuote.merchandise)}</span> selected</p>
 
             <div class="shrine-addons-box">
               <div class="shrine-addons-head">UPGRADE &amp; SAVE (OPTIONAL ADD-ONS)</div>
@@ -1215,7 +1243,8 @@ export function mountStore(document, window, store) {
 
           <div class="gf-inline-faqs shrine-accordions">
             <details><summary>🧲 Hidden Recessed Inner Magnet Cup (100% Inside · Zero Slip)</summary><p>Drop <strong>1 to 4 shiny Ø22×3 mm silver N52 disc magnets</strong> into the Recessed Inner Cup's raised circular rim so stacked magnets never slip sideways—then tuck it <strong>inside</strong> your sneaker's heel cavity (upward magnetic pull pins it against the inner heel roof!), inside a closed watch bracelet loop, or hidden inside a plushie.</p></details>
-            <details><summary>📦 What's Included in Every Box (Zero Liquid Glue)</summary><p>1× Pheeloa 26 cm outward diving-board wall bar (flush 11.2×5.5 cm wall end, frosted RGBIC light lens), 1× hidden aluminum slide-lock cleat with 4× dry 3M VHB strips + 2× screws &amp; drywall anchors, 1× Recessed Inner Magnet Cup + 5× silver N52 disc magnets + 1× 12 mm mini plush magnet, white 24-key RGB color-dot wireless remote, Bluetooth color app, and 2m USB-C power adapter.</p></details>
+            <details><summary>📦 What's Included in Every Box (Zero Liquid Glue)</summary><p>1× Pheeloa 26 cm sharp-90° outward diving-board wall bar (flush 11.2×5.5 cm wall end, 100% flat flush RGBIC light lens), 1× hidden 6061-T6 aluminum slide-lock cleat with 4× dry 3M VHB strips + 2× #10 M4.8×38 mm screws &amp; self-drilling zinc auger drywall anchors (400 N pair), 1× Recessed Inner Magnet Cup + 6× Ø22×3 mm silver N52 disc magnets (1–4 in cup + 2 spares), white 13-key RGB color-dot wireless remote, Bluetooth color app, 12V wall power adapter, and 2m braided USB-C bar cable.</p></details>
+            <details><summary>📏 Full SKU &amp; Exact Measurements (mm / in / g / Box)</summary><p><strong>SKU:</strong> <code>${html(edition.sku)}</code> (${label(edition.swatchLabel)}) · <strong>Bar:</strong> 260 × 112 × 55 mm (10.24 × 4.41 × 2.17 in), 1,042 g (2.30 lb) net · <strong>Flush Lens:</strong> 235.5 × 105.0 × 2.4 mm · <strong>Hover Center &amp; Gap:</strong> 198 mm out from wall, 22 mm pure-air gap · <strong>Inner Cup &amp; Magnets:</strong> Ø30 × 16 mm 6061-T6 Al cup (14.8 g) + 6× Ø22 × 3 mm N52 discs (8.6 g each; floats 45–779 g / 0.10–1.72 lb) · <strong>Cleat:</strong> 104 × 49.5 × 10.5 mm 6061-T6 aluminum (52 g) + 2× #10 M4.8×38 mm screws &amp; Ø14×36 mm zinc auger anchors (400 N / 90 lbf pair) · <strong>Power &amp; Remote:</strong> 12V 2A UL/FCC adapter (0.12W hold), 2.0 m USB-C cord, 98.4×32.4×6.5 mm 13-key remote · <strong>Retail Box:</strong> 310 × 165 × 105 mm (12.20 × 6.50 × 4.13 in), 1,480 g (3.26 lb) gross.</p></details>
             <details><summary>🚚 Shipping &amp; 90-Day Wall-Safe Returns</summary><p>Orders with 2+ bars ship FREE with tracking (5–8 business days). Try Pheeloa on your wall risk-free for 90 days—hassle-free returns and free magnet carrier replacements.</p></details>
           </div>
         </section>
@@ -1367,7 +1396,7 @@ export function mountStore(document, window, store) {
       const recordedTotal = preClearQuote.total > 0 ? preClearQuote.total : 8900;
       if (orderIdParam) {
         try {
-          const localOrdersKey = 'brick-empire-local-orders:' + store.id;
+          const localOrdersKey = 'pheeloa-store-local-orders:' + store.id;
           const list = JSON.parse(window.localStorage.getItem(localOrdersKey) ?? '[]');
           if (!list.some(o => o.stripe_session_id === orderIdParam)) {
             list.unshift({
@@ -1484,7 +1513,7 @@ export function mountStore(document, window, store) {
           window.location.assign(hostedStripeUrl);
           return;
         }
-        const localOrdersKey = 'brick-empire-local-orders:' + store.id;
+        const localOrdersKey = 'pheeloa-store-local-orders:' + store.id;
         try {
           const fallbackId = 'ORD-' + Math.random().toString(36).slice(2, 8).toUpperCase();
           const list = JSON.parse(window.localStorage.getItem(localOrdersKey) ?? '[]');
@@ -1511,8 +1540,8 @@ export function mountStore(document, window, store) {
   function accountPage() {
     const nextUrl = searchParams.get('next') || '';
     const primaryEdition = editions[0];
-    const staticVaultKey = 'brick-empire-static-users:' + store.id;
-    const staticOtpKey = 'brick-empire-static-otp:' + store.id;
+    const staticVaultKey = 'pheeloa-store-static-users:' + store.id;
+    const staticOtpKey = 'pheeloa-store-static-otp:' + store.id;
 
     const sendCodeWithFallback = async payload => {
       try {
@@ -1842,7 +1871,7 @@ export function mountStore(document, window, store) {
     const user = authSession.user;
     let orders = authSession.orders || [];
     try {
-      const localOrders = JSON.parse(window.localStorage.getItem('brick-empire-local-orders:' + store.id) ?? '[]')
+      const localOrders = JSON.parse(window.localStorage.getItem('pheeloa-store-local-orders:' + store.id) ?? '[]')
         .filter(o => o.customer_email === user.email);
       if (!orders.length && localOrders.length) orders = localOrders;
     } catch { /* ignore */ }
@@ -1977,9 +2006,9 @@ export function mountStore(document, window, store) {
 
   if (edition) return productPage(edition);
   if (kit) {
-    layout(kit.name, `<article class="shell section product">${photo({ src: kit.image, alt: kit.name })}<div class="purchase">
-      <p class="kicker">${html(t('cardPieces', { pieces: kit.pieces }))}</p><h1>${label(kit.name)}</h1><p class="price">${price(kit.price)}</p>
-      <p>${label(kit.description)}</p><button class="action" type="button" data-kit>${html(t('addKitCta'))}</button><p role="status"></p></div></article>`);
+    layout(kit.name, `<article class="shell section product">${photo({ src: kit.image, alt: kit.alt || kit.name })}<div class="purchase">
+      <p class="kicker">${html(kit.badge ? `${kit.badge} · ${kit.kicker || ''}` : (kit.kicker || 'Accessory Add-On · Bar Sold Separately'))}</p><h1>${label(kit.name)}</h1><p class="price">${price(kit.price)}</p>
+      <p>${label(kit.description)}</p>${kit.specs ? `<p class="muted" style="font-size:0.92rem;line-height:1.55;"><strong>SKU:</strong> <code>${html(kit.sku)}</code> &middot; ${html(kit.specs)}</p>` : ''}<button class="action" type="button" data-kit>${html(t('addKitCta'))}</button><p role="status"></p></div></article>`);
     app.querySelector('[data-kit]').addEventListener('click', () => setItems([kit.sku]));
     return;
   }
@@ -1990,7 +2019,7 @@ export function mountStore(document, window, store) {
     layout(brand.name, `
       <section class="shell hero">
         <div class="hero-copy">
-          <div class="rating-row"><span class="stars">★★★★★</span> <strong>${html(t('heroRatingBadge'))}</strong> <span class="muted">· ${html(t('heroWaveNote'))}</span></div>
+          <div class="rating-row"><strong>✦ ${html(t('heroRatingBadge'))}</strong> <span class="muted">· ${html(t('heroWaveNote'))}</span></div>
           <p class="kicker">${html(isCollectorSet ? t('heroKickerSet', { pieces: totalBoxPcsHome.toLocaleString(locale) }) : t('heroKickerCalendar'))}</p>
           <h1>${label(brand.headline)}</h1>
           <p class="lead">${label(brand.description)}</p>
@@ -2045,7 +2074,7 @@ export function mountStore(document, window, store) {
 
 if (typeof window !== 'undefined') {
   try {
-    const response = await fetch('/catalog.json?v=15');
+    const response = await fetch('/catalog.json?v=93');
     if (!response.ok) throw new Error('Catalog is unavailable.');
     mountStore(document, window, await response.json());
   } catch {

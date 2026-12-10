@@ -808,9 +808,12 @@ export function validateStore(store) {
 }
 
 export function publicStore(store) {
-  const { id, brand, currency, editions, kits, offer, support, tracking, stripeCheckout, showcaseCards } = store;
+  const { id, brand, currency, editions, kits, offer, support, tracking, stripeCheckout, showcaseCards, skuSpecifications } = store;
   const { lang, dir } = resolveStoreLocale(store);
-  const uiStrings = resolveUiStrings(store);
+  const uiStrings = { ...resolveUiStrings(store) };
+  if (Array.isArray(editions) && editions.every(e => e.format === 'collector-set')) {
+    delete uiStrings.pillInterlockingBricks;
+  }
   return {
     id,
     lang,
@@ -824,6 +827,7 @@ export function publicStore(store) {
     ...(tracking && typeof tracking === 'object' ? { tracking } : {}),
     ...(stripeCheckout && typeof stripeCheckout === 'object' ? { stripeCheckout } : {}),
     ...(Array.isArray(showcaseCards) ? { showcaseCards } : {}),
+    ...(skuSpecifications && typeof skuSpecifications === 'object' ? { skuSpecifications } : {}),
     uiStrings,
     preview: true
   };

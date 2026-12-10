@@ -1,5 +1,5 @@
 {
-  "product": "Pheeloa V5.2 Factory-Buildable Wall-Mounted Coaxial Maglev Display Bar (41 Physical Pieces, 45g-779g)",
+  "product": "Pheeloa V9.7 Factory-Buildable Wall-Mounted Coaxial Maglev Display Bar (47 Physical Pieces, 45g-779g)",
   "version": "v3-judge-verified: applied all Blind Judge #1 & #2 fixes (P07 bulkhead-to-channel spigot bolts, P01 lock-lug pocket, P22 M3 counterbores, P08 aligned exhaust + intake vent + deep matte-black, P09 cast-in/epoxy PU inserts 5.4g, P16 aligned harness + 2.4GHz FPC antenna, DRV5055A4 +-169mT Hall locked, P38 horizontal XY top-cap magnet, reconciled 1,041.7g bar mass, Web GLB material_index & cull=none fixed)",
   "piece_count": 47,
   "total_triangles": 212667,
@@ -11,39 +11,32 @@
     "coaxial_solenoid": "1x AWG24 420-turn copper coil (OD 22.4mm windings on OD 23.4 x ID 10.2 x H 24.0mm PA66 bobbin, R=1.85 Ohm, 47.5g total, 0.116W steady Joule heat) on OD 10.0mm DT4C soft-iron core + dual DRV5055A4 (+-169mT non-saturating) differential Hall PCB + STM32F030 Auto-Zero Current Loop",
     "payload_tiers": [
       {
-        "tier": 0,
-        "name": "PSA Slab / Mini Plush",
-        "magnet": "1x OD12x4mm N48 (3.4g) + optional 1-2x 25g ballast rings",
-        "air_gap_mm": "25->16",
-        "net_payload_g": "69-105g (use 1-2x 25g ballast rings to float 19-68g ultra-light items inside the 69-105g band)"
-      },
-      {
         "tier": 1,
-        "name": "4x6 Photo Block (222g) / Plush",
-        "magnet": "1x OD22x3mm N52 (8.6g)",
+        "name": "Plushies & Mini Collectibles (45-160g)",
+        "magnet": "1x OD22x3mm N52 (8.6g) in OD30x16mm Recessed Cup",
         "air_gap_mm": "25->16",
-        "net_payload_g": "181-279g (222g photo block balanced dead-center at 21.0mm)"
+        "net_payload_g": "45-160g (110g fleece plush balanced cleanly at 22.0mm)"
       },
       {
         "tier": 2,
-        "name": "Dunk Low / PS5 Controller",
-        "magnet": "2x OD22x3mm N52 (17.1g)",
+        "name": "Wristwatches & 4x6 Acrylic Photo Block (160-300g)",
+        "magnet": "2x OD22x3mm N52 (17.2g)",
         "air_gap_mm": "25->16",
-        "net_payload_g": "285-442g (338g Dunk Low balanced dead-center at 21.5mm)"
+        "net_payload_g": "160-300g (175g steel watch & 222g 4x6 acrylic photo block balanced dead-center at 21.5mm)"
       },
       {
         "tier": 3,
-        "name": "Men's Jordan 1 / Jordan 4",
-        "magnet": "3x OD22x3mm N52 (25.7g)",
+        "name": "Low-Top & Mid-Top Sneakers (300-540g)",
+        "magnet": "3x OD22x3mm N52 (25.8g)",
         "air_gap_mm": "25->16",
-        "net_payload_g": "402-622g (460-477g Jordan 1 balanced dead-center at 21.5mm)"
+        "net_payload_g": "300-540g (460-477g unbranded mid-top sneaker balanced dead-center at 21.5mm)"
       },
       {
         "tier": 4,
-        "name": "Men's Size 14 High-Top",
-        "magnet": "4x OD22x3mm N52 (34.2g)",
+        "name": "High-Top Sneakers up to Size 14 (540-779g)",
+        "magnet": "4x OD22x3mm N52 (34.4g)",
         "air_gap_mm": "25->16",
-        "net_payload_g": "503-779g (650g Size 14 balanced cleanly at 19.5mm)"
+        "net_payload_g": "540-779g (680g Size 14 high-top balanced cleanly at 19.5mm)"
       }
     ],
     "cantilever_structural": {
@@ -412,7 +405,7 @@
       "section": "20_spine_and_shell",
       "material": "matte_shell_black",
       "mass_g": 210.2,
-      "note": "100-pc low-MOQ vacuum-cast UL94 V-0 deep matte-black PU enclosure (260x112x55mm, R16mm corners, inner ceiling Z=+0.0245m, solid smooth front nose w/ zero front ports, aligned front-right bezel air-exhaust slit at Z=-17.9..-12.4mm + concealed bottom-rear intake slot at Y=-14mm, bottom rebate for flush lens y=-0.2565..-0.0210)",
+      "note": "100-pc low-MOQ vacuum-cast UL94 V-0 deep matte-black PU enclosure (260x112x55mm, sharp 90-deg architectural edges, inner ceiling Z=+0.0245m, solid smooth front nose w/ zero front ports, aligned front-right bezel air-exhaust slit at Z=-17.9..-12.4mm + concealed bottom-rear intake slot at Y=-14mm, bottom rebate for flush lens y=-0.2565..-0.0210)",
       "tris": 5344,
       "size_mm_gltf": [
         112.0,
@@ -991,7 +984,7 @@
       "id": "P27_tpu_shoe_collar_cup",
       "section": "60_carriers_magnets_and_kits",
       "material": "tpu_matte_black",
-      "mass_g": 6.8,
+      "mass_g": 14.8,
       "note": "100-pc MJF/silicone-cast Shore 75A black TPU drop-in sneaker ankle collar magnet carrier cup (zero glue)",
       "tris": 2608,
       "size_mm_gltf": [
@@ -1021,7 +1014,7 @@
       "section": "60_carriers_magnets_and_kits",
       "material": "n52_nickel",
       "mass_g": 8.6,
-      "note": "Active stock OD22x3mm N52 coin magnet #1 seated in TPU cup",
+      "note": "Active stock OD22x3mm N52 coin magnet #1 seated in 6061-T6 brushed aluminum Recessed Inner Cup",
       "tris": 672,
       "size_mm_gltf": [
         22.0,
@@ -1106,9 +1099,9 @@
       "node": "P31_reference_sneaker_shell",
       "id": "P31_reference_sneaker_shell",
       "section": "60_carriers_magnets_and_kits",
-      "material": "sneaker_red_leather",
+      "material": "sneaker_slate_knit",
       "mass_g": 460.0,
-      "note": "250mm sculpted high-top reference sneaker surrounding P27..P30; collar top at z=-0.049m gives exact 21.5mm visible air gap below z=-0.0275m and +68mm wall spin clearance",
+      "note": "250mm sculpted unbranded slate-blue & cream-white reference sneaker hanging 90-deg straight vertically nose-down with P27..P30 hidden inside the heel cavity across an exact 22.0mm pure-air gap below P26 flush lens",
       "tris": 11473,
       "size_mm_gltf": [
         90.7,
@@ -1311,7 +1304,7 @@
       "section": "60_carriers_magnets_and_kits",
       "material": "pmma_clear_block",
       "mass_g": 222.0,
-      "note": "Optional +$19 double-sided 4x6\" (152x102x12mm) crystal PMMA magnetic photo block with integrated 26x26x5.5mm top-center cap holding horizontal XY-plane OD22x3mm N52 coin (vertical m_z dipole = 222g dead-center Tier 1 @ 21.0mm)",
+      "note": "Optional +$19 double-sided 4x6\" (152x102x24mm) hollow-chamber crystal PMMA magnetic photo block (0 corner pins) with 2 flush top-edge horizontal OD22x3mm N52 discs (204.8g PMMA + 17.2g N52 = 222.0g in 2-Disc 160-300g tier @ 22.2mm)",
       "tris": 4032,
       "size_mm_gltf": [
         26.0,

@@ -2,6 +2,8 @@ import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
+import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { MeshoptDecoder } from '../vendor/meshopt_decoder.mjs';
 
 /**
  * Pheeloa Millimeter-Accurate 3D CAD & Interactive "How It Works" Engine (v3)
@@ -40,22 +42,12 @@ function makePlasterWallTexture() {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 1024, 1024);
 
-  // Subtle limewash plaster micro-grain
+  // Subtle limewash plaster micro-grain (ZERO vertical panel lines so nothing ever looks like a wire under the bar!)
   for (let i = 0; i < 6500; i++) {
     const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * 1024;
     const y = (Math.sin(i * 78.233) * 19341.1234 % 1 + 1) % 1 * 1024;
     ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(90,80,65,0.045)';
     ctx.fillRect(x, y, 3, 3);
-  }
-
-  // Architectural vertical panel reveal lines so wall plane orientation is 100% unmistakable
-  ctx.strokeStyle = 'rgba(110, 100, 86, 0.22)';
-  ctx.lineWidth = 2;
-  for (const vx of [170, 512, 854]) {
-    ctx.beginPath();
-    ctx.moveTo(vx, 0);
-    ctx.lineTo(vx, 1024);
-    ctx.stroke();
   }
 
   const tex = new THREE.CanvasTexture(c);
@@ -199,133 +191,126 @@ function makeCopperWindingsTexture() {
 }
 
 function buildSleekSneakerGroup() {
-  // Smooth anatomical lofted 3D high-top sneaker (265 mm outsole length)
-  // Local Y = -18 is the floating magnet carrier cup tucked DEEP INSIDE the hollow ankle collar (100% hidden, ZERO exterior magnet, ZERO glue!),
-  // and the highest cuff rim sits at Y = -6 mm so when floatAnchor is at Y = -56 mm,
-  // there is an unmistakable ~28 mm pure empty air gap below the smooth flush Y = -27.5 mm light screen!
+  // High-contrast IP-clean sculpted 3D athletic sneaker hanging 90° straight vertically nose-down;
+  // automatically upgrades to the 11,473-triangle sculpted Blender sneaker mesh (P31) once loaded!
   const pivot = new THREE.Group();
-  const shoe = new THREE.Group();
+  const fallbackShoe = new THREE.Group();
 
-  const whiteRubber = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.55, metalness: 0.02 });
-  const redOutsole = new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.62, metalness: 0.04 });
-  const redLeather = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.36, metalness: 0.05 });
-  const blackLeather = new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.40, metalness: 0.05 });
-  const collarBlackMat = new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.40, metalness: 0.05 });
-  const collarRedMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.36, metalness: 0.05 });
-  const whiteLeather = new THREE.MeshStandardMaterial({ color: '#f4f4f5', roughness: 0.42, metalness: 0.03 });
-  const darkLining = new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.9 });
+  const whiteRubber = new THREE.MeshStandardMaterial({ color: '#f5f4ef', roughness: 0.50, metalness: 0.02 });
+  const darkOutsole = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.65, metalness: 0.04 });
+  const slateUpper = new THREE.MeshStandardMaterial({ color: '#475f7d', roughness: 0.52, metalness: 0.03 });
+  const navySaddle = new THREE.MeshStandardMaterial({ color: '#27364a', roughness: 0.48, metalness: 0.04 });
+  const collarAshMat = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.50, metalness: 0.03 });
+  const tongueLightMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.56, metalness: 0.02 });
+  const darkLining = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.90 });
 
-  // Ergonomic sneaker footprint curve in 2D (x: -115 heel .. +138 toe = 253 mm)
   const makeFootShape = (inset = 0) => {
     const s = new THREE.Shape();
-    const h = 41 - inset;
-    const wFore = 46 - inset;
-    s.moveTo(-112 + inset, -h * 0.78);
-    s.bezierCurveTo(-60, -h * 0.85, -10, -wFore * 0.92, 42, -wFore);
-    s.bezierCurveTo(96, -wFore, 134 - inset, -wFore * 0.55, 138 - inset, 0);
-    s.bezierCurveTo(134 - inset, wFore * 0.55, 96, wFore, 42, wFore);
-    s.bezierCurveTo(-10, wFore * 0.92, -60, h * 0.85, -112 + inset, h * 0.78);
-    s.bezierCurveTo(-124 + inset, h * 0.35, -124 + inset, -h * 0.35, -112 + inset, -h * 0.78);
+    const h = 39 - inset;
+    const wFore = 44 - inset;
+    s.moveTo(-112 + inset, -h * 0.76);
+    s.bezierCurveTo(-60, -h * 0.82, -10, -wFore * 0.90, 42, -wFore);
+    s.bezierCurveTo(96, -wFore, 134 - inset, -wFore * 0.52, 138 - inset, 0);
+    s.bezierCurveTo(134 - inset, wFore * 0.52, 96, wFore, 42, wFore);
+    s.bezierCurveTo(-10, wFore * 0.90, -60, h * 0.82, -112 + inset, h * 0.76);
+    s.bezierCurveTo(-124 + inset, h * 0.35, -124 + inset, -h * 0.35, -112 + inset, -h * 0.76);
     return s;
   };
 
-  // Outsole (treaded crimson)
   const outGeo = new THREE.ExtrudeGeometry(makeFootShape(0), { depth: 6, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1.2, bevelSegments: 3, curveSegments: 24 });
   outGeo.rotateX(Math.PI / 2);
-  const outsole = new THREE.Mesh(outGeo, redOutsole);
+  const outsole = new THREE.Mesh(outGeo, darkOutsole);
   outsole.position.y = -104;
-  outsole.castShadow = true;
-  shoe.add(outsole);
+  fallbackShoe.add(outsole);
 
-  // Midsole (crisp white cup sole)
-  const midGeo = new THREE.ExtrudeGeometry(makeFootShape(1), { depth: 16, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1.2, bevelSegments: 3, curveSegments: 24 });
+  const midGeo = new THREE.ExtrudeGeometry(makeFootShape(1), { depth: 18, bevelEnabled: true, bevelThickness: 1.6, bevelSize: 1.2, bevelSegments: 3, curveSegments: 24 });
   midGeo.rotateX(Math.PI / 2);
   const midsole = new THREE.Mesh(midGeo, whiteRubber);
-  midsole.position.y = -88;
-  midsole.castShadow = true;
-  shoe.add(midsole);
+  midsole.position.y = -86;
+  fallbackShoe.add(midsole);
 
-  // Smooth contoured forefoot & toe vamp using stretched spheres/capsules (organic shoe curvature, zero boxy blocks!)
-  const toeMudguard = new THREE.Mesh(new THREE.SphereGeometry(46, 32, 20), redLeather);
-  toeMudguard.scale.set(1.58, 0.50, 0.97);
-  toeMudguard.position.set(76, -84, 0);
-  toeMudguard.castShadow = true;
-  shoe.add(toeMudguard);
+  const toeVamp = new THREE.Mesh(new THREE.SphereGeometry(42, 32, 20), slateUpper);
+  toeVamp.scale.set(1.52, 0.48, 0.88);
+  toeVamp.position.set(66, -78, 0);
+  fallbackShoe.add(toeVamp);
 
-  const whiteToeBox = new THREE.Mesh(new THREE.SphereGeometry(42, 32, 20), whiteLeather);
-  whiteToeBox.scale.set(1.45, 0.52, 0.89);
-  whiteToeBox.position.set(62, -79, 0);
-  shoe.add(whiteToeBox);
-
-  // Midfoot sloped instep capsule connecting forefoot smoothly up to high-top ankle collar (zero flat endcaps!)
-  const instep = new THREE.Mesh(new THREE.CapsuleGeometry(36, 54, 16, 28), whiteLeather);
+  const instep = new THREE.Mesh(new THREE.CapsuleGeometry(34, 52, 16, 28), tongueLightMat);
   instep.rotation.z = -1.02;
-  instep.scale.set(0.96, 1.0, 0.88);
-  instep.position.set(8, -66, 0);
-  instep.castShadow = true;
-  shoe.add(instep);
+  instep.scale.set(0.94, 1.0, 0.84);
+  instep.position.set(8, -64, 0);
+  fallbackShoe.add(instep);
 
-  // Black midfoot quarter overlay & eyestay saddle
-  const quarterBlack = new THREE.Mesh(new THREE.CapsuleGeometry(36.5, 32, 16, 28), blackLeather);
-  quarterBlack.rotation.z = -0.88;
-  quarterBlack.scale.set(0.94, 1.0, 0.91);
-  quarterBlack.position.set(-14, -60, 0);
-  shoe.add(quarterBlack);
+  const quarterSaddle = new THREE.Mesh(new THREE.CapsuleGeometry(35, 34, 16, 28), navySaddle);
+  quarterSaddle.rotation.z = -0.88;
+  quarterSaddle.scale.set(0.92, 1.0, 0.89);
+  quarterSaddle.position.set(-16, -60, 0);
+  fallbackShoe.add(quarterSaddle);
 
-  // Sculpted Heel Counter (Crimson Red)
-  const heelCup = new THREE.Mesh(new THREE.CylinderGeometry(40, 42, 54, 28), redLeather);
-  heelCup.scale.set(1.12, 1.0, 0.88);
+  const heelCup = new THREE.Mesh(new THREE.CylinderGeometry(38, 40, 50, 28), slateUpper);
+  heelCup.scale.set(1.10, 1.0, 0.86);
   heelCup.position.set(-74, -64, 0);
-  heelCup.castShadow = true;
-  shoe.add(heelCup);
+  fallbackShoe.add(heelCup);
 
-  // High-Top Ankle Collar (Black + Crimson Wing Band, turns semi-translucent in X-Ray/Workshop so you see the hidden magnet inside!)
-  const ankleCollar = new THREE.Mesh(new THREE.CylinderGeometry(38, 41, 46, 28), collarBlackMat);
-  ankleCollar.scale.set(1.14, 1.0, 0.86);
-  ankleCollar.rotation.z = -0.08;
-  ankleCollar.position.set(-66, -28, 0);
-  ankleCollar.castShadow = true;
-  shoe.add(ankleCollar);
+  const ankleCollar = new THREE.Mesh(new THREE.CylinderGeometry(36, 39, 34, 28), collarAshMat);
+  ankleCollar.scale.set(1.10, 1.0, 0.84);
+  ankleCollar.position.set(-66, -30, 0);
+  fallbackShoe.add(ankleCollar);
 
-  const crimsonCollarWrap = new THREE.Mesh(new THREE.CylinderGeometry(39.2, 39.8, 19, 28), collarRedMat);
-  crimsonCollarWrap.scale.set(1.14, 1.0, 0.86);
-  crimsonCollarWrap.rotation.z = -0.08;
-  crimsonCollarWrap.position.set(-66, -21, 0);
-  shoe.add(crimsonCollarWrap);
+  const hollowOpening = new THREE.Mesh(new THREE.CylinderGeometry(31, 29, 14, 24), darkLining);
+  hollowOpening.scale.set(1.08, 1.0, 0.80);
+  hollowOpening.position.set(-65, -14, 0);
+  fallbackShoe.add(hollowOpening);
 
-  const paddedRim = new THREE.Mesh(new THREE.TorusGeometry(35, 4.2, 14, 32), collarBlackMat);
-  paddedRim.rotation.x = Math.PI / 2;
-  paddedRim.rotation.y = -0.08;
-  paddedRim.scale.set(1.14, 0.86, 1.0);
-  paddedRim.position.set(-65, -6, 0);
-  shoe.add(paddedRim);
-
-  const hollowOpening = new THREE.Mesh(new THREE.CylinderGeometry(33, 31, 14, 24), darkLining);
-  hollowOpening.scale.set(1.1, 1.0, 0.82);
-  hollowOpening.position.set(-65, -10, 0);
-  shoe.add(hollowOpening);
-
-  // Crisp White Laces across the instep
   for (let i = 0; i < 6; i++) {
-    const lace = new THREE.Mesh(new RoundedBoxGeometry(8, 4.2, 54 - i * 1.2, 2, 2), whiteRubber);
-    lace.position.set(-34 + i * 15, -24 - i * 8.6, 0);
+    const lace = new THREE.Mesh(new RoundedBoxGeometry(7.5, 4.4, 52 - i * 1.2, 2, 2), whiteRubber);
+    lace.position.set(-30 + i * 15, -28 - i * 8.4, 0);
     lace.rotation.z = -0.62;
-    shoe.add(lace);
+    fallbackShoe.add(lace);
   }
 
-  // Sleek side athletic stripe accent (original IP-clean wing line)
-  for (const side of [-1, 1]) {
-    const stripe = new THREE.Mesh(new RoundedBoxGeometry(68, 8, 3, 2, 3), blackLeather);
-    stripe.position.set(-22, -62, side * 39.5);
-    stripe.rotation.z = 0.24;
-    shoe.add(stripe);
-  }
+  fallbackShoe.rotation.z = -Math.PI / 2;
+  fallbackShoe.position.set(58, -114, 0);
+  pivot.add(fallbackShoe);
 
-  // Align the hollow ankle collar (-65) closer to X=0 magnetic axis while letting the shoe balance dynamically (-6 deg tilt)
-  shoe.position.set(42, -6, 0);
-  shoe.rotation.z = -0.09;
-  pivot.add(shoe);
-  pivot.userData.xrayMats = [collarBlackMat, collarRedMat, darkLining];
+  const xrayMats = [collarAshMat, slateUpper, navySaddle, darkLining];
+  pivot.userData.xrayMats = xrayMats;
+
+  // Load the 11,473-triangle sculpted Blender sneaker mesh (P31_reference_sneaker_shell) and orient 90° vertically toe-down!
+  try {
+    const glbUrl = new URL('../pheeloa-v5/pheeloa_v5_pieces.glb?v=92', import.meta.url).href;
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    loader.load(glbUrl, (gltf) => {
+      const p31 = gltf.scene.getObjectByName('P31_reference_sneaker_shell');
+      if (!p31) return;
+      const clone = p31.clone(true);
+      const glbSlateMat = new THREE.MeshStandardMaterial({ color: '#475f7d', roughness: 0.50, metalness: 0.03 });
+      const glbWhiteMat = new THREE.MeshStandardMaterial({ color: '#f4f3ee', roughness: 0.48, metalness: 0.02 });
+      const glbLiningMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.82, metalness: 0.02 });
+      clone.traverse((m) => {
+        if (!m.isMesh) return;
+        const mName = String(m.material?.name || '').toLowerCase();
+        if (mName.includes('red')) m.material = glbSlateMat;
+        else if (mName.includes('white')) m.material = glbWhiteMat;
+        else m.material = glbLiningMat;
+        m.castShadow = true;
+        m.receiveShadow = true;
+      });
+      // Original P31 in meters: Z in [0.068 heel .. 0.3182 toe], Y in [-0.164 sole .. -0.049 collar].
+      // Scale 1000x to mm, rotate +90° around X so +Z toe swings straight DOWN (-Y = -318.2mm) and heel sits at Y = 0 (+68mm offset = 22mm below bar),
+      // then rotate -90° around Y so laces face outward (-X) and cream sole faces wall (+X)!
+      const holder = new THREE.Group();
+      clone.scale.setScalar(1000);
+      clone.rotation.x = Math.PI / 2;
+      clone.position.set(0, 68, 106.5);
+      holder.add(clone);
+      holder.rotation.y = -Math.PI / 2;
+      pivot.remove(fallbackShoe);
+      pivot.add(holder);
+      xrayMats.push(glbSlateMat, glbLiningMat);
+    });
+  } catch { /* fallbackShoe stays active */ }
+
   return pivot;
 }
 
@@ -397,39 +382,33 @@ function buildPhotoFrameGroup() {
     roughness: 0.06,
     metalness: 0.0,
     transmission: 0.86,
-    thickness: 18,
+    thickness: 24,
     ior: 1.49,
     transparent: true,
     opacity: 0.96
   });
-  const block = new THREE.Mesh(new RoundedBoxGeometry(152, 104, 18, 3, 3), acrylicMat);
+  // Exact spec: 152 x 102 x 24 mm hollow-chamber bevel-edged crystal PMMA block (204.8g PMMA + 2x8.6g N52 = 222.0g; Z in [-12,+12] fully encloses Ø22mm discs!)
+  const block = new THREE.Mesh(new RoundedBoxGeometry(152, 102, 24, 3, 2), acrylicMat);
   block.position.set(0, -56, 0);
   block.castShadow = true;
   g.add(block);
 
   const photoTex = makeFamilyPhotoTexture();
   const photoMat = new THREE.MeshStandardMaterial({ map: photoTex, roughness: 0.35, side: THREE.DoubleSide });
-  const photoFront = new THREE.Mesh(new THREE.PlaneGeometry(136, 90), photoMat);
+  const photoFront = new THREE.Mesh(new THREE.PlaneGeometry(136, 88), photoMat);
   photoFront.position.set(0, -56, 0.5);
   g.add(photoFront);
-  const photoBack = new THREE.Mesh(new THREE.PlaneGeometry(136, 90), photoMat);
+  const photoBack = new THREE.Mesh(new THREE.PlaneGeometry(136, 88), photoMat);
   photoBack.rotation.y = Math.PI;
   photoBack.position.set(0, -56, -0.5);
   g.add(photoBack);
 
   const magnetMat = new THREE.MeshStandardMaterial({ color: '#d4d4d8', metalness: 0.92, roughness: 0.18 });
-  // Hidden internal N52 disc sealed INSIDE a pocket inside the clear acrylic block (not sticking out on top!)
-  const embeddedMag = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 3.2, 28), magnetMat);
-  embeddedMag.position.set(0, -12, 0);
-  g.add(embeddedMag);
-
-  for (const sx of [-66, 66]) {
-    for (const sy of [-14, -98]) {
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 18.4, 16), magnetMat);
-      pin.rotation.x = Math.PI / 2;
-      pin.position.set(sx, sy, 0);
-      g.add(pin);
-    }
+  // Exact spec: 2x Ø22x3 mm silver N52 discs seated 100% flush with the top acrylic edge (y_top = -5.0), ZERO corner pins!
+  for (const mx of [-20, 20]) {
+    const topDisc = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 3.0, 28), magnetMat);
+    topDisc.position.set(mx, -6.5, 0);
+    g.add(topDisc);
   }
   return g;
 }
@@ -455,44 +434,50 @@ function buildSinglePheeloaAssembly(options = {}) {
 
   const steelMat = new THREE.MeshStandardMaterial({ color: '#a1a1aa', metalness: 0.85, roughness: 0.24 });
 
-  // 1. FLUSH WALL MOUNTING BACKPLATE (Z = 0..5.5 mm, 108 x 52 mm)
+  const cleatAnodizedMat = new THREE.MeshStandardMaterial({
+    color: '#1b1d23',
+    roughness: 0.44,
+    metalness: 0.35
+  });
+
+  // 1. FLUSH 6061-T6 CNC DOVETAIL SLIDE-LOCK WALL CLEAT (104.0 x 49.5 x 10.5 mm, two #10 holes at X = +/-44 mm)
   const wallPlateGroup = new THREE.Group();
-  const plateBody = new THREE.Mesh(new RoundedBoxGeometry(108, 52, 5.5, 4, 8), backplateMat);
-  plateBody.position.set(0, 0, 2.75);
+  const plateBody = new THREE.Mesh(new RoundedBoxGeometry(104.0, 49.5, 3.5, 2, 3), cleatAnodizedMat);
+  plateBody.position.set(0, 0, 1.75);
   plateBody.castShadow = true;
   wallPlateGroup.add(plateBody);
 
-  for (const sx of [-32, 32]) {
-    const lug = new THREE.Mesh(new RoundedBoxGeometry(16, 18, 4.5, 2, 2), steelMat);
-    lug.position.set(sx, 4, 6.8);
-    wallPlateGroup.add(lug);
+  for (const ry of [-16, 16]) {
+    const dovetailRail = new THREE.Mesh(new THREE.BoxGeometry(88, 6.5, 7.0), cleatAnodizedMat);
+    dovetailRail.position.set(0, ry, 7.0);
+    wallPlateGroup.add(dovetailRail);
+  }
+  const lockTab = new THREE.Mesh(new RoundedBoxGeometry(14, 14, 6.5, 2, 2), cleatAnodizedMat);
+  lockTab.position.set(0, 0, 6.75);
+  wallPlateGroup.add(lockTab);
 
+  for (const sx of [-44, 44]) {
     const screwHole = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.2, 3.2, 6.2, 16),
+      new THREE.CylinderGeometry(3.2, 3.2, 4.2, 16),
       new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.9 })
     );
     screwHole.rotation.x = Math.PI / 2;
-    screwHole.position.set(sx, -12, 2.8);
+    screwHole.position.set(sx, 0, 2.0);
     wallPlateGroup.add(screwHole);
   }
 
-  // 4x Pre-Applied Dry 3M VHB Stretch-Release Pull-Tab Foam Strips (ZERO liquid shipping glue!)
-  const stripFoamMat = new THREE.MeshStandardMaterial({ map: make3mStripTexture(false), roughness: 0.65 });
+  // 4x Pre-Applied Dry 3M VHB Foam Strips (10.0 x 47.8 x 1.1 mm, plain white, ZERO liquid shipping glue!)
+  const stripFoamMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.65 });
   const linerMat = new THREE.MeshStandardMaterial({ map: make3mStripTexture(true), roughness: 0.35 });
   const peelLinersGroup = new THREE.Group();
 
-  for (const sx of [-40, -15, 15, 40]) {
-    const foam = new THREE.Mesh(new RoundedBoxGeometry(14, 42, 1.8, 2, 3), stripFoamMat);
-    foam.position.set(sx, -2, -0.9);
+  for (const sx of [-33, -11, 11, 33]) {
+    const foam = new THREE.Mesh(new THREE.BoxGeometry(10.0, 47.8, 1.1), stripFoamMat);
+    foam.position.set(sx, 0, -0.55);
     wallPlateGroup.add(foam);
 
-    const pullTab = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 1.6, 18), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }));
-    pullTab.rotation.x = Math.PI / 2;
-    pullTab.position.set(sx, -25, -0.8);
-    wallPlateGroup.add(pullTab);
-
-    const liner = new THREE.Mesh(new THREE.BoxGeometry(14.5, 42, 0.6), linerMat);
-    liner.position.set(sx, -2, -6.0);
+    const liner = new THREE.Mesh(new THREE.BoxGeometry(10.2, 47.8, 0.5), linerMat);
+    liner.position.set(sx, 0, -5.5);
     peelLinersGroup.add(liner);
   }
   peelLinersGroup.visible = false;
@@ -500,9 +485,9 @@ function buildSinglePheeloaAssembly(options = {}) {
 
   const anchorsGroup = new THREE.Group();
   const darkScrewMat = new THREE.MeshStandardMaterial({ color: '#18181b', metalness: 0.72, roughness: 0.30 });
-  const augerAnchorMat = new THREE.MeshStandardMaterial({ color: '#f4f4f5', roughness: 0.42 });
-  for (const sx of [-32, 32]) {
-    // #8 Self-Drilling Threaded Nylon/Fiberglass Auger Drywall Anchor (Ø13 x 35 mm)
+  const augerAnchorMat = new THREE.MeshStandardMaterial({ color: '#d4d8df', metalness: 0.62, roughness: 0.34 });
+  for (const sx of [-44, 44]) {
+    // #10 Self-Drilling Zinc Die-Cast Auger Drywall Anchor (Ø14 x 36 mm, 400 N pair)
     const anchor = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 2.2, 34, 16), augerAnchorMat);
     anchor.rotation.x = Math.PI / 2;
     anchor.position.set(sx, -12, -24);
@@ -513,7 +498,7 @@ function buildSinglePheeloaAssembly(options = {}) {
       anchorsGroup.add(thread);
     }
 
-    // #8 x 1-1/2" (M4.2 x 38 mm) Pan-Head 304SS Screw (flat clamping underside, never countersunk!)
+    // #10 x 1-1/2" (M4.8 x 38 mm) Pan-Head 304SS Screw (flat clamping underside, never countersunk!)
     const screwShaft = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.7, 36, 14), darkScrewMat);
     screwShaft.rotation.x = Math.PI / 2;
     screwShaft.position.set(sx, -12, 18);
@@ -527,19 +512,10 @@ function buildSinglePheeloaAssembly(options = {}) {
   wallPlateGroup.add(anchorsGroup);
   root.add(wallPlateGroup);
 
-  // 2. OUTWARD-POINTING CANTILEVER BAR (112 mm W x 55 mm H x 260 mm OUTWARD PROJECTION ALONG +Z!)
+  // 2. SHARP-90 OUTWARD-POINTING CANTILEVER BAR (112 mm W x 55 mm H x 260 mm OUTWARD PROJECTION ALONG +Z!)
   const armGroup = new THREE.Group();
-  const armShape = makeRoundedCantileverShape(112, 260, 4, 16);
-  const armGeo = new THREE.ExtrudeGeometry(armShape, {
-    depth: 53,
-    bevelEnabled: true,
-    bevelThickness: 1.4,
-    bevelSize: 1.4,
-    bevelSegments: 4,
-    curveSegments: 28
-  });
-  armGeo.rotateX(Math.PI / 2);
-  armGeo.translate(0, 26.5, 0);
+  const armGeo = new THREE.BoxGeometry(112, 55, 260);
+  armGeo.translate(0, 0, 130);
 
   const outerShell = new THREE.Mesh(armGeo, shellMat);
   outerShell.castShadow = true;
@@ -553,11 +529,9 @@ function buildSinglePheeloaAssembly(options = {}) {
   shellEdges.visible = false;
   armGroup.add(shellEdges);
 
-  // Full-Underside Frosted RGBIC Light Diffuser Screen (Y = -27.8 mm, 96 mm W x 236 mm along +Z)
-  const diffShape = makeRoundedCantileverShape(96, 236, 5, 11);
-  const diffGeo = new THREE.ExtrudeGeometry(diffShape, { depth: 2.4, bevelEnabled: false, curveSegments: 20 });
-  diffGeo.rotateX(Math.PI / 2);
-  diffGeo.translate(0, -26.4, 13);
+  // 100% Flat Flush Frosted RGBIC Light Diffuser Screen (Y = -26.8 mm, 96 mm W x 236 mm along +Z — zero protrusion!)
+  const diffGeo = new THREE.BoxGeometry(96, 1.8, 236);
+  diffGeo.translate(0, -26.8, 131);
 
   const uvAttr = diffGeo.attributes.uv;
   const posAttr = diffGeo.attributes.position;
@@ -593,26 +567,20 @@ function buildSinglePheeloaAssembly(options = {}) {
   // The 4 copper Hall-PID coils and permanent N52 upward safety ring magnet are 100% SEALED INSIDE the housing
   // above the continuous, smooth, flush frosted PMMA diffuser screen (acrylic mu_r = 1.00000 -> zero magnetic loss!).
 
-  // Rear Wall-End 12V USB-C Power Port + $0.05 Fine-Trim Dial (Z = 10..22 mm, ZERO FRONT PORTS!)
+  // Rear Wall-End 12V USB-C Power Port (cord offset to X=+46 flush on far-right rear wall Z=1.2 so from default 3/4 view it sits cleanly on the rear wall far right of the floating sneaker!)
   const rearPortRim = new THREE.Mesh(new RoundedBoxGeometry(12, 3, 5.5, 2, 2), steelMat);
-  rearPortRim.position.set(0, -27.5, 10);
+  rearPortRim.position.set(46, -27.5, 8);
   armGroup.add(rearPortRim);
 
   const cordMat = new THREE.MeshStandardMaterial({
     color: options.finish === 'white' ? '#e7e4dc' : '#26272c',
     roughness: 0.6
   });
-  const wallCord = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 360, 14), cordMat);
-  wallCord.position.set(0, -208, 4.5);
+  const wallCord = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 390, 14), cordMat);
+  wallCord.position.set(46, -222, 1.2);
   armGroup.add(wallCord);
 
-  const trimDial = new THREE.Mesh(
-    new THREE.CylinderGeometry(5.5, 5.5, 2.8, 24),
-    new THREE.MeshStandardMaterial({ color: '#3f3f46', metalness: 0.5, roughness: 0.4 })
-  );
-  trimDial.rotation.z = Math.PI / 2;
-  trimDial.position.set(28, -27.2, 20);
-  armGroup.add(trimDial);
+  const trimDial = null;
 
   // 3. INTERNAL HARDWARE (4 Copper Hall-PID Coils, Central N52 Safety Ring, Rear PCBA, RGBIC Strip)
   const internalsGroup = new THREE.Group();
@@ -642,11 +610,11 @@ function buildSinglePheeloaAssembly(options = {}) {
   coilBasePlate.position.set(0, 15, 198);
   internalsGroup.add(coilBasePlate);
 
-  const safetyMagnetRing = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 15, 36), magnetNickelMat);
+  const safetyMagnetRing = new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 15, 36), magnetNickelMat);
   safetyMagnetRing.position.set(0, 5, 198);
   internalsGroup.add(safetyMagnetRing);
 
-  const ringCoreHole = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 15.6, 24), chipMat);
+  const ringCoreHole = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 15.6, 24), chipMat);
   ringCoreHole.position.set(0, 5, 198);
   internalsGroup.add(ringCoreHole);
 
@@ -709,20 +677,20 @@ function buildSinglePheeloaAssembly(options = {}) {
 
   // 5. FLOATING V4 SNAP-STACK™ CARRIER + SWITCHABLE PAYLOADS (100% HIDDEN INSIDE THE ITEM!)
   const floatAnchor = new THREE.Group();
-  floatAnchor.position.set(0, -56, 198);
+  floatAnchor.position.set(0, -50, 198);
 
   const carrierStackGroup = new THREE.Group();
   const cupBase = new THREE.Mesh(
     new THREE.CylinderGeometry(18, 16, 5.5, 32),
-    new THREE.MeshStandardMaterial({ color: '#27272a', roughness: 0.65, metalness: 0.08 })
+    new THREE.MeshStandardMaterial({ color: '#d4d4d8', roughness: 0.25, metalness: 0.88 })
   );
-  cupBase.position.set(-22, -24, 0); // Tucked DEEP INSIDE the sneaker's hollow ankle collar (zero protrusion!)
+  cupBase.position.set(0, -18, 0); // Pinned against the inner back heel roof of the 90-degree vertical sneaker!
   carrierStackGroup.add(cupBase);
 
   const stackedDiscs = [];
   for (let d = 0; d < 4; d++) {
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 3.0, 28), magnetNickelMat);
-    disc.position.set(-22, -20.0 + d * 3.2, 0);
+    disc.position.set(0, -14.0 + d * 3.2, 0);
     carrierStackGroup.add(disc);
     stackedDiscs.push(disc);
   }
@@ -804,15 +772,14 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
   if (!container) return null;
 
   const WEIGHT_TIERS = {
-    tier0: { id: 'tier0', payload: 'plushie', discs: 0, micro: true, grams: 90, lbs: '0.20', defaultGapMm: 23.6, label: '90g Plushie (1 Mini Magnet)', shortRule: '1× Tiny 12mm Micro-Magnet inside seam (~90g gentle pull)' },
-    tier1: { id: 'tier1', payload: 'photo', discs: 1, micro: false, grams: 240, lbs: '0.53', defaultGapMm: 22.6, label: '240g 4×6 Photo (1 Coin)', shortRule: '1× 22mm N52 Coin Magnet inside top frame slot (~210g pull)' },
-    tier2: { id: 'tier2', payload: 'sneaker', discs: 2, micro: false, grams: 360, lbs: '0.79', defaultGapMm: 21.8, label: '360g Dunk Low (2 Coins)', shortRule: '2× Stacked 22mm N52 Coins inside shoe heel (2× pull)' },
-    tier3: { id: 'tier3', payload: 'sneaker', discs: 3, micro: false, grams: 520, lbs: '1.15', defaultGapMm: 20.8, label: '520g Jordan High (3 Coins)', shortRule: '3× Stacked 22mm N52 Coins inside shoe heel (3× pull)' },
-    tier4: { id: 'tier4', payload: 'sneaker', discs: 4, micro: false, grams: 700, lbs: '1.54', defaultGapMm: 19.6, label: '700g Size 14 High (4 Coins)', shortRule: '4× Stacked 22mm N52 Coins inside shoe heel (4× max pull)' }
+    tier1: { id: 'tier1', payload: 'plushie', discs: 1, micro: false, grams: 110, lbs: '0.24', defaultGapMm: 23.2, label: '110g Plushie (1 Disc · 45–160g)', shortRule: '1× Ø22×3mm N52 Disc in Recessed Inner Cup (45–160g tier)' },
+    tier2: { id: 'tier2', payload: 'photo', discs: 2, micro: false, grams: 222, lbs: '0.49', defaultGapMm: 22.2, label: '222g 4×6 Photo / Watch (2 Discs · 160–300g)', shortRule: '2× Stacked Ø22×3mm N52 Discs inside top slot / watch loop (160–300g tier)' },
+    tier3: { id: 'tier3', payload: 'sneaker', discs: 3, micro: false, grams: 460, lbs: '1.01', defaultGapMm: 21.0, label: '460g Sneaker (3 Discs · 300–540g)', shortRule: '3× Stacked Ø22×3mm N52 Discs in Recessed Cup inside heel roof (300–540g tier)' },
+    tier4: { id: 'tier4', payload: 'sneaker', discs: 4, micro: false, grams: 680, lbs: '1.50', defaultGapMm: 19.8, label: '680g Size 14 High-Top (4 Discs · 540–779g)', shortRule: '4× Stacked Ø22×3mm N52 Discs in Recessed Cup inside heel roof (540–779g tier)' }
   };
 
   const initialPayload = initOptions.payload || 'sneaker';
-  const initialTier = initialPayload === 'plushie' ? 'tier0' : (initialPayload === 'photo' ? 'tier1' : 'tier3');
+  const initialTier = initialPayload === 'plushie' ? 'tier1' : (initialPayload === 'photo' ? 'tier2' : 'tier3');
 
   const state = {
     finish: initOptions.finish || 'black',
@@ -894,12 +861,12 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
   wallPlane.receiveShadow = true;
   scene.add(wallPlane);
 
-  // Warm Oak Credenza / Console Shelf far below (Y = -315 mm) to ground room perspective & prove wall-mounted elevation!
+  // Warm Oak Credenza / Console Shelf far below (Y = -365 mm) so the full 250 mm vertical sneaker hangs with generous space above the oak shelf!
   const credenza = new THREE.Mesh(
     new RoundedBoxGeometry(920, 34, 340, 3, 6),
     new THREE.MeshStandardMaterial({ map: makeOakWoodTexture(), roughness: 0.62, metalness: 0.02 })
   );
-  credenza.position.set(0, -325, 170);
+  credenza.position.set(0, -375, 170);
   credenza.receiveShadow = true;
   scene.add(credenza);
 
@@ -1012,21 +979,20 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
       }
     }
 
-    // Scale sneaker slightly for Dunk Low (tier2) vs Jordan High (tier3) vs Size 14 High-Top (tier4)
+    // Scale sneaker slightly for low-top (tier2) vs mid-top (tier3) vs Size 14 High-Top (tier4)
     if (payloadType === 'sneaker') {
       const sScale = state.activeDiscs <= 2 ? 0.91 : (state.activeDiscs >= 4 ? 1.06 : 1.0);
       unit.sneakerPayload.scale.setScalar(sScale);
     }
 
-    const activeDiscs = payloadType === 'sneaker' ? Math.max(1, Math.min(4, state.activeDiscs || 3)) : (payloadType === 'photo' ? 1 : 0);
+    const activeDiscs = Math.max(1, Math.min(4, state.activeDiscs || 3));
     unit.carrierStackGroup.visible = isExploded || (payloadType === 'sneaker' && revealHiddenMagnet);
-    const cupX = (!isExploded && payloadType === 'sneaker') ? -22 : 0;
-    unit.cupBase.position.x = cupX;
-    unit.cupBase.position.y = isExploded ? -36 : -24;
+    unit.cupBase.position.x = 0;
+    unit.cupBase.position.y = isExploded ? -36 : -18;
     unit.stackedDiscs.forEach((d, idx) => {
-      d.position.x = cupX;
+      d.position.x = 0;
       d.visible = isExploded ? true : (idx < Math.max(1, activeDiscs));
-      d.position.y = isExploded ? (10 - idx * 11) : (-20.0 + idx * 3.2);
+      d.position.y = isExploded ? (10 - idx * 11) : (-14.0 + idx * 3.2);
     });
 
     if (unit.trimDial) {
@@ -1075,16 +1041,15 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
         float: 'Smooth Flush Bottom Light Screen (Zero Exterior Magnet) · Coils & N52 Magnet Sealed Inside',
         xray: 'X-Ray Inside: Coils + Safety Ring Magnet Sealed Above Flush Lens · Item Magnet Hidden Inside',
         workshop: 'Workshop Build Layers: Top Shell → PCB + 4 Coils + N52 Ring → Solid Frosted Bottom Lens',
-        exploded: 'Hardware Kit: 4× Dry 3M Pull-Tabs + 2× #8 Pan-Head Auger Screws + 6 Hidden Snap-Stack™ Magnets',
+        exploded: 'Hardware Kit: 4× Dry 3M VHB Strips + 2× #10 M4.8×38 Screws & Zinc Auger Anchors (400 N Pair) + Recessed Cup + 6× N52 Discs',
         clearance: 'Side Wall-Clearance: 260 mm Outward Bar (198 mm Coil Center) Gives +46 mm Spin Gap'
       }[state.viewMode];
 
       const tierObj = WEIGHT_TIERS[state.weightTier] || WEIGHT_TIERS.tier3;
-      const gapRatio = Math.pow(22.0 / state.airGapMm, 4);
-      const baseGramCap = tierObj.micro ? 95 : (tierObj.discs * 162);
-      const tunedGrams = Math.round(Math.min(760, Math.max(45, baseGramCap * Math.pow(gapRatio, 0.38))));
+      const gapRatio = Math.pow(tierObj.defaultGapMm / state.airGapMm, 4);
+      const tunedGrams = Math.round(Math.min(779, Math.max(45, tierObj.grams * Math.pow(gapRatio, 0.35))));
       const tunedLbs = (tunedGrams / 453.592).toFixed(2);
-      const stackText = `${tierObj.shortRule} · Rear Trim Dial: ${state.airGapMm.toFixed(1)} mm air gap → Balanced for ~${tunedGrams}g (${tunedLbs} lb) at ~0W coil heat`;
+      const stackText = `${tierObj.shortRule} · Auto-Zero Equilibrium: ${state.airGapMm.toFixed(1)} mm air gap → Balanced for ~${tunedGrams}g (${tunedLbs} lb) at ~0W coil heat`;
 
       hudBadge.innerHTML = `
         <div style="background:rgba(20,20,24,0.86);color:#fff;padding:7px 12px;border-radius:10px;font-size:${isMobileScreen ? '11px' : '12px'};line-height:1.42;backdrop-filter:blur(8px);max-width:670px;">
@@ -1109,15 +1074,14 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
           ${pill('powerOffCatch', 'toggle', state.powerOffCatch ? '⚡ Restore Power (Float)' : '⚡ Test Power-Off Catch', state.powerOffCatch, true)}
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;background:rgba(255,255,255,0.72);border:1px solid #d6d3cd;border-radius:10px;padding:7px 10px;">
-          <span style="font-size:11.5px;font-weight:800;color:#b45309;margin-right:2px;">CHANGE MAGNET STRENGTH (SNAP 1–4 COINS + REAR DIAL):</span>
-          ${pill('weightTier', 'tier0', 'Plush 90g (Mini)', state.weightTier === 'tier0')}
-          ${pill('weightTier', 'tier1', '4×6 Photo 240g (1 Coin)', state.weightTier === 'tier1')}
-          ${pill('weightTier', 'tier2', 'Dunk Low 360g (2 Coins)', state.weightTier === 'tier2')}
-          ${pill('weightTier', 'tier3', 'Jordan 520g (3 Coins)', state.weightTier === 'tier3')}
-          ${pill('weightTier', 'tier4', 'Size 14 700g (4 Coins)', state.weightTier === 'tier4')}
+          <span style="font-size:11.5px;font-weight:800;color:#b45309;margin-right:2px;">UNIFIED 1–4 DISC LADDER (45g–779g):</span>
+          ${pill('weightTier', 'tier1', '1 Disc: Plush 110g (45–160g)', state.weightTier === 'tier1')}
+          ${pill('weightTier', 'tier2', '2 Discs: Photo/Watch 222g (160–300g)', state.weightTier === 'tier2')}
+          ${pill('weightTier', 'tier3', '3 Discs: Sneaker 460g (300–540g)', state.weightTier === 'tier3')}
+          ${pill('weightTier', 'tier4', '4 Discs: High-Top 680g (540–779g)', state.weightTier === 'tier4')}
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#1f2937;margin-left:auto;">
-            <span>Rear Dial Gap (<span id="phl3dGapLbl">${state.airGapMm.toFixed(1)}</span> mm):</span>
-            <input id="phl3dGapDial" type="range" min="19.5" max="24.0" step="0.1" value="${state.airGapMm}" style="width:110px;accent-color:#b45309;cursor:pointer;" title="Turn rear thumbwheel: 19.5mm = closer/stronger pull, 24.0mm = lower/gentler pull">
+            <span>Auto-Zero Air Gap (<span id="phl3dGapLbl">${state.airGapMm.toFixed(1)}</span> mm):</span>
+            <input id="phl3dGapDial" type="range" min="19.5" max="24.0" step="0.1" value="${state.airGapMm}" style="width:110px;accent-color:#b45309;cursor:pointer;" title="STM32 Auto-Zero equilibrium air gap: 19.5mm = closer/stronger pull, 24.0mm = lower/gentler pull">
           </label>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
@@ -1149,7 +1113,7 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
           } else {
             state[grp] = val;
             if (grp === 'payload') {
-              const autoTier = val === 'plushie' ? WEIGHT_TIERS.tier0 : (val === 'photo' ? WEIGHT_TIERS.tier1 : WEIGHT_TIERS.tier3);
+              const autoTier = val === 'plushie' ? WEIGHT_TIERS.tier1 : (val === 'photo' ? WEIGHT_TIERS.tier2 : WEIGHT_TIERS.tier3);
               state.weightTier = autoTier.id;
               state.activeDiscs = autoTier.discs;
               state.airGapMm = autoTier.defaultGapMm;
@@ -1192,8 +1156,8 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
       controls.target.set(0, -58, 150);
     } else {
       // Camera below bar (-148) looking slightly UP at (-72) so full smooth glowing underside screen (ZERO bottom magnet!) + wall mount + float gap all show!
-      camera.position.set(475, -148, 590);
-      controls.target.set(0, -74, 140);
+      camera.position.set(530, -165, 670);
+      controls.target.set(0, -135, 145);
     }
     controls.update();
   }
@@ -1201,8 +1165,8 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
   function applyPreset(presetName) {
     state.powerOffCatch = false;
     state.spinning = false;
-    primaryUnit.floatAnchor.position.y = -56;
-    secondaryUnit.floatAnchor.position.y = -56;
+    primaryUnit.floatAnchor.position.y = -50;
+    secondaryUnit.floatAnchor.position.y = -50;
     primaryUnit.floatAnchor.rotation.y = 0.42;
     secondaryUnit.floatAnchor.rotation.y = -0.25;
 
@@ -1211,8 +1175,8 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
       state.viewMode = 'float';
       state.payload = 'sneaker';
       state.lightMode = 'warm';
-      camera.position.set(475, -148, 590);
-      controls.target.set(0, -74, 140);
+      camera.position.set(530, -165, 670);
+      controls.target.set(0, -135, 145);
       primaryUnit.floatAnchor.rotation.y = 0.45;
     } else if (presetName === 'workshop-layers') {
       state.finish = 'black';
@@ -1299,8 +1263,9 @@ export function mountPheeloa3DViewer(container, initOptions = {}) {
       if (state.spinning || state.powerOffCatch) {
         unit.floatAnchor.position.y += (targetY - unit.floatAnchor.position.y) * Math.min(1, dt * 10);
       }
+      // Gentle 3/4 side-profile sway (instead of full 360° spin to rear-back angle) so laces, sculpted sole, and vertical silhouette stay unmistakably clear!
       if (state.spinning && !state.powerOffCatch) {
-        unit.floatAnchor.rotation.y += dt * 0.55;
+        unit.floatAnchor.rotation.y = 0.35 + Math.sin(now * 0.0014) * 0.42;
       }
       unit.fluxRings.forEach((r, idx) => {
         const pulse = 1 + Math.sin(now * 0.004 - idx * 0.9) * 0.08;

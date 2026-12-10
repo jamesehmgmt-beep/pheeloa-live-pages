@@ -5,7 +5,7 @@ import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.mjs';
 
 /**
- * Pheeloa V5 — cth9191/blender-to-web 6-Section Baked GLB + 40-Piece Individual Factory Teardown Viewer
+ * Pheeloa V5 — cth9191/blender-to-web 6-Section Baked GLB + 47-Piece Individual Factory Teardown Viewer
  * Supports:
  * - Section Baked GLB (pheeloa_v5.glb): Metal / By Section / By Piece (_PARTCOLOR) / Blueprint + Axis Teardown
  * - Individual Pieces GLB (pheeloa_v5_pieces.glb): Click & isolate any of the 40+ physical factory pieces (P01..P40b)
@@ -50,7 +50,7 @@ export async function mountPheeloaV5Teardown(container, opts = {}) {
           <div id="phlv5Hud" style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:4;flex-wrap:wrap;">
             <div style="background:rgba(10,14,22,0.86);border:1px solid rgba(148,163,184,0.22);padding:7px 12px;border-radius:10px;backdrop-filter:blur(8px);max-width:560px;">
               <div id="phlv5HudTitle" style="font-size:12.5px;font-weight:700;color:#fbbf24;">Loading Blender 5.3.1 -> Web GLB...</div>
-              <div id="phlv5HudSub" style="font-size:11.3px;color:#cbd5e1;margin-top:2px;">cth9191/blender-to-web baked sections + 40 individual factory pieces (P01–P40b)</div>
+              <div id="phlv5HudSub" style="font-size:11.3px;color:#cbd5e1;margin-top:2px;">cth9191/blender-to-web baked sections + 47 physical factory pieces (41 BOM IDs P01–P40b incl. paired fasteners & 4× VHB)</div>
             </div>
             <div id="phlv5StatsPill" style="background:rgba(10,14,22,0.86);border:1px solid rgba(56,189,248,0.3);padding:6px 10px;border-radius:999px;font-size:11px;color:#38bdf8;font-weight:600;">Loading...</div>
           </div>
@@ -62,7 +62,7 @@ export async function mountPheeloaV5Teardown(container, opts = {}) {
         <div id="phlv5Controls" style="display:flex;flex-direction:column;gap:8px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:10px;">
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
             <span style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;">MODEL MODE:</span>
-            <button type="button" data-model="pieces" class="phlv5-btn active">40 Individual Clickable Pieces</button>
+            <button type="button" data-model="pieces" class="phlv5-btn active">47 Individual Clickable Pieces</button>
             <button type="button" data-model="baked" class="phlv5-btn">Blender-to-Web Baked Sections (GLB)</button>
             <span style="color:#334155;">|</span>
             <span style="font-size:11px;font-weight:800;color:#94a3b8;">VIEW:</span>
@@ -87,7 +87,7 @@ export async function mountPheeloaV5Teardown(container, opts = {}) {
       <aside style="display:flex;flex-direction:column;gap:8px;background:#111827;border:1px solid #1f2937;border-radius:12px;padding:10px;max-height:${heightPx + 112}px;overflow:hidden;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <strong style="font-size:13.5px;color:#fff;">Every Physical Piece (BOM)</strong>
-          <span id="phlv5MassTotal" style="font-size:11px;font-weight:700;color:#34d399;background:rgba(16,185,129,0.14);padding:2px 8px;border-radius:999px;">1,092g Bar</span>
+          <span id="phlv5MassTotal" style="font-size:11px;font-weight:700;color:#34d399;background:rgba(16,185,129,0.14);padding:2px 8px;border-radius:999px;">1,042g Bar</span>
         </div>
         <div id="phlv5SelectedCard" style="background:#0b1220;border:1px solid #263449;border-radius:9px;padding:9px;font-size:11.8px;line-height:1.5;min-height:94px;">
           <div style="color:#38bdf8;font-weight:700;">Click any piece below or directly in 3D</div>
@@ -176,8 +176,8 @@ export async function mountPheeloaV5Teardown(container, opts = {}) {
   const highlightEmissive = new THREE.Color('#f59e0b');
 
   function resetCamera() {
-    camera.position.set(0.34, 0.11, 0.44);
-    controls.target.set(0.0, -0.075, 0.17);
+    camera.position.set(0.49, 0.04, 0.61);
+    controls.target.set(0.0, -0.165, 0.175);
     controls.update();
   }
   resetCamera();
@@ -454,6 +454,80 @@ export async function mountPheeloaV5Teardown(container, opts = {}) {
     state.piecesRoot = pGltf.scene;
     state.bakedRoot = bGltf.scene;
 
+    // V9.7 Sharp-90 + 90° Vertical Sneaker Alignment:
+    // 1) Replace P08_outer_top_shell's rounded geometry with exact sharp-90° 112x55x258.9 mm open-bottom rectangular shell
+    const p08 = state.piecesRoot.getObjectByName('P08_outer_top_shell');
+    if (p08) {
+      const sharpMat = new THREE.MeshStandardMaterial({ color: '#16181d', roughness: 0.48, metalness: 0.12 });
+      const sharpGroup = new THREE.Group();
+      sharpGroup.name = 'P08_outer_top_shell';
+      // Top plate (112 x 4.5 x 258.9 mm) + left/right 3.5 mm walls + front 3.5 mm nose + rear 20 mm soffit
+      const addBox = (sx, sy, sz, px, py, pz) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), sharpMat);
+        m.position.set(px, py, pz);
+        sharpGroup.add(m);
+      };
+      addBox(0.112, 0.0045, 0.2589, 0, 0.02525, 0.13055);
+      addBox(0.0035, 0.0505, 0.2589, -0.05425, -0.00225, 0.13055);
+      addBox(0.0035, 0.0505, 0.2589, 0.05425, -0.00225, 0.13055);
+      addBox(0.105, 0.0505, 0.0035, 0, -0.00225, 0.25825);
+      addBox(0.105, 0.0035, 0.0199, 0, -0.02575, 0.01105);
+      p08.clear();
+      sharpGroup.children.slice().forEach((c) => p08.add(c));
+    }
+
+    // 2) Orient P31_reference_sneaker_shell 90° straight vertically HEEL-UP / TOE-DOWN at 22 mm pure-air gap (unbranded slate-blue + cream-white)
+    // Raw GLB P31: Z in [+0.068m heel .. +0.3182m toe], Y in [-0.164m sole .. -0.049m collar].
+    // +PI/2 around X maps y' = -Z -> heel UP at -0.068m (+0.0185 = -0.0495m, 22mm below P26 lens) and toe DOWN at -0.3182m (+0.0185 = -0.2997m)!
+    const p31 = state.piecesRoot.getObjectByName('P31_reference_sneaker_shell');
+    if (p31) {
+      const slateMat = new THREE.MeshStandardMaterial({ color: '#475f7d', roughness: 0.50, metalness: 0.03 });
+      const creamMat = new THREE.MeshStandardMaterial({ color: '#f4f3ee', roughness: 0.48, metalness: 0.02 });
+      const liningMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.82, metalness: 0.02 });
+      const rotX = new THREE.Matrix4().makeRotationX(Math.PI / 2);
+      const trans1 = new THREE.Matrix4().makeTranslation(0, 0.0185, 0.3045);
+      const pivBack = new THREE.Matrix4().makeTranslation(0, 0, -0.198);
+      const rotY = new THREE.Matrix4().makeRotationY(-0.55);
+      const pivFwd = new THREE.Matrix4().makeTranslation(0, 0, 0.198);
+      const xform = new THREE.Matrix4().multiply(pivFwd).multiply(rotY).multiply(pivBack).multiply(trans1).multiply(rotX);
+      p31.traverse((m) => {
+        if (!m.isMesh) return;
+        m.geometry = m.geometry.clone();
+        m.geometry.applyMatrix4(xform);
+        m.geometry.computeVertexNormals();
+        m.geometry.computeBoundingBox();
+        m.geometry.computeBoundingSphere();
+        const mn = String(m.material?.name || '').toLowerCase();
+        if (mn.includes('red')) m.material = slateMat;
+        else if (mn.includes('white')) m.material = creamMat;
+        else m.material = liningMat;
+      });
+    }
+
+    // 3) Shift EVA accessory tray & tray items (P32..P40b) cleanly below the vertical hanging sneaker (dy = -0.175 m)
+    for (const p of pMan.pieces) {
+      if (/^P(3[2-9]|40)/.test(p.node)) {
+        const trayNode = state.piecesRoot.getObjectByName(p.node);
+        if (trayNode) trayNode.position.y -= 0.175;
+      }
+    }
+
+    // 4) Sync bakedRoot sections with the sharp-90 shell & vertical slate sneaker so both tabs match 100%
+    if (state.bakedRoot) {
+      for (const [secShort, fullKey] of [['spine_and_shell', '20_spine_and_shell'], ['carriers_magnets_and_kits', '60_carriers_magnets_and_kits']]) {
+        const bSec = state.bakedRoot.getObjectByName(secShort);
+        if (bSec) {
+          bSec.clear();
+          for (const p of pMan.pieces) {
+            if (p.section === fullKey) {
+              const srcObj = state.piecesRoot.getObjectByName(p.node);
+              if (srcObj) bSec.add(srcObj.clone(true));
+            }
+          }
+        }
+      }
+    }
+
     for (const p of pMan.pieces) {
       state.pieceMeta.set(p.node, p);
       const found = state.piecesRoot.getObjectByName(p.node);
@@ -472,7 +546,7 @@ export async function mountPheeloaV5Teardown(container, opts = {}) {
 
     const fileStats = bMan.files?.['pheeloa_v5.glb'];
     container.querySelector('#phlv5HudTitle').textContent = `Pheeloa V5 Factory CAD · ${pMan.piece_count} Verified Physical Pieces (Blender 5.3.1 -> Web GLB)`;
-    container.querySelector('#phlv5HudSub').textContent = `True Coaxial N52 Ring + Iron-Core Solenoid + 6063-T5 Aluminum Spine · 45g–775g Verified · Zero Exterior Bottom Magnet`;
+    container.querySelector('#phlv5HudSub').textContent = `True Coaxial N52 Ring + Iron-Core Solenoid + 6063-T5 Aluminum Spine · 45g–779g Verified · Zero Exterior Bottom Magnet`;
     container.querySelector('#phlv5StatsPill').textContent = `${pMan.piece_count} Pieces · ${(fileStats?.triangles || pMan.total_triangles).toLocaleString()} Tris · ${((fileStats?.bytes || pMan.glb_bytes) / 1024).toFixed(0)} KB`;
   } catch (err) {
     container.querySelector('#phlv5HudTitle').textContent = `Error loading 3D GLB assets: ${err.message}`;
