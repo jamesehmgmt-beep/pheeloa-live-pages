@@ -249,7 +249,6 @@ export function mountStore(document, window, store) {
     'PHL-WATCH-CUFF': 'kit_watch_cuff',
     'PHL-CORD-HIDE': 'kit_cord_hide',
     'PHL-MAXMAG-PRO': 'kit_maxmag_pro',
-    'PHL-GAME-CRADLE': 'kit_game_cradle',
     'PHL-FAITH-PRISM': 'kit_faith_prism',
     'PHL-CUBE-VITRINE': 'kit_cube_vitrine'
   });
@@ -565,7 +564,7 @@ export function mountStore(document, window, store) {
               <tr><td><strong>6061-T6 Slide-Lock Cleat &amp; Fasteners</strong></td><td class="is-us">104.0 × 49.5 × 10.5 mm (52 g)</td><td>4× 3M VHB (&le;350g Tile/Glass) + 2× #10 M4.8×38 Screws &amp; Ø14×36 Zinc Anchors (400 N / 90 lbf Pair)</td></tr>
               <tr><td><strong>Power, Cable &amp; 13-Key Wireless Remote</strong></td><td class="is-us">12V ⎓ 2.0A (24W) · 2.0 m USB-C</td><td>0.12W Steady Hold (&le;6W RGBIC) · 98.4×32.4×6.5 mm (24 g) 13-Key Remote + App</td></tr>
               <tr><td><strong>Retail Gift Box &amp; Master Case Pack</strong></td><td class="is-us">310 × 165 × 105 mm · 1,480 g Gross</td><td>12.20 × 6.50 × 4.13 in (3.26 lb w/ 8 mm EVA Tray) · 8-Unit Master: 645×350×235 mm (12.6 kg)</td></tr>
-              <tr><td><strong>Accessory Add-On SKUs (12 Live)</strong></td><td class="is-us"><code>PHL-MAXMAG-PRO</code> · <code>PHL-PHOTO-4X6</code> · <code>PHL-PHOTO-5X7</code> · <code>PHL-PRO-3CUP-18M</code> · <code>PHL-SLAB-CASE</code> · <code>PHL-WATCH-CUFF</code> · <code>PHL-GAME-CRADLE</code> · <code>PHL-FAITH-PRISM</code> · <code>PHL-CUBE-VITRINE</code> · <code>PHL-CARRIER-KIT</code> · <code>PHL-CORD-HIDE</code> · <code>PHL-MAGSTACK-6</code></td><td>Max-Pull Kit ($24) · 4×6 Block ($19) · 5×7 Frame ($26) · 3-Item Pro Pack ($29) · Card Frame ($22) · Watch Showcase Pod ($16) · Controller Cradle ($18) · Crystal Devotional Prism ($24) · Clear Collector Cube ($22) · Extra Cleat Kit ($24) · Cord Hider ($14) · Cup + 6× N52 ($12)</td></tr>
+              <tr><td><strong>Accessory Add-On SKUs (11 Live)</strong></td><td class="is-us"><code>PHL-MAXMAG-PRO</code> · <code>PHL-PHOTO-4X6</code> · <code>PHL-PHOTO-5X7</code> · <code>PHL-PRO-3CUP-18M</code> · <code>PHL-SLAB-CASE</code> · <code>PHL-WATCH-CUFF</code> · <code>PHL-FAITH-PRISM</code> · <code>PHL-CUBE-VITRINE</code> · <code>PHL-CARRIER-KIT</code> · <code>PHL-CORD-HIDE</code> · <code>PHL-MAGSTACK-6</code></td><td>Max-Pull Kit ($24) · 4×6 Block ($19) · 5×7 Frame ($26) · 3-Item Pro Pack ($29) · Card Frame ($22) · Watch Showcase Pod ($16) · Crystal Devotional Prism ($24) · Clear Collector Cube ($22) · Extra Cleat Kit ($24) · Cord Hider ($14) · Cup + 6× N52 ($12)</td></tr>
             </tbody>
           </table>
         </div>
@@ -1093,7 +1092,6 @@ export function mountStore(document, window, store) {
           <button type="button" class="phl-chip" data-mag-preset="222">🖼️ 4×6 Photo Block (222g)</button>
           <button type="button" class="phl-chip" data-mag-preset="240">✨ 3D Crystal Nightlight (240g)</button>
           <button type="button" class="phl-chip" data-mag-preset="265">⚾ Baseball / Figurine Cube (265g)</button>
-          <button type="button" class="phl-chip" data-mag-preset="280">🎮 Wireless Controller (280g)</button>
           <button type="button" class="phl-chip is-active" data-mag-preset="465">👟 High-Top Court Sneaker (465g)</button>
           <button type="button" class="phl-chip" data-mag-preset="710">🏀 Size 14 High-Top (710g)</button>
           <button type="button" class="phl-chip" data-mag-preset="880">🥾 Heavy Leather Boot (880g)</button>
@@ -1134,7 +1132,7 @@ export function mountStore(document, window, store) {
           </div>
           <div class="phl-tier-col" data-tier-card="2">
             <div class="phl-tier-top"><strong>2× N52 Discs</strong><span>160–300 g · 0.35–0.66 lb</span></div>
-            <p>Mechanical &amp; Dress Watches (+ Watch Showcase Pod), 4×6 &amp; 5×7 Photo Blocks, Card Frame, Wireless Controller</p>
+            <p>Mechanical &amp; Dress Watches (+ Watch Showcase Pod), 4×6 &amp; 5×7 Photo Blocks, Card Frame</p>
             <small>✓ Included · 3M VHB or Screws</small>
           </div>
           <div class="phl-tier-col is-highlighted" data-tier-card="3">
@@ -1212,8 +1210,8 @@ export function mountStore(document, window, store) {
           pTxt = 'Holds 45–160 g (0.10–0.35 lb): Plushies, Baby’s First Shoe, vinyl figures & crystal keepsakes. Mount via Dry 3M VHB strips or screws.';
         } else if (g <= 300) {
           tierIdx = 2; discs = 2;
-          tTxt = '2× Stacked Silver N52 Discs (or 1-Magnet Pod / Block / Cradle)';
-          pTxt = 'Holds 160–300 g (0.35–0.66 lb): Mechanical & dress watches (in Centered-Top-Magnet Watch Pod), 4×6 & 5×7 Photo Blocks, Trading Card Frame & wireless controllers.';
+          tTxt = '2× Stacked Silver N52 Discs (or 1-Magnet Pod / Block)';
+          pTxt = 'Holds 160–300 g (0.35–0.66 lb): Mechanical & dress watches (in Centered-Top-Magnet Watch Pod), 4×6 & 5×7 Photo Blocks, Trading Card Frame.';
           ctaHref = '/kits/velvet-watch-and-bracelet-floating-cushion-cuff';
           ctaLabel = 'Optional: View Watch Floating Showcase Pod ($16) →';
         } else if (g <= 540) {
@@ -1555,7 +1553,7 @@ export function mountStore(document, window, store) {
               <div class="optional shrine-optional">
                 ${photoAddonThumb ? `<div class="shrine-photo-addon-preview"><img src="${html(photoAddonThumb)}" alt="4x6 Floating Family Photo Block" width="48" height="48"><span><strong>Most Gifted Add-On:</strong> Crystal 4×6 Floating Family Photo Block (+$19)</span></div>` : ''}
                 ${extrasForm(['mystery', 'protection', 'warranty', 'faster'], state.extras)}
-                <a href="/kits" style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:9px 12px;border-radius:8px;background:#fef2f2;border:1px solid rgba(185,28,28,0.25);color:#991b1b;font-size:.82rem;font-weight:700;text-decoration:none;"><span>🧲 Explore All 12 Magnetic Add-Ons &amp; Weight Slider</span><span>View All →</span></a>
+                <a href="/kits" style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:9px 12px;border-radius:8px;background:#fef2f2;border:1px solid rgba(185,28,28,0.25);color:#991b1b;font-size:.82rem;font-weight:700;text-decoration:none;"><span>🧲 Explore All 11 Magnetic Add-Ons &amp; Weight Slider</span><span>View All →</span></a>
               </div>
             </div>
 
@@ -2674,7 +2672,7 @@ export function mountStore(document, window, store) {
 
 if (typeof window !== 'undefined') {
   try {
-    const response = await fetch('/catalog.json?v=131');
+    const response = await fetch('/catalog.json?v=140');
     if (!response.ok) throw new Error('Catalog is unavailable.');
     mountStore(document, window, await response.json());
   } catch {

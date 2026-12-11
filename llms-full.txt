@@ -16,7 +16,6 @@
 - [Extra 2nd-Room 2-Hole Wall Cleat & Cup Kit](https://pheeloa.com/kits/extra-universal-multi-niche-magnet-carrier-pack/): $24.00 USD (SKU: PHL-CARRIER-KIT) — Move your Pheeloa bar between rooms in seconds: includes 1× 2-hole aluminum cleat, 8× dry 3M strips, 2× anchors, and 1× cup + 6× N52 discs.
 - [Paintable Flush Wall Cord-Concealer Kit](https://pheeloa.com/kits/paintable-flush-wall-cord-concealer-raceway-kit/): $14.00 USD (SKU: PHL-CORD-HIDE) — Includes 2× 50 cm Matte Black and 2× 50 cm Matte White snap-fit paintable cable channels, 4 couplers, and wall-safe dry 3M mounting tape.
 - [Extra Recessed Inner Cup + 6-Magnet Pack](https://pheeloa.com/kits/extra-6-magnet-snap-stack-quick-swap-pack/): $12.00 USD (SKU: PHL-MAGSTACK-6) — Single extra carrier pack with 1× CNC brushed-silver Recessed Inner Cup and 6× Ø22×3 mm silver N52 discs (floats 45–779 g).
-- [Wireless Gaming Controller Floating Top-Arch Cradle](https://pheeloa.com/kits/wireless-gaming-controller-floating-top-arch-cradle/): $18.00 USD (SKU: PHL-GAME-CRADLE) — Contoured matte-black anodized aluminum and soft silicone-lined center-bridge cradle with 1 centered flush top Ø30 mm silver N52 magnet cup positioned directly over your wireless controller's center of gravity—floating gamepads dead-level across 22 mm of empty air without touching thumbsticks or buttons.
 - [3D Crystal-Etched Devotional Nightlight Floating Block](https://pheeloa.com/kits/crystal-3d-etched-devotional-floating-nightlight-block/): $24.00 USD (SKU: PHL-FAITH-PRISM) — Solid bevel-edged optical crystal devotional nightlight block (80 × 50 × 115 mm, 240 g) featuring a detailed subsurface 3D laser-etched Good Shepherd figure and 1 centered flush top silver N52 magnet—catching the Pheeloa bar's warm 3000K downward light in a peaceful golden glow as it floats in mid-air.
 - [Crystal-Clear Magnetic Collector Display Cube (Balls & Figurines)](https://pheeloa.com/kits/crystal-clear-magnetic-collector-display-vitrine-cube/): $22.00 USD (SKU: PHL-CUBE-VITRINE) — Crystal-clear bevel-edged magnetic acrylic showcase cube (108 × 108 × 118 mm) on a flush matte-charcoal snap base with 1 centered flush top-roof silver N52 magnet cup directly over the center of mass—letting you float signed baseballs, vinyl figurines, die-cast cars, and keepsakes with zero glue or dust.
 
@@ -516,38 +515,6 @@
         }
       ],
       "shortDesc": "Pre-load one extra sneaker, plushie, or watch for instant swaps."
-    },
-    {
-      "sku": "PHL-GAME-CRADLE",
-      "slug": "wireless-gaming-controller-floating-top-arch-cradle",
-      "name": "Wireless Gaming Controller Floating Top-Arch Cradle",
-      "badge": "Gaming Setup Add-On",
-      "kicker": "CENTER-OF-GRAVITY TOP ARCH · 1× CENTERED Ø30MM N52 CUP + 2× DISCS",
-      "shortDesc": "Balanced center-arch cradle floats wireless controllers dead-level.",
-      "specs": "148 × 92 × 86 mm Anodized Matte-Black Aluminum & Soft Silicone Center-Bridge Cradle + 1× Centered Top Ø30×16 mm Cup & 2× Ø22×3 mm N52 Discs (94 g Cradle · Fits Standard Wireless Controllers 240–310 g)",
-      "price": 1800,
-      "compareAtPrice": 2600,
-      "pieces": 3,
-      "image": "/media/pheeloa/kit_10_controller_cradle_1x1.jpg",
-      "alt": "1:1 studio photo of an unbranded generic minimalist stone-gray wireless gaming controller resting dead-level in the matte-black anodized flat-strap top-arch cradle with 1 centered flush brushed-silver N52 magnet cup at the top peak directly over the center of gravity",
-      "description": "Contoured matte-black anodized aluminum and soft silicone-lined center-bridge cradle with 1 centered flush top Ø30 mm silver N52 magnet cup positioned directly over your wireless controller's center of gravity—floating gamepads dead-level across 22 mm of empty air without touching thumbsticks or buttons.",
-      "bullets": [
-        "Top magnet cup sits directly above the controller's center of mass for a dead-level float",
-        "Soft charcoal silicone inner saddle protects controller shell with zero adhesive or residue",
-        "Leaves thumbsticks, triggers, and face buttons 100% clear for instant grab-and-play swaps"
-      ],
-      "gallery": [
-        {
-          "src": "/media/pheeloa/kit_10_controller_cradle_1x1.jpg",
-          "alt": "1:1 studio photo of an unbranded generic minimalist stone-gray wireless gaming controller resting dead-level in the matte-black anodized flat-strap top-arch cradle with 1 centered flush brushed-silver N52 magnet cup at the top peak directly over the center of gravity",
-          "label": "1. Center-of-Gravity Controller Cradle"
-        },
-        {
-          "src": "/media/pheeloa/kit_10b_controller_floating_1x1.jpg",
-          "alt": "1:1 in-room photo of the unbranded stone-gray wireless controller resting dead-level inside the exact same matte-black flat-strap top-arch cradle floating 22 mm beneath the Matte Black Pheeloa Wall Bar",
-          "label": "2. Floating Under RGBIC Wall Bar"
-        }
-      ]
     },
     {
       "sku": "PHL-FAITH-PRISM",
