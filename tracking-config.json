@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "brand": "Pheeloa",
+  "domain": "pheeloa.com",
+  "deduplication": {
+    "autoGenerateEventId": true,
+    "captureCookies": ["_fbp", "_fbc", "_ttp"],
+    "captureUrlParams": ["fbclid", "ttclid", "gclid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]
+  },
+  "meta": {
+    "pixelId": "",
+    "capiEndpoint": "",
+    "testEventCode": "",
+    "status": "ready_for_pixel_id"
+  },
+  "tiktok": {
+    "pixelId": "",
+    "eventsApiEndpoint": "",
+    "status": "ready_for_pixel_id"
+  },
+  "ga4": {
+    "measurementId": "",
+    "serverEndpoint": "",
+    "status": "ready_for_measurement_id"
+  }
+}
