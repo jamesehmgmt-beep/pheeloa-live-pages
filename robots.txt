@@ -11,5 +11,3 @@ User-agent: Google-Extended
 Allow: /
 User-agent: ClaudeBot
 Allow: /
-
-Sitemap: https://pheeloa.com/sitemap.xml
