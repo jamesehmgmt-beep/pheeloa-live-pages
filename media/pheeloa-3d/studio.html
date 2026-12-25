@@ -1,41 +1,37 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Pheeloa — Closed for now</title>
-  <link rel="icon" type="image/png" href="/media/favicon-simple.png">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pheeloa 3D CAD Studio v7 — 100% Hidden Internal Magnet &amp; Strength Switcher</title>
   <style>
-    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e0e10;color:#f4f4f5;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-    main{width:min(360px,calc(100vw - 48px))}
-    h1{margin:0 0 8px;font-size:28px}
-    p{margin:0 0 24px;color:#b4b4bb}
-    label{display:block;margin-bottom:6px;font-size:14px}
-    input,button{box-sizing:border-box;width:100%;padding:12px 14px;border-radius:8px;font:inherit}
-    input{border:1px solid #6b6b74;background:#1a1a1e;color:inherit}
-    button{margin-top:12px;border:0;background:#f4f4f5;color:#0e0e10;font-weight:600;cursor:pointer}
-    button:disabled{opacity:.6;cursor:default}
-    input:focus-visible,button:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
-    #msg{min-height:24px;margin:12px 0 0;color:#fca5a5;font-size:14px}
-    .help{margin:20px 0 0;font-size:14px}
-    a{color:inherit}
-    [hidden]{display:none}
+    html, body { margin: 0; padding: 0; background: #e3ded4; font-family: system-ui, -apple-system, sans-serif; }
+    #wrap { max-width: 1280px; margin: 0 auto; padding: 14px; }
+    body.embed-mode #wrap { max-width: none; padding: 10px 12px; }
+    body.studio-clean #wrap { max-width: none; padding: 0; margin: 0; }
   </style>
 </head>
 <body>
-  <main id="lock" hidden>
-    <h1>Pheeloa</h1>
-    <p>The store is closed for now. Enter the password to go in.</p>
-    <form id="form">
-      <label for="pw">Password</label>
-      <input id="pw" type="password" autocomplete="current-password" required>
-      <button id="go">Enter</button>
-      <p id="msg" role="alert"></p>
-    </form>
-    <p class="help">Question about an order? Email <a href="mailto:support@pheeloa.com">support@pheeloa.com</a>.</p>
-  </main>
-  <noscript>The store is closed for now. Questions about an order: support@pheeloa.com</noscript>
-  <script src="/lock.js"></script>
+  <div id="wrap">
+    <div id="viewer"></div>
+  </div>
+  <script type="module">
+    import { mountPheeloa3DViewer } from './pheeloa-3d-viewer.mjs?v=98';
+    const params = new URLSearchParams(window.location.search);
+    const studioClean = params.get('studio') === '1';
+    const isEmbed = params.get('embed') === '1' || window.self !== window.top;
+    const preset = params.get('preset') || '';
+    const viewMode = params.get('mode') || 'float';
+    const heightPx = Number(params.get('h')) || (studioClean ? window.innerHeight : (isEmbed ? 430 : 560));
+    if (studioClean) document.body.classList.add('studio-clean');
+    else if (isEmbed) document.body.classList.add('embed-mode');
+    window.__pheeloa3d = mountPheeloa3DViewer(document.getElementById('viewer'), {
+      studioClean,
+      viewMode,
+      preset: preset || undefined,
+      spinning: studioClean ? false : true,
+      heightPx
+    });
+  </script>
 </body>
 </html>

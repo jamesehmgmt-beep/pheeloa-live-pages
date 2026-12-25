@@ -1,41 +1,29 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Pheeloa — Closed for now</title>
-  <link rel="icon" type="image/png" href="/media/favicon-simple.png">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pheeloa V5 — 47-Piece Factory-Buildable 3D CAD Teardown (Blender 5.3.1 -&gt; Web GLB)</title>
   <style>
-    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e0e10;color:#f4f4f5;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-    main{width:min(360px,calc(100vw - 48px))}
-    h1{margin:0 0 8px;font-size:28px}
-    p{margin:0 0 24px;color:#b4b4bb}
-    label{display:block;margin-bottom:6px;font-size:14px}
-    input,button{box-sizing:border-box;width:100%;padding:12px 14px;border-radius:8px;font:inherit}
-    input{border:1px solid #6b6b74;background:#1a1a1e;color:inherit}
-    button{margin-top:12px;border:0;background:#f4f4f5;color:#0e0e10;font-weight:600;cursor:pointer}
-    button:disabled{opacity:.6;cursor:default}
-    input:focus-visible,button:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
-    #msg{min-height:24px;margin:12px 0 0;color:#fca5a5;font-size:14px}
-    .help{margin:20px 0 0;font-size:14px}
-    a{color:inherit}
-    [hidden]{display:none}
+    html, body { margin: 0; padding: 0; background: #090d16; color: #e5e7eb; font-family: system-ui, -apple-system, sans-serif; }
+    #wrap { max-width: 1460px; margin: 0 auto; padding: 14px; }
+    body.embed #wrap { max-width: none; padding: 4px; }
   </style>
 </head>
 <body>
-  <main id="lock" hidden>
-    <h1>Pheeloa</h1>
-    <p>The store is closed for now. Enter the password to go in.</p>
-    <form id="form">
-      <label for="pw">Password</label>
-      <input id="pw" type="password" autocomplete="current-password" required>
-      <button id="go">Enter</button>
-      <p id="msg" role="alert"></p>
-    </form>
-    <p class="help">Question about an order? Email <a href="mailto:support@pheeloa.com">support@pheeloa.com</a>.</p>
-  </main>
-  <noscript>The store is closed for now. Questions about an order: support@pheeloa.com</noscript>
-  <script src="/lock.js"></script>
+  <div id="wrap">
+    <div id="teardownMount"></div>
+  </div>
+  <script type="module">
+    import { mountPheeloaV5Teardown } from './pheeloa-v5-teardown.mjs?v=98';
+    const params = new URLSearchParams(window.location.search);
+    const isEmbed = params.get('embed') === '1' || window.self !== window.top;
+    if (isEmbed) document.body.classList.add('embed');
+    const h = Number(params.get('h')) || (isEmbed ? 540 : 660);
+    window.__pheeloaV5 = await mountPheeloaV5Teardown(document.getElementById('teardownMount'), {
+      assetBase: params.get('assets') || '/media/pheeloa-v5',
+      heightPx: h
+    });
+  </script>
 </body>
 </html>
